@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Samakan cetak booking/POS, pemasukan, pengeluaran, deposit dan invoice draft dengan preview menggunakan gambar pada lebar area cetak; kertas pengguna 80 mm. Nota asli berhasil dikirim sebagai bitmap 576 titik tanpa tab baru; pemasukan/pengeluaran/invoice berhasil, render deposit tidak mengubah print_count, printer diputus membuka tab preview. 15 tes lulus; gambar kiriman diperiksa, printer fisik tidak tersedia. Cetak stok/barcode sudah menggunakan tampilan halaman melalui browser; tidak ditemukan fungsi server/job cetak nota.
+
 - [x] Perbaiki alur cetak nota: saat printer terhubung ke website langsung mencetak tanpa membuka tab baru, dan saat tidak terhubung atau gagal terhubung otomatis membuka tab baru halaman nota. Berlaku di semua tombol Print (booking, POS, deposit, pemasukan, pengeluaran, laporan). 10 tes cetak langsung + 4 skenario Playwright (tidak terhubung, terhubung via LAN bridge, bridge offline, dan setelah Putuskan) terverifikasi lulus; pencetakan ke perangkat Bluetooth/USB/Serial fisik tidak diuji.
 
 - [x] Samakan pengaturan langganan tiap fitur dengan dialog PMS: mulai/akhir sendiri, perpanjangan +1/+2/+3 bulan dan nominal masing-masing. POS berhasil disimpan/dibaca ulang setelah reload tanpa mengubah PMS; nilai uji dikembalikan, dialog HP terverifikasi, 14 tes lulus.

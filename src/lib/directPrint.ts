@@ -1,4 +1,6 @@
 import { toast } from "sonner";
+import { renderReceiptRaster, renderReceiptUrlRaster } from "@/lib/receiptRaster";
+import { renderDraftInvoiceRaster } from "@/lib/draftInvoicePreview";
 import { supabase } from "@/integrations/supabase/client";
 import { fetchGroupBilling, billingRoomTotal } from "@/utils/groupBookingBilling";
 import { receiptOrderBreakdown, stripAutoOrderNotes } from "@/utils/posOrderCharges";
@@ -528,8 +530,7 @@ export function printBookingReceipt(opts: {
     checkConnected: () => isPrinterConnected(storeId),
     printDirectly: async () => {
       const config = getEffectivePrinterConfig(storeId);
-      const data = await loadBookingEscPosInput(opts);
-      const bytes = buildBookingReceiptEscPos(data, config);
+      const bytes = await renderReceiptUrlRaster(url, config);
       await printRaw(bytes, config, { allowPrompt: false });
       toast.success(`Nota berhasil dicetak${config.deviceName ? ` ke ${config.deviceName}` : ""}`);
     },
@@ -551,8 +552,7 @@ export function printTransactionReceipt(opts: {
     checkConnected: () => isPrinterConnected(storeId),
     printDirectly: async () => {
       const config = getEffectivePrinterConfig(storeId);
-      const data = await loadTransactionEscPosInput(opts.transactionId, opts.type);
-      const bytes = buildTransactionReceiptEscPos(data, config);
+      const bytes = await renderReceiptUrlRaster(url, config);
       await printRaw(bytes, config, { allowPrompt: false });
       toast.success(`Nota berhasil dicetak${config.deviceName ? ` ke ${config.deviceName}` : ""}`);
     },
@@ -573,8 +573,8 @@ export function printDepositReceipt(opts: {
     checkConnected: () => isPrinterConnected(storeId),
     printDirectly: async () => {
       const config = getEffectivePrinterConfig(storeId);
-      const { input, currentPrintCount } = await loadDepositEscPosInput(opts.depositId);
-      const bytes = buildDepositReceiptEscPos(input, config);
+      const { currentPrintCount } = await loadDepositEscPosInput(opts.depositId);
+      const bytes = await renderReceiptUrlRaster(url, config);
       await printRaw(bytes, config, { allowPrompt: false });
       await supabase
         .from("room_deposits")
@@ -598,7 +598,7 @@ export function printDraftInvoice(opts: {
     checkConnected: () => isPrinterConnected(storeId),
     printDirectly: async () => {
       const config = getEffectivePrinterConfig(storeId);
-      const bytes = buildDraftInvoiceEscPos(opts.invoice, config);
+      const bytes = await renderDraftInvoiceRaster(opts.invoice, config);
       await printRaw(bytes, config, { allowPrompt: false });
       toast.success(`Invoice berhasil dicetak${config.deviceName ? ` ke ${config.deviceName}` : ""}`);
     },
@@ -612,7 +612,7 @@ export function printDraftInvoice(opts: {
 /** Used by the "Print Nota" button inside already-opened receipt pages. */
 export async function printFromReceiptPage(opts: {
   storeId?: string | null;
-  buildBytes: (config: PrinterConfig) => Uint8Array;
+  buildBytes: (config: PrinterConfig) => Uint8Array | Promise<Uint8Array>;
 }): Promise<"direct" | "browser"> {
   const storeId = opts.storeId || undefined;
   if (!shouldAttemptDirectPrint(storeId) || !(await isPrinterConnected(storeId))) {
@@ -621,7 +621,9 @@ export async function printFromReceiptPage(opts: {
   }
   try {
     const config = getEffectivePrinterConfig(storeId);
-    await printRaw(opts.buildBytes(config), config, { allowPrompt: false });
+    const preview = document.querySelector<HTMLElement>("[data-receipt]");
+    const bytes = preview ? await renderReceiptRaster(preview, config) : await opts.buildBytes(config);
+    await printRaw(bytes, config, { allowPrompt: false });
     toast.success(`Nota berhasil dicetak${config.deviceName ? ` ke ${config.deviceName}` : ""}`);
     return "direct";
   } catch {

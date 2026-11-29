@@ -55,11 +55,13 @@ export default function DepositReceipt() {
       const currentPrintCount = data.print_count || 0;
       setIsReprint(currentPrintCount >= 1);
 
-      // Increment print_count
-      await supabase
-        .from("room_deposits")
-        .update({ print_count: currentPrintCount + 1 })
-        .eq("id", depositId);
+      // Internal raster preview is read-only; the caller counts the successful print once.
+      if (searchParams.get("render") !== "1") {
+        await supabase
+          .from("room_deposits")
+          .update({ print_count: currentPrintCount + 1 })
+          .eq("id", depositId);
+      }
 
       const storeId = data.store_id;
       const roomId = data.room_id;
