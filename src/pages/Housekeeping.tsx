@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Bell, Brush, Check, Clock, Loader2, RefreshCw, Search, Sparkles } from 'lucide-react';
+import { ArrowLeft, Bell, Brush, Check, Clock, Loader2, LogOut, RefreshCw, Search, Sparkles, UserRound } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useStore } from '@/contexts/StoreContext';
 import { Button } from '@/components/ui/button';
@@ -21,6 +21,8 @@ export default function Housekeeping() {
   const queryClient = useQueryClient();
   const [userId, setUserId] = useState<string | null>(null);
   const [authLoaded, setAuthLoaded] = useState(false);
+  const [profile, setProfile] = useState({ name: '', email: '' });
+  const [loggingOut, setLoggingOut] = useState(false);
   const [stage, setStage] = useState<CleaningStage>('dirty');
   const [search, setSearch] = useState('');
   const [today, setToday] = useState(jakartaDate());
@@ -37,11 +39,18 @@ export default function Housekeeping() {
       if (!active || request !== revision) return;
       setUserId(error ? null : data.user?.id ?? null);
       setAuthLoaded(true);
+      const user = error ? null : data.user;
+      setProfile({ name: '', email: user?.email ?? '' });
+      if (user) {
+        const { data: account } = await supabase.from('profiles').select('name,email').eq('id', user.id).maybeSingle();
+        if (active && request === revision) setProfile({ name: account?.name ?? '', email: account?.email || user.email || '' });
+      }
     };
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       if (!session) {
         revision++;
         setUserId(null);
+        setProfile({ name: '', email: '' });
         setAuthLoaded(true);
       } else {
         setTimeout(() => { if (active) void validateUser(); }, 0);
@@ -86,6 +95,25 @@ export default function Housekeeping() {
     return () => { clearTimeout(timer); void supabase.removeChannel(channel); window.removeEventListener('booking-changed', refresh); };
   }, [currentStore?.id, userId, queryClient]);
 
+  const logout = async () => {
+    if (loggingOut) return;
+    setLoggingOut(true);
+    try {
+      const { error } = await supabase.auth.signOut();
+      if (error) throw error;
+      queryClient.clear();
+      setUserId(null);
+      setProfile({ name: '', email: '' });
+      navigate('/auth?next=%2Fprofil', { replace: true });
+      toast.success('Berhasil logout');
+    } catch (error) {
+      console.error('Housekeeping logout failed', error);
+      toast.error('Belum berhasil logout. Periksa koneksi internet dan coba lagi.');
+    } finally {
+      setLoggingOut(false);
+    }
+  };
+
   const action = async (id: string, name: string, command: 'start' | 'complete') => {
     if (!userId || !currentStore || busy) return;
     setBusy(id);
@@ -116,10 +144,22 @@ export default function Housekeeping() {
     return `${room?.name} ${room?.room_categories?.name ?? ''}`.toLowerCase().includes(search.toLowerCase());
   });
 
+  const accountDetails = <section aria-label="Profil pengguna" className="flex items-center gap-3 border-b border-border pb-4 mb-5 w-full">
+    <UserRound className="h-5 w-5 text-muted-foreground shrink-0" />
+    <div className="min-w-0 flex-1">
+      <p className="text-xs text-muted-foreground">Profil</p>
+      <p className="font-semibold break-words">{profile.name || profile.email || 'Pengguna'}</p>
+      {profile.name && profile.email && <p className="text-xs text-muted-foreground break-all">{profile.email}</p>}
+    </div>
+    <Button variant="outline" className="shrink-0 h-11" onClick={() => void logout()} disabled={loggingOut}>
+      {loggingOut ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <LogOut className="h-4 w-4 mr-2" />}Logout
+    </Button>
+  </section>;
+
   if (!authLoaded) return <div className="min-h-screen flex items-center justify-center bg-background"><Loader2 className="h-7 w-7 animate-spin text-primary" aria-label="Memuat" /></div>;
   if (!userId) return <Navigate to="/auth?next=%2Fprofil" replace />;
   if (isLoading) return <div className="min-h-screen flex items-center justify-center bg-background"><Loader2 className="h-7 w-7 animate-spin text-primary" aria-label="Memuat" /></div>;
-  if (isStoreInactive || !currentStore) return <main className="min-h-screen bg-background p-6 flex flex-col items-center justify-center gap-4"><h1 className="text-2xl font-bold">Housekeeping</h1><p>{isStoreInactive ? 'Outlet belum aktif.' : 'Belum ada outlet yang dapat diakses.'}</p><Button onClick={() => navigate('/select-store?next=%2Fprofil')}>Pilih Outlet</Button></main>;
+  if (isStoreInactive || !currentStore) return <main className="min-h-screen bg-background p-6 flex flex-col items-center justify-center gap-4"><div className="w-full max-w-4xl">{accountDetails}</div><h1 className="text-2xl font-bold">Housekeeping</h1><p>{isStoreInactive ? 'Outlet belum aktif.' : 'Belum ada outlet yang dapat diakses.'}</p><Button onClick={() => navigate('/select-store?next=%2Fprofil')}>Pilih Outlet</Button></main>;
 
   return <main className="min-h-screen bg-muted/40 text-foreground pb-6">
     <div className="mx-auto max-w-4xl px-4 sm:px-6">
@@ -127,6 +167,7 @@ export default function Housekeeping() {
         <div className="flex items-center gap-2 sm:gap-3 min-w-0"><Button variant="ghost" size="icon" aria-label="Kembali ke dashboard" onClick={() => navigate('/dashboard')}><ArrowLeft className="h-6 w-6" /></Button><h1 className="text-2xl sm:text-3xl font-bold">Housekeeping</h1></div>
         <Button variant="ghost" size="icon" aria-label="Lihat kamar perlu dibersihkan" onClick={() => { setStage('dirty'); setSearch(''); }} className="relative shrink-0"><Bell className="h-6 w-6" />{counts.dirty > 0 && <span className="absolute right-2 top-1 h-2.5 w-2.5 rounded-full bg-destructive" />}</Button>
       </header>
+      {accountDetails}
       <div className="flex items-center gap-3 mb-5"><Select value={currentStore.id} onValueChange={id => { const store = userStores.find(store => store.id === id); if (store) { setCurrentStore(store); setSearch(''); } }}><SelectTrigger className="bg-card min-w-0 flex-1" aria-label="Outlet"><SelectValue /></SelectTrigger><SelectContent>{userStores.map(store => <SelectItem key={store.id} value={store.id}>{store.name}</SelectItem>)}</SelectContent></Select><Button variant="outline" size="icon" aria-label="Muat ulang daftar kamar" onClick={() => void refetch()}><RefreshCw className="h-4 w-4" /></Button></div>
       <section className="flex items-center gap-3 sm:gap-5 bg-destructive text-destructive-foreground rounded-lg px-4 py-5 sm:p-6">
         <Brush className="h-10 w-10 sm:h-12 sm:w-12 shrink-0" /><div className="min-w-0 flex-1"><h2 className="text-lg sm:text-2xl font-bold leading-snug">Kamar Perlu Dibersihkan</h2><p className="text-sm mt-1">{counts.process} kamar sedang dibersihkan</p></div><span className="shrink-0 rounded-lg bg-card text-destructive px-3 py-3 font-bold text-sm sm:text-lg">{counts.dirty} Kamar</span>
