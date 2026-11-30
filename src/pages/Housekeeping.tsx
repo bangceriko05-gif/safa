@@ -22,6 +22,7 @@ export default function Housekeeping() {
   const [userId, setUserId] = useState<string | null>(null);
   const [authLoaded, setAuthLoaded] = useState(false);
   const [profile, setProfile] = useState({ name: '', email: '' });
+  const [roleLabel, setRoleLabel] = useState('');
   const [loggingOut, setLoggingOut] = useState(false);
   const [stage, setStage] = useState<CleaningStage>('dirty');
   const [search, setSearch] = useState('');
@@ -41,9 +42,19 @@ export default function Housekeeping() {
       setAuthLoaded(true);
       const user = error ? null : data.user;
       setProfile({ name: '', email: user?.email ?? '' });
+      setRoleLabel('');
       if (user) {
-        const { data: account } = await supabase.from('profiles').select('name,email').eq('id', user.id).maybeSingle();
-        if (active && request === revision) setProfile({ name: account?.name ?? '', email: account?.email || user.email || '' });
+        const [accountResult, rolesResult, superAdminResult] = await Promise.all([
+          supabase.from('profiles').select('name,email').eq('id', user.id).maybeSingle(),
+          supabase.from('user_roles').select('role').eq('user_id', user.id),
+          supabase.rpc('is_super_admin', { _user_id: user.id }),
+        ]);
+        if (active && request === revision) {
+          const account = accountResult.data;
+          setProfile({ name: account?.name ?? '', email: account?.email || user.email || '' });
+          const labels: Record<string, string> = { admin: 'Admin', leader: 'Leader', owner: 'Owner', akuntan: 'Akuntan', user: 'User', cashier: 'Kasir', kasir: 'Kasir', staff: 'Staff', super_admin: 'Super Admin' };
+          setRoleLabel(superAdminResult.data === true ? 'Super Admin' : rolesResult.error ? 'Belum dapat dimuat' : [...new Set((rolesResult.data ?? []).map(row => labels[row.role] ?? row.role))].join(', ') || 'Belum ditetapkan');
+        }
       }
     };
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
@@ -51,6 +62,7 @@ export default function Housekeeping() {
         revision++;
         setUserId(null);
         setProfile({ name: '', email: '' });
+        setRoleLabel('');
         setAuthLoaded(true);
       } else {
         setTimeout(() => { if (active) void validateUser(); }, 0);
@@ -104,6 +116,7 @@ export default function Housekeeping() {
       queryClient.clear();
       setUserId(null);
       setProfile({ name: '', email: '' });
+      setRoleLabel('');
       navigate('/auth?next=%2Fprofil', { replace: true });
       toast.success('Berhasil logout');
     } catch (error) {
@@ -148,7 +161,10 @@ export default function Housekeeping() {
     <UserRound className="h-5 w-5 text-muted-foreground shrink-0" />
     <div className="min-w-0 flex-1">
       <p className="text-xs text-muted-foreground">Profil</p>
-      <p className="font-semibold break-words">{profile.name || profile.email || 'Pengguna'}</p>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <p className="font-semibold break-words">{profile.name || profile.email || 'Pengguna'}</p>
+        <p className="text-xs font-medium text-primary">Role: {roleLabel || 'Memuat...'}</p>
+      </div>
       {profile.name && profile.email && <p className="text-xs text-muted-foreground break-all">{profile.email}</p>}
     </div>
     <Button variant="outline" className="shrink-0 h-11" onClick={() => void logout()} disabled={loggingOut}>
