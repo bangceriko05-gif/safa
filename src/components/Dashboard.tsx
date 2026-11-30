@@ -48,6 +48,8 @@ import StoreSelector from "./StoreSelector";
 import DokuLogo from "./doku/DokuLogo";
 import DashboardNotifications from "./DashboardNotifications";
 import SubscriptionPayment from "./SubscriptionPayment";
+import { useUserProfilesAccess } from '@/hooks/useUserProfilesAccess';
+const UserProfiles = lazyWithRetry(() => import('./UserProfiles'));
 const DokuDashboard = lazyWithRetry(() => import("./doku/DokuDashboard"));
 const DateNavigation = lazyWithRetry(() => import("./DateNavigation"));
 const RoomSummary = lazyWithRetry(() => import("./RoomSummary"));
@@ -123,6 +125,7 @@ export default function Dashboard() {
   const [user, setUser] = useState<User | null>(() => readCachedUser() as User | null);
   const [session, setSession] = useState<Session | null>(null);
   const [userRole, setUserRole] = useState<string | null>(null);
+  const { data: canBrowseProfiles } = useUserProfilesAccess(user?.id);
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingBooking, setEditingBooking] = useState<any>(null);
@@ -691,6 +694,7 @@ export default function Dashboard() {
     { key: "reports", label: "Laporan", icon: FileText },
     { key: "settings", label: "Pengaturan", icon: Settings },
     { key: "doku", label: "DOKU", icon: DokuLogo },
+    ...(canBrowseProfiles ? [{ key: 'user-profiles', label: 'Profil Pengguna', icon: UserCircle }] : []),
   ];
 
   const roomsSubItems: { key: "products" | "inventory" | "rooms"; label: string; icon: typeof Package }[] = [
@@ -1131,6 +1135,10 @@ export default function Dashboard() {
 
           <TabsContent value="doku" className="mt-6">
             {activeTab === "doku" && <Suspense fallback={<AnkaLoader />}><DokuDashboard key={currentStore.id} /></Suspense>}
+          </TabsContent>
+
+          <TabsContent value="user-profiles" className="mt-6">
+            {activeTab === 'user-profiles' && (canBrowseProfiles ? <UserProfiles key={currentStore.id} /> : <NoAccessMessage featureName="Profil Pengguna" />)}
           </TabsContent>
 
           <TabsContent value="rooms" forceMount className={`mt-6 ${activeTab !== "rooms" ? "hidden" : ""}`}>

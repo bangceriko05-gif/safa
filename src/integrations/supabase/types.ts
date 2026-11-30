@@ -4196,6 +4196,15 @@ export type Database = {
           email_payment_received: boolean
         }[]
       }
+      get_outlet_user_profiles: {
+        Args: { p_store_id: string }
+        Returns: {
+          email: string
+          id: string
+          name: string
+          role_labels: string[]
+        }[]
+      }
       get_pos_doku_payment_timers: {
         Args: { p_order_ids: string[] }
         Returns: {

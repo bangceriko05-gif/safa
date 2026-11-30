@@ -12,10 +12,11 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { housekeepingRooms, jakartaDate, type CleaningStage, type HousekeepingStatus } from '@/utils/housekeeping';
 import { logActivity } from '@/utils/activityLogger';
 import { toast } from 'sonner';
+import { type ViewedUserProfile } from '@/utils/userProfileAccess';
 
 const timeLabel = (value: string) => new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(value));
 
-export default function Housekeeping() {
+export default function Housekeeping({ viewedProfile, onBack }: { viewedProfile?: ViewedUserProfile; onBack?: () => void } = {}) {
   const navigate = useNavigate();
   const { currentStore, userStores, setCurrentStore, isLoading, isStoreInactive } = useStore();
   const queryClient = useQueryClient();
@@ -128,7 +129,7 @@ export default function Housekeeping() {
   };
 
   const action = async (id: string, name: string, command: 'start' | 'complete') => {
-    if (!userId || !currentStore || busy) return;
+    if (viewedProfile || !userId || !currentStore || busy) return;
     setBusy(id);
     try {
       const { error } = await supabase.rpc('housekeeping_action', { p_status_id: id, p_action: command });
@@ -149,7 +150,7 @@ export default function Housekeeping() {
     } finally { setBusy(null); setConfirm(null); }
   };
 
-  const tasks = data?.tasks ?? [];
+  const tasks = (data?.tasks ?? []).filter(task => !viewedProfile || task.stage === 'dirty' || (task.stage === 'process' ? task.cleaning_started_by === viewedProfile.id : task.updated_by === viewedProfile.id));
   const counts = { dirty: tasks.filter(task => task.stage === 'dirty').length, process: tasks.filter(task => task.stage === 'process').length, done: tasks.filter(task => task.stage === 'done').length };
   const total = tasks.length;
   const visible = tasks.filter(task => task.stage === stage).filter(task => {
@@ -157,19 +158,21 @@ export default function Housekeeping() {
     return `${room?.name} ${room?.room_categories?.name ?? ''}`.toLowerCase().includes(search.toLowerCase());
   });
 
+  const displayedProfile = viewedProfile ?? profile;
+  const displayedRole = viewedProfile?.roleLabel ?? roleLabel;
   const accountDetails = <section aria-label="Profil pengguna" className="flex items-center gap-3 border-b border-border pb-4 mb-5 w-full">
     <UserRound className="h-5 w-5 text-muted-foreground shrink-0" />
     <div className="min-w-0 flex-1">
       <p className="text-xs text-muted-foreground">Profil</p>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <p className="font-semibold break-words">{profile.name || profile.email || 'Pengguna'}</p>
-        <p className="text-xs font-medium text-primary">Role: {roleLabel || 'Memuat...'}</p>
+        <p className="font-semibold break-words">{displayedProfile.name || displayedProfile.email || 'Pengguna'}</p>
+        <p className="text-xs font-medium text-primary">Role: {displayedRole || 'Memuat...'}</p>
       </div>
-      {profile.name && profile.email && <p className="text-xs text-muted-foreground break-all">{profile.email}</p>}
+      {displayedProfile.name && displayedProfile.email && <p className="text-xs text-muted-foreground break-all">{displayedProfile.email}</p>}
     </div>
-    <Button variant="outline" className="shrink-0 h-11" onClick={() => void logout()} disabled={loggingOut}>
+    {!viewedProfile && <Button variant="outline" className="shrink-0 h-11" onClick={() => void logout()} disabled={loggingOut}>
       {loggingOut ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <LogOut className="h-4 w-4 mr-2" />}Logout
-    </Button>
+    </Button>}
   </section>;
 
   if (!authLoaded) return <div className="min-h-screen flex items-center justify-center bg-background"><Loader2 className="h-7 w-7 animate-spin text-primary" aria-label="Memuat" /></div>;
@@ -177,14 +180,14 @@ export default function Housekeeping() {
   if (isLoading) return <div className="min-h-screen flex items-center justify-center bg-background"><Loader2 className="h-7 w-7 animate-spin text-primary" aria-label="Memuat" /></div>;
   if (isStoreInactive || !currentStore) return <main className="min-h-screen bg-background p-6 flex flex-col items-center justify-center gap-4"><div className="w-full max-w-4xl">{accountDetails}</div><h1 className="text-2xl font-bold">Housekeeping</h1><p>{isStoreInactive ? 'Outlet belum aktif.' : 'Belum ada outlet yang dapat diakses.'}</p><Button onClick={() => navigate('/select-store?next=%2Fprofil')}>Pilih Outlet</Button></main>;
 
-  return <main className="min-h-screen bg-muted/40 text-foreground pb-6">
+  return <main className={`${viewedProfile ? '' : 'min-h-screen'} bg-muted/40 text-foreground pb-6`}>
     <div className="mx-auto max-w-4xl px-4 sm:px-6">
       <header className="flex items-center justify-between gap-3 py-6">
-        <div className="flex items-center gap-2 sm:gap-3 min-w-0"><Button variant="ghost" size="icon" aria-label="Kembali ke dashboard" onClick={() => navigate('/dashboard')}><ArrowLeft className="h-6 w-6" /></Button><h1 className="text-2xl sm:text-3xl font-bold">Housekeeping</h1></div>
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0"><Button variant="ghost" size="icon" aria-label={viewedProfile ? 'Kembali ke daftar profil pengguna' : 'Kembali ke dashboard'} onClick={() => onBack ? onBack() : navigate('/dashboard')}><ArrowLeft className="h-6 w-6" /></Button><h1 className="text-2xl sm:text-3xl font-bold">Housekeeping</h1></div>
         <Button variant="ghost" size="icon" aria-label="Lihat kamar perlu dibersihkan" onClick={() => { setStage('dirty'); setSearch(''); }} className="relative shrink-0"><Bell className="h-6 w-6" />{counts.dirty > 0 && <span className="absolute right-2 top-1 h-2.5 w-2.5 rounded-full bg-destructive" />}</Button>
       </header>
       {accountDetails}
-      <div className="flex items-center gap-3 mb-5"><Select value={currentStore.id} onValueChange={id => { const store = userStores.find(store => store.id === id); if (store) { setCurrentStore(store); setSearch(''); } }}><SelectTrigger className="bg-card min-w-0 flex-1" aria-label="Outlet"><SelectValue /></SelectTrigger><SelectContent>{userStores.map(store => <SelectItem key={store.id} value={store.id}>{store.name}</SelectItem>)}</SelectContent></Select><Button variant="outline" size="icon" aria-label="Muat ulang daftar kamar" onClick={() => void refetch()}><RefreshCw className="h-4 w-4" /></Button></div>
+      <div className="flex items-center gap-3 mb-5"><Select disabled={Boolean(viewedProfile)} value={currentStore.id} onValueChange={id => { const store = userStores.find(store => store.id === id); if (store) { setCurrentStore(store); setSearch(''); } }}><SelectTrigger className="bg-card min-w-0 flex-1" aria-label="Outlet"><SelectValue /></SelectTrigger><SelectContent>{userStores.map(store => <SelectItem key={store.id} value={store.id}>{store.name}</SelectItem>)}</SelectContent></Select><Button variant="outline" size="icon" aria-label="Muat ulang daftar kamar" onClick={() => void refetch()}><RefreshCw className="h-4 w-4" /></Button></div>
       <section className="flex items-center gap-3 sm:gap-5 bg-destructive text-destructive-foreground rounded-lg px-4 py-5 sm:p-6">
         <Brush className="h-10 w-10 sm:h-12 sm:w-12 shrink-0" /><div className="min-w-0 flex-1"><h2 className="text-lg sm:text-2xl font-bold leading-snug">Kamar Perlu Dibersihkan</h2><p className="text-sm mt-1">{counts.process} kamar sedang dibersihkan</p></div><span className="shrink-0 rounded-lg bg-card text-destructive px-3 py-3 font-bold text-sm sm:text-lg">{counts.dirty} Kamar</span>
       </section>
@@ -194,7 +197,7 @@ export default function Housekeeping() {
         {isPending && <p className="text-center py-12 text-muted-foreground">Memuat kamar...</p>}
         {isError && <div className="py-10 text-center space-y-3"><p>Daftar kamar belum bisa dimuat.</p><Button variant="outline" onClick={() => void refetch()}>Coba lagi</Button></div>}
         {!isPending && !isError && !visible.length && <div className="py-12 text-center text-muted-foreground"><Sparkles className="h-10 w-10 mx-auto mb-3 text-success" /><p>{search ? 'Kamar tidak ditemukan.' : stage === 'dirty' ? 'Tidak ada kamar yang perlu dibersihkan.' : stage === 'process' ? 'Belum ada pembersihan yang sedang berjalan.' : 'Belum ada kamar selesai dibersihkan hari ini.'}</p></div>}
-        {visible.map(task => { const room = data?.rooms.find(room => room.id === task.room_id); const person = data?.names.get(task.stage === 'done' ? task.updated_by ?? '' : task.cleaning_started_by ?? ''); return <article key={task.id} className="bg-card border border-border rounded-lg p-4 sm:p-5 flex items-center gap-4 shadow-sm"><div className={`self-stretch w-1.5 shrink-0 rounded-full ${task.stage === 'done' ? 'bg-success' : task.stage === 'process' ? 'bg-occupancy-low' : 'bg-destructive'}`} /><div className="min-w-0 flex-1"><p className="text-sm text-muted-foreground font-semibold break-words">{room?.room_categories?.name || 'Kamar'}</p><h3 className="text-2xl sm:text-3xl font-bold break-words mt-1">{room?.name}</h3><div className="text-xs sm:text-sm mt-2 flex items-start gap-1.5 text-muted-foreground"><Clock className="h-4 w-4 shrink-0 mt-0.5" /><span>{task.stage === 'done' ? 'Selesai' : task.stage === 'process' ? 'Mulai' : 'Ditandai kotor'} {timeLabel(task.stage === 'process' ? task.cleaning_started_at ?? task.updated_at : task.updated_at)} WIB</span></div>{person && <p className="text-xs text-muted-foreground mt-1 break-words">Petugas: {person}</p>}<div className="mt-3 sm:hidden">{task.stage !== 'done' && <Button disabled={Boolean(busy)} variant={task.stage === 'dirty' ? 'destructive' : 'default'} className="h-11 max-w-full" onClick={() => task.stage === 'dirty' ? void action(task.id, room?.name ?? '', 'start') : setConfirm({ id: task.id, name: room?.name ?? '' })}>{busy === task.id ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Brush className="h-4 w-4 mr-2" />}{task.stage === 'dirty' ? 'Mulai Bersihkan' : 'Selesai Bersihkan'}</Button>}</div></div><div className="hidden sm:block shrink-0">{task.stage === 'done' ? <span className="inline-flex items-center gap-2 text-success font-semibold"><Check className="h-5 w-5" />Bersih</span> : <Button disabled={Boolean(busy)} variant={task.stage === 'dirty' ? 'destructive' : 'default'} className="h-12" onClick={() => task.stage === 'dirty' ? void action(task.id, room?.name ?? '', 'start') : setConfirm({ id: task.id, name: room?.name ?? '' })}>{busy === task.id ? <Loader2 className="h-5 w-5 mr-2 animate-spin" /> : <Brush className="h-5 w-5 mr-2" />}{task.stage === 'dirty' ? 'Mulai Bersihkan' : 'Selesai Bersihkan'}</Button>}</div></article>; })}
+        {visible.map(task => { const room = data?.rooms.find(room => room.id === task.room_id); const person = data?.names.get(task.stage === 'done' ? task.updated_by ?? '' : task.cleaning_started_by ?? ''); return <article key={task.id} className="bg-card border border-border rounded-lg p-4 sm:p-5 flex items-center gap-4 shadow-sm"><div className={`self-stretch w-1.5 shrink-0 rounded-full ${task.stage === 'done' ? 'bg-success' : task.stage === 'process' ? 'bg-occupancy-low' : 'bg-destructive'}`} /><div className="min-w-0 flex-1"><p className="text-sm text-muted-foreground font-semibold break-words">{room?.room_categories?.name || 'Kamar'}</p><h3 className="text-2xl sm:text-3xl font-bold break-words mt-1">{room?.name}</h3><div className="text-xs sm:text-sm mt-2 flex items-start gap-1.5 text-muted-foreground"><Clock className="h-4 w-4 shrink-0 mt-0.5" /><span>{task.stage === 'done' ? 'Selesai' : task.stage === 'process' ? 'Mulai' : 'Ditandai kotor'} {timeLabel(task.stage === 'process' ? task.cleaning_started_at ?? task.updated_at : task.updated_at)} WIB</span></div>{person && <p className="text-xs text-muted-foreground mt-1 break-words">Petugas: {person}</p>}<div className="mt-3 sm:hidden">{!viewedProfile && task.stage !== 'done' && <Button disabled={Boolean(busy)} variant={task.stage === 'dirty' ? 'destructive' : 'default'} className="h-11 max-w-full" onClick={() => task.stage === 'dirty' ? void action(task.id, room?.name ?? '', 'start') : setConfirm({ id: task.id, name: room?.name ?? '' })}>{busy === task.id ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Brush className="h-4 w-4 mr-2" />}{task.stage === 'dirty' ? 'Mulai Bersihkan' : 'Selesai Bersihkan'}</Button>}</div></div><div className="hidden sm:block shrink-0">{!viewedProfile && (task.stage === 'done' ? <span className="inline-flex items-center gap-2 text-success font-semibold"><Check className="h-5 w-5" />Bersih</span> : <Button disabled={Boolean(busy)} variant={task.stage === 'dirty' ? 'destructive' : 'default'} className="h-12" onClick={() => task.stage === 'dirty' ? void action(task.id, room?.name ?? '', 'start') : setConfirm({ id: task.id, name: room?.name ?? '' })}>{busy === task.id ? <Loader2 className="h-5 w-5 mr-2 animate-spin" /> : <Brush className="h-5 w-5 mr-2" />}{task.stage === 'dirty' ? 'Mulai Bersihkan' : 'Selesai Bersihkan'}</Button>)}</div></article>; })}
       </section>
       <footer className="border-t border-border mt-7 pt-5 flex gap-3 items-center"><Sparkles className="h-8 w-8 text-success shrink-0" /><div className="flex-1 min-w-0"><div className="flex justify-between gap-3 text-sm font-bold mb-3"><span>Progress Hari Ini</span><span className="shrink-0">{counts.done} / {total} Kamar</span></div><Progress value={total ? counts.done / total * 100 : 0} aria-label="Progress pembersihan" className="h-2.5 [&>div]:bg-success" /><p className="text-xs text-muted-foreground mt-2">Selesai dibersihkan · {new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date())}</p></div></footer>
     </div>

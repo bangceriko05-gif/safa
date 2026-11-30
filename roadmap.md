@@ -126,3 +126,4 @@
 - [x] Verifikasi harga kamar tersimpan pada booking lama dan identifikasi riwayat perubahan harga kamar.
 - [x] Sinkronkan Total Bayar OTA di atas daftar kamar dengan Total Bayar pada bagian pembayaran.
 - [x] Pertahankan pembagian otomatis Total Bayar OTA saat kamar dipilih dan gunakan font input yang lebih modern.
+- [x] Tambahkan Profil Pengguna di bawah DOKU untuk Admin, Super Admin dan Leader; tampilkan profil serta Housekeeping pengguna outlet tanpa mengambil alih akun.
