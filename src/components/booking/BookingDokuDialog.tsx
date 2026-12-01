@@ -9,6 +9,7 @@ import { fetchGroupBilling } from "@/utils/groupBookingBilling";
 import { matchesBookingDokuSettlement, type BookingDokuReceipt } from "@/utils/bookingDokuSettlement";
 import { useCashDrawerSound } from "@/hooks/useCashDrawerSound";
 import type { PaymentWhatsAppCustomer } from "@/utils/paymentWhatsApp";
+import { bookingDokuCheckoutRequest } from "@/utils/bookingDokuCheckoutRequest";
 
 interface Props {
   storeId: string;
@@ -31,6 +32,8 @@ export default function BookingDokuInline({ storeId, bookingId, onPrepare, prepa
   const playCashDrawer = useCashDrawerSound();
   const completionTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const completedInvoice = useRef<string | null>(null);
+  const requestVersion = useRef(0);
+  const loadingRequest = useRef(false);
   useEffect(() => () => { if (completionTimer.current) clearTimeout(completionTimer.current); }, []);
   const confirmReceipt = async (receipt: BookingDokuReceipt) => {
     if (!bookingId || completedInvoice.current === receipt.invoiceNumber) return;
@@ -61,41 +64,57 @@ export default function BookingDokuInline({ storeId, bookingId, onPrepare, prepa
     }
   };
   const load = async (renew = false) => {
-    if (!bookingId || saving) return;
+    if (!bookingId || loadingRequest.current) return;
+    loadingRequest.current = true;
+    const version = ++requestVersion.current;
     setSaving(true);
     setCheckout({ orderId: bookingId, url: null, error: null, invoiceNumber: null, amount: null });
     try {
-      const requestedAmount = renew ? checkout?.amount ?? amount : amount;
-      const resuming = resumeActive && !renew;
-      const { data, error } = await supabase.functions.invoke("doku-booking-checkout", { body: { booking_id: bookingId, renew, ...(resuming ? { resume: true } : requestedAmount && requestedAmount > 0 ? { amount: Math.round(requestedAmount) } : {}) } });
+      const body = bookingDokuCheckoutRequest(bookingId, amount, resumeActive, renew);
+      const { data, error } = await supabase.functions.invoke("doku-booking-checkout", { body });
+      if (version !== requestVersion.current) return;
       if (error || data?.error) throw new Error(await functionErrorMessage(error, data, "QRIS belum dapat dibuat. Silakan coba lagi."));
       if (!isVerifiedDokuCheckoutUrl(data?.checkout_url)) throw new Error("Halaman pembayaran DOKU belum tersedia. Silakan coba lagi.");
+      if (body.amount != null && Number(data.amount) !== body.amount) throw new Error("Nominal QRIS belum sesuai dengan tagihan terbaru. Silakan buat QR baru.");
       setCheckout({ orderId: bookingId, url: data.checkout_url, error: null, invoiceNumber: data.invoice_number || null, amount: Number(data.amount), dueMinutes: Number(data.due_minutes) || null, createdAt: typeof data.created_at === "string" ? data.created_at : null });
     } catch (error) {
+      if (version !== requestVersion.current) return;
       setCheckout({ orderId: bookingId, url: null, error: error instanceof Error ? error.message : "QRIS belum dapat dibuat. Silakan coba lagi.", invoiceNumber: null, amount: null });
-    } finally { setSaving(false); }
+    } finally {
+      if (version === requestVersion.current) { loadingRequest.current = false; setSaving(false); }
+    }
   };
   useEffect(() => {
+    setReceived(null);
+    completedInvoice.current = null;
+    if (completionTimer.current) clearTimeout(completionTimer.current);
+    loadingRequest.current = false;
+    setSaving(false);
     if (bookingId) void load();
     else setCheckout(null);
+    return () => { requestVersion.current += 1; loadingRequest.current = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [bookingId]);
+  }, [bookingId, storeId]);
   // Total Bayar berubah → buat QR & invoice baru dengan nominal baru (ditunda agar tidak tiap ketikan).
   useEffect(() => {
     if (received || resumeActive || !bookingId || !amount || amount <= 0 || checkout?.amount == null || checkout.amount === Math.round(amount)) return;
     const t = setTimeout(() => void load(), 800);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [amount, bookingId, checkout?.amount, received]);
+  }, [amount, bookingId, checkout?.amount, received, saving, resumeActive]);
   if (received) {
     return received.fullyPaid ? <div className="booking-settled flex items-center gap-2 text-primary" role="status">
       <CheckCircle2 className="h-5 w-5" /><span className="font-semibold">LUNAS</span>
     </div> : null;
   }
+  // Stop exposing a scannable old QR while the changed amount is being prepared.
+  const panelCheckout = checkout && !resumeActive && amount && amount > 0 && checkout.amount != null && checkout.amount !== Math.round(amount)
+    ? { ...checkout, url: null, invoiceNumber: null, amount: null }
+    : checkout;
   return <div className="space-y-2">
     <p className="text-sm font-medium leading-none">Pembayaran QRIS DOKU</p>
     <div className={`flex flex-col ${checkout ? "h-[540px]" : "min-h-[160px]"}`}>
-      {checkout ? <DokuCheckoutPanel key={checkout.invoiceNumber || "preparing"} checkout={checkout} storeId={storeId} saving={saving} whatsappCustomer={whatsappCustomer} booking qrOnly onReceived={confirmReceipt} onRetry={() => void load()} onRenew={() => void load(true)} /> :
+      {panelCheckout ? <DokuCheckoutPanel key={panelCheckout.invoiceNumber || "preparing"} checkout={panelCheckout} storeId={storeId} saving={saving} whatsappCustomer={whatsappCustomer} booking qrOnly onReceived={confirmReceipt} onRetry={() => void load()} onRenew={() => void load(true)} /> :
         <div className="flex flex-1 flex-col items-center justify-center gap-4 rounded-md border border-dashed p-6">
           {bookingId || preparing ? <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />Menyiapkan QRIS…</p> : <>
             <p className="text-sm text-center text-muted-foreground">Lengkapi data booking, lalu buat QRIS untuk membayar tagihan.</p>

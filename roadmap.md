@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Perbaiki QRIS baru yang memakai nominal invoice lama: renewal memakai nominal formulir terbaru atau sisa tagihan tersimpan, QR lama disembunyikan saat nominal berubah, respons booking lama diabaikan. 23 tes lulus; akun aktif membuat QR Rp75.000 lalu klik Buat QR baru Rp320.000 pada booking uji, invoice/URL baru dan nominal DOKU Rp320.000 terbaca nyata; data uji dihapus, build OK. Pembayaran bank fisik tidak dilakukan.
+
 - [x] Samakan cetak booking/POS, pemasukan, pengeluaran, deposit dan invoice draft dengan preview menggunakan gambar pada lebar area cetak; kertas pengguna 80 mm. Nota asli berhasil dikirim sebagai bitmap 576 titik tanpa tab baru; pemasukan/pengeluaran/invoice berhasil, render deposit tidak mengubah print_count, printer diputus membuka tab preview. 15 tes lulus; gambar kiriman diperiksa, printer fisik tidak tersedia. Cetak stok/barcode sudah menggunakan tampilan halaman melalui browser; tidak ditemukan fungsi server/job cetak nota.
 
 - [x] Perbaiki alur cetak nota: saat printer terhubung ke website langsung mencetak tanpa membuka tab baru, dan saat tidak terhubung atau gagal terhubung otomatis membuka tab baru halaman nota. Berlaku di semua tombol Print (booking, POS, deposit, pemasukan, pengeluaran, laporan). 10 tes cetak langsung + 4 skenario Playwright (tidak terhubung, terhubung via LAN bridge, bridge offline, dan setelah Putuskan) terverifikasi lulus; pencetakan ke perangkat Bluetooth/USB/Serial fisik tidak diuji.
