@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Bell, Brush, Check, Clock, Loader2, LogOut, RefreshCw, Search, Sparkles, UserRound } from 'lucide-react';
+import { ArrowLeft, Bell, Brush, Check, ChevronRight, Clock, Loader2, LogOut, RefreshCw, Search, Sparkles } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useStore } from '@/contexts/StoreContext';
 import { Button } from '@/components/ui/button';
@@ -13,6 +13,8 @@ import { housekeepingRooms, jakartaDate, type CleaningStage, type HousekeepingSt
 import { logActivity } from '@/utils/activityLogger';
 import { toast } from 'sonner';
 import { type ViewedUserProfile } from '@/utils/userProfileAccess';
+import CleaningProfileView from '@/components/CleaningProfileView';
+import { profileInitials } from '@/utils/cleaningProfile';
 
 const timeLabel = (value: string) => new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(value));
 
@@ -30,7 +32,12 @@ export default function Housekeeping({ viewedProfile, onBack }: { viewedProfile?
   const [today, setToday] = useState(jakartaDate());
   const [busy, setBusy] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<{ id: string; name: string } | null>(null);
+  const [showProfile, setShowProfile] = useState(Boolean(viewedProfile));
   const key = ['housekeeping', currentStore?.id, userId, today];
+
+  useEffect(() => {
+    setShowProfile(Boolean(viewedProfile));
+  }, [viewedProfile?.id]);
 
   useEffect(() => {
     let active = true;
@@ -160,16 +167,26 @@ export default function Housekeeping({ viewedProfile, onBack }: { viewedProfile?
 
   const displayedProfile = viewedProfile ?? profile;
   const displayedRole = viewedProfile?.roleLabel ?? roleLabel;
+  const displayedInitials = profileInitials(displayedProfile.name, displayedProfile.email);
+  const targetUserId = viewedProfile?.id ?? userId;
   const accountDetails = <section aria-label="Profil pengguna" className="flex items-center gap-3 border-b border-border pb-4 mb-5 w-full">
-    <UserRound className="h-5 w-5 text-muted-foreground shrink-0" />
-    <div className="min-w-0 flex-1">
-      <p className="text-xs text-muted-foreground">Profil</p>
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <p className="font-semibold break-words">{displayedProfile.name || displayedProfile.email || 'Pengguna'}</p>
-        <p className="text-xs font-medium text-primary">Role: {displayedRole || 'Memuat...'}</p>
+    <button
+      type="button"
+      onClick={() => setShowProfile(true)}
+      aria-label={viewedProfile ? `Lihat statistik dan riwayat ${displayedProfile.name || displayedProfile.email}` : 'Buka Profil Saya'}
+      className="flex items-center gap-3 min-w-0 flex-1 text-left rounded-xl p-2 -m-2 hover:bg-card/80 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      <span className="h-10 w-10 rounded-full cleaning-profile-avatar flex items-center justify-center text-sm font-bold shrink-0">{displayedInitials}</span>
+      <div className="min-w-0 flex-1">
+        <p className="text-xs text-muted-foreground">{viewedProfile ? 'Profil Pengguna' : 'Profil Saya'}</p>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <p className="font-semibold break-words">{displayedProfile.name || displayedProfile.email || 'Pengguna'}</p>
+          <p className="text-xs font-medium text-primary">Role: {displayedRole || 'Memuat...'}</p>
+        </div>
+        {displayedProfile.name && displayedProfile.email && <p className="text-xs text-muted-foreground break-all">{displayedProfile.email}</p>}
       </div>
-      {displayedProfile.name && displayedProfile.email && <p className="text-xs text-muted-foreground break-all">{displayedProfile.email}</p>}
-    </div>
+      <ChevronRight className="h-5 w-5 text-muted-foreground shrink-0" />
+    </button>
     {!viewedProfile && <Button variant="outline" className="shrink-0 h-11" onClick={() => void logout()} disabled={loggingOut}>
       {loggingOut ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <LogOut className="h-4 w-4 mr-2" />}Logout
     </Button>}
@@ -180,10 +197,29 @@ export default function Housekeeping({ viewedProfile, onBack }: { viewedProfile?
   if (isLoading) return <div className="min-h-screen flex items-center justify-center bg-background"><Loader2 className="h-7 w-7 animate-spin text-primary" aria-label="Memuat" /></div>;
   if (isStoreInactive || !currentStore) return <main className="min-h-screen bg-background p-6 flex flex-col items-center justify-center gap-4"><div className="w-full max-w-4xl">{accountDetails}</div><h1 className="text-2xl font-bold">Housekeeping</h1><p>{isStoreInactive ? 'Outlet belum aktif.' : 'Belum ada outlet yang dapat diakses.'}</p><Button onClick={() => navigate('/select-store?next=%2Fprofil')}>Pilih Outlet</Button></main>;
 
+  if (showProfile && targetUserId) {
+    return (
+      <CleaningProfileView
+        userId={targetUserId}
+        profile={{ name: displayedProfile.name, email: displayedProfile.email, roleLabel: displayedRole || 'Belum ditetapkan' }}
+        storeId={currentStore.id}
+        storeName={currentStore.name}
+        isActive={!isStoreInactive}
+        title={viewedProfile ? 'Profil Pengguna' : 'Profil Saya'}
+        embedded={Boolean(viewedProfile)}
+        onBack={() => {
+          if (viewedProfile && onBack) onBack();
+          else setShowProfile(false);
+        }}
+        headerAction={viewedProfile ? <Button variant="outline" size="sm" onClick={() => setShowProfile(false)}>Tugas Hari Ini</Button> : undefined}
+      />
+    );
+  }
+
   return <main className={`${viewedProfile ? '' : 'min-h-screen'} bg-muted/40 text-foreground pb-6`}>
     <div className="mx-auto max-w-4xl px-4 sm:px-6">
       <header className="flex items-center justify-between gap-3 py-6">
-        <div className="flex items-center gap-2 sm:gap-3 min-w-0"><Button variant="ghost" size="icon" aria-label={viewedProfile ? 'Kembali ke daftar profil pengguna' : 'Kembali ke dashboard'} onClick={() => onBack ? onBack() : navigate('/dashboard')}><ArrowLeft className="h-6 w-6" /></Button><h1 className="text-2xl sm:text-3xl font-bold">Housekeeping</h1></div>
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0"><Button variant="ghost" size="icon" aria-label={viewedProfile ? 'Kembali ke profil pengguna' : 'Kembali ke dashboard'} onClick={() => viewedProfile ? setShowProfile(true) : onBack ? onBack() : navigate('/dashboard')}><ArrowLeft className="h-6 w-6" /></Button><h1 className="text-2xl sm:text-3xl font-bold">Housekeeping</h1></div>
         <Button variant="ghost" size="icon" aria-label="Lihat kamar perlu dibersihkan" onClick={() => { setStage('dirty'); setSearch(''); }} className="relative shrink-0"><Bell className="h-6 w-6" />{counts.dirty > 0 && <span className="absolute right-2 top-1 h-2.5 w-2.5 rounded-full bg-destructive" />}</Button>
       </header>
       {accountDetails}

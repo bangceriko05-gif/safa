@@ -45,6 +45,28 @@ All colors MUST be HSL.
     --booking-contact-foreground: 0 0% 0%;
     --navigation-active: 259 90% 66%;
     --navigation-active-foreground: 0 0% 100%;
+    --profile-canvas: 240 43% 98%;
+    --profile-avatar-bg: 237 78% 72%;
+    --profile-avatar-fg: 0 0% 100%;
+    --profile-role-bg: 243 100% 94%;
+    --profile-role-fg: 243 68% 53%;
+    --profile-active-bg: 142 69% 92%;
+    --profile-active-fg: 142 72% 30%;
+    --profile-stat-today-bg: 215 92% 95%;
+    --profile-stat-today-icon: 217 91% 90%;
+    --profile-stat-today-fg: 221 83% 53%;
+    --profile-stat-week-bg: 263 85% 96%;
+    --profile-stat-week-icon: 263 83% 91%;
+    --profile-stat-week-fg: 263 70% 50%;
+    --profile-stat-month-bg: 145 63% 94%;
+    --profile-stat-month-icon: 145 58% 87%;
+    --profile-stat-month-fg: 152 69% 31%;
+    --profile-stat-total-bg: 36 100% 94%;
+    --profile-stat-total-icon: 36 96% 87%;
+    --profile-stat-total-fg: 30 92% 40%;
+    --profile-banner-bg: 245 80% 95%;
+    --profile-banner-icon: 245 78% 90%;
+    --profile-banner-fg: 245 52% 38%;
     --sidebar-background: var(--card);
     --sidebar-foreground: var(--card-foreground);
     --sidebar-primary: var(--primary);
@@ -114,6 +136,28 @@ All colors MUST be HSL.
     --border: 220 15% 25%;
     --input: 220 15% 25%;
     --ring: 220 90% 60%;
+    --profile-canvas: 222 25% 11%;
+    --profile-avatar-bg: 237 56% 54%;
+    --profile-avatar-fg: 0 0% 100%;
+    --profile-role-bg: 243 45% 24%;
+    --profile-role-fg: 243 90% 82%;
+    --profile-active-bg: 145 45% 20%;
+    --profile-active-fg: 145 70% 72%;
+    --profile-stat-today-bg: 220 42% 18%;
+    --profile-stat-today-icon: 220 45% 25%;
+    --profile-stat-today-fg: 217 91% 72%;
+    --profile-stat-week-bg: 263 36% 19%;
+    --profile-stat-week-icon: 263 40% 26%;
+    --profile-stat-week-fg: 263 85% 78%;
+    --profile-stat-month-bg: 152 36% 17%;
+    --profile-stat-month-icon: 152 38% 24%;
+    --profile-stat-month-fg: 152 68% 65%;
+    --profile-stat-total-bg: 32 42% 18%;
+    --profile-stat-total-icon: 32 46% 25%;
+    --profile-stat-total-fg: 36 95% 68%;
+    --profile-banner-bg: 245 36% 19%;
+    --profile-banner-icon: 245 40% 26%;
+    --profile-banner-fg: 245 85% 84%;
   }
 }
 
@@ -150,6 +194,20 @@ All colors MUST be HSL.
   }
 
   .booking-whatsapp-phone.booking-whatsapp-phone { color: hsl(var(--booking-contact-foreground)); }
+  .cleaning-profile-canvas { background-color: hsl(var(--profile-canvas)); }
+  .cleaning-profile-avatar { background-color: hsl(var(--profile-avatar-bg)); color: hsl(var(--profile-avatar-fg)); }
+  .cleaning-profile-role-pill { background-color: hsl(var(--profile-role-bg)); color: hsl(var(--profile-role-fg)); }
+  .cleaning-profile-active-pill { background-color: hsl(var(--profile-active-bg)); color: hsl(var(--profile-active-fg)); }
+  .cleaning-stat-today { background-color: hsl(var(--profile-stat-today-bg)); color: hsl(var(--profile-stat-today-fg)); }
+  .cleaning-stat-today-icon { background-color: hsl(var(--profile-stat-today-icon)); color: hsl(var(--profile-stat-today-fg)); }
+  .cleaning-stat-week { background-color: hsl(var(--profile-stat-week-bg)); color: hsl(var(--profile-stat-week-fg)); }
+  .cleaning-stat-week-icon { background-color: hsl(var(--profile-stat-week-icon)); color: hsl(var(--profile-stat-week-fg)); }
+  .cleaning-stat-month { background-color: hsl(var(--profile-stat-month-bg)); color: hsl(var(--profile-stat-month-fg)); }
+  .cleaning-stat-month-icon { background-color: hsl(var(--profile-stat-month-icon)); color: hsl(var(--profile-stat-month-fg)); }
+  .cleaning-stat-total { background-color: hsl(var(--profile-stat-total-bg)); color: hsl(var(--profile-stat-total-fg)); }
+  .cleaning-stat-total-icon { background-color: hsl(var(--profile-stat-total-icon)); color: hsl(var(--profile-stat-total-fg)); }
+  .cleaning-profile-banner { background-color: hsl(var(--profile-banner-bg)); color: hsl(var(--profile-banner-fg)); }
+  .cleaning-profile-banner-icon { background-color: hsl(var(--profile-banner-icon)); color: hsl(var(--profile-banner-fg)); }
   [data-sidebar="sidebar"][data-mobile="true"] [data-sidebar="menu-button"],
   [data-sidebar="sidebar"][data-mobile="true"] [data-sidebar="menu-sub-button"] {
     min-height: 44px;
