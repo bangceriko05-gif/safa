@@ -1,3 +1,5 @@
+import { roundCleaningPoints, type CleaningCriterionSnapshot } from './cleaningPoints';
+
 export interface CleaningHistoryRow {
   id: string;
   room_id: string;
@@ -5,6 +7,8 @@ export interface CleaningHistoryRow {
   date: string;
   updated_at: string;
   cleaning_started_at: string | null;
+  cleaning_points?: number;
+  cleaning_criteria?: CleaningCriterionSnapshot[];
 }
 
 export type CleaningHistoryRange = 'today' | '7d' | '30d' | 'month' | 'all';
@@ -57,6 +61,32 @@ export function computeCleaningStats(rows: readonly Pick<CleaningHistoryRow, 'da
     if (row.date >= monthStart && row.date <= today) monthCount += 1;
   }
   return { today: todayCount, week: weekCount, month: monthCount, total: rows.length };
+}
+
+export function computeCleaningPointStats(
+  rows: readonly Pick<CleaningHistoryRow, 'date' | 'cleaning_points'>[],
+  today: string,
+): CleaningStats {
+  const weekStart = jakartaWeekStart(today);
+  const monthStart = `${today.slice(0, 8)}01`;
+  let todayPoints = 0;
+  let weekPoints = 0;
+  let monthPoints = 0;
+  let totalPoints = 0;
+  for (const row of rows) {
+    const pts = Number(row.cleaning_points ?? 0);
+    if (!Number.isFinite(pts) || pts <= 0) continue;
+    totalPoints += pts;
+    if (row.date === today) todayPoints += pts;
+    if (row.date >= weekStart && row.date <= today) weekPoints += pts;
+    if (row.date >= monthStart && row.date <= today) monthPoints += pts;
+  }
+  return {
+    today: roundCleaningPoints(todayPoints),
+    week: roundCleaningPoints(weekPoints),
+    month: roundCleaningPoints(monthPoints),
+    total: roundCleaningPoints(totalPoints),
+  };
 }
 
 export function filterCleaningHistory(rows: readonly CleaningHistoryRow[], range: CleaningHistoryRange, today: string): CleaningHistoryRow[] {

@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { jakartaDate } from '@/utils/housekeeping';
 import {
+  computeCleaningPointStats,
   computeCleaningStats,
   filterCleaningHistory,
   formatCleaningCount,
@@ -17,6 +18,7 @@ import {
   type CleaningHistoryRange,
   type CleaningHistoryRow,
 } from '@/utils/cleaningProfile';
+import { formatCleaningPoints, parseCleaningCriteriaSnapshot } from '@/utils/cleaningPoints';
 
 interface CleaningProfileViewProps {
   userId: string;
@@ -79,7 +81,7 @@ export default function CleaningProfileView({
       for (let offset = 0; ; offset += 1000) {
         const result = await supabase
           .from('room_daily_status')
-          .select('id,room_id,date,updated_at,cleaning_started_at')
+          .select('id,room_id,date,updated_at,cleaning_started_at,cleaning_points,cleaning_criteria')
           .in('room_id', roomIds)
           .eq('status', 'Aktif')
           .eq('updated_by', userId)
@@ -96,6 +98,8 @@ export default function CleaningProfileView({
             date: item.date,
             updated_at: item.updated_at,
             cleaning_started_at: item.cleaning_started_at,
+            cleaning_points: Number(item.cleaning_points ?? 0),
+            cleaning_criteria: parseCleaningCriteriaSnapshot(item.cleaning_criteria),
           });
         }
         if (batch.length < 1000) break;
@@ -124,6 +128,7 @@ export default function CleaningProfileView({
   }, [storeId, userId, queryClient]);
 
   const stats = computeCleaningStats(rows, today);
+  const pointStats = computeCleaningPointStats(rows, today);
   const filtered = filterCleaningHistory(rows, range, today);
   const shown = filtered.slice(0, visibleCount);
   const displayName = profile.name || profile.email || 'Pengguna';
@@ -131,10 +136,10 @@ export default function CleaningProfileView({
   const firstName = profileFirstName(profile.name, profile.email);
 
   const statCards = [
-    { key: 'today', label: 'Hari Ini', value: stats.today, cardClass: 'cleaning-stat-today', iconClass: 'cleaning-stat-today-icon', Icon: Calendar },
-    { key: 'week', label: 'Minggu Ini', value: stats.week, cardClass: 'cleaning-stat-week', iconClass: 'cleaning-stat-week-icon', Icon: Calendar },
-    { key: 'month', label: 'Bulan Ini', value: stats.month, cardClass: 'cleaning-stat-month', iconClass: 'cleaning-stat-month-icon', Icon: Calendar },
-    { key: 'total', label: 'Total Keseluruhan', value: stats.total, cardClass: 'cleaning-stat-total', iconClass: 'cleaning-stat-total-icon', Icon: Trophy },
+    { key: 'today', label: 'Hari Ini', value: stats.today, points: pointStats.today, cardClass: 'cleaning-stat-today', iconClass: 'cleaning-stat-today-icon', Icon: Calendar },
+    { key: 'week', label: 'Minggu Ini', value: stats.week, points: pointStats.week, cardClass: 'cleaning-stat-week', iconClass: 'cleaning-stat-week-icon', Icon: Calendar },
+    { key: 'month', label: 'Bulan Ini', value: stats.month, points: pointStats.month, cardClass: 'cleaning-stat-month', iconClass: 'cleaning-stat-month-icon', Icon: Calendar },
+    { key: 'total', label: 'Total Keseluruhan', value: stats.total, points: pointStats.total, cardClass: 'cleaning-stat-total', iconClass: 'cleaning-stat-total-icon', Icon: Trophy },
   ] as const;
 
   return (
@@ -182,7 +187,7 @@ export default function CleaningProfileView({
         <section aria-label="Statistik Pembersihan" className="mt-6">
           <h2 className="text-lg sm:text-xl font-bold mb-3">Statistik Pembersihan</h2>
           <div className="grid grid-cols-2 gap-3">
-            {statCards.map(({ key, label, value, cardClass, iconClass, Icon }) => (
+            {statCards.map(({ key, label, value, points, cardClass, iconClass, Icon }) => (
               <article key={key} className={`rounded-2xl p-3.5 sm:p-4 flex items-start gap-2.5 sm:gap-3 ${cardClass}`}>
                 <div className={`h-9 w-9 sm:h-10 sm:w-10 rounded-full flex items-center justify-center shrink-0 mt-0.5 ${iconClass}`}>
                   <Icon className="h-4 w-4 sm:h-5 sm:w-5" />
@@ -191,6 +196,7 @@ export default function CleaningProfileView({
                   <p className="text-xs sm:text-sm font-medium leading-tight">{label}</p>
                   <p className="text-2xl sm:text-3xl font-bold leading-tight mt-1 tabular-nums">{isPending ? '—' : formatCleaningCount(value)}</p>
                   <p className="text-[11px] sm:text-xs text-foreground/75 mt-1">Kamar dibersihkan</p>
+                  <p className="text-xs font-semibold mt-1 tabular-nums">{isPending ? '—' : `${formatCleaningPoints(points)} Poin`}</p>
                 </div>
               </article>
             ))}
@@ -236,8 +242,12 @@ export default function CleaningProfileView({
           )}
           {!isPending && !isError && shown.length > 0 && (
             <div className="space-y-2.5">
-              {shown.map(item => (
-                <article key={item.id} className="bg-card border border-border/60 rounded-2xl p-3.5 shadow-sm flex flex-wrap sm:flex-nowrap items-center gap-3">
+              {shown.map(item => {
+                const itemPoints = Number(item.cleaning_points ?? 0);
+                const itemCriteria = item.cleaning_criteria ?? [];
+                return (
+                <article key={item.id} className="bg-card border border-border/60 rounded-2xl p-3.5 shadow-sm space-y-2.5">
+                  <div className="flex flex-wrap sm:flex-nowrap items-center gap-3">
                   <div className="h-11 w-11 rounded-xl cleaning-profile-role-pill flex items-center justify-center shrink-0">
                     <Bed className="h-5 w-5" />
                   </div>
@@ -262,13 +272,27 @@ export default function CleaningProfileView({
                         <p className="text-[11px] text-muted-foreground pl-4">Selesai</p>
                       </div>
                     </div>
-                    <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold cleaning-profile-active-pill shrink-0">
-                      <CheckCircle2 className="h-3.5 w-3.5" />
-                      Selesai
-                    </span>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      {itemPoints > 0 && (
+                        <span className="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold cleaning-profile-role-pill tabular-nums">
+                          +{formatCleaningPoints(itemPoints)} Poin
+                        </span>
+                      )}
+                      <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold cleaning-profile-active-pill">
+                        <CheckCircle2 className="h-3.5 w-3.5" />
+                        Selesai
+                      </span>
+                    </div>
                   </div>
+                  </div>
+                  {itemCriteria.length > 0 && (
+                    <p className="text-xs text-muted-foreground pt-2 border-t border-border/60 break-words">
+                      Kriteria: {itemCriteria.map(c => `${c.name} (${formatCleaningPoints(c.points)})`).join(' · ')}
+                    </p>
+                  )}
                 </article>
-              ))}
+                );
+              })}
               {filtered.length > shown.length && (
                 <div className="pt-2 text-center">
                   <Button variant="outline" size="sm" onClick={() => setVisibleCount(count => count + PAGE_SIZE)}>

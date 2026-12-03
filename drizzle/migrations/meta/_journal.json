@@ -239,6 +239,13 @@
       "when": 1796010318133,
       "tag": "0033_outlet_user_profile_directory",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1796320533982,
+      "tag": "0034_cleaning_point_criteria_and_snapshots",
+      "breakpoints": true
     }
   ]
 }

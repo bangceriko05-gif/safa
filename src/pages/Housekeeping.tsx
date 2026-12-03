@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Progress } from '@/components/ui/progress';
+import { Checkbox } from '@/components/ui/checkbox';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { housekeepingRooms, jakartaDate, type CleaningStage, type HousekeepingStatus } from '@/utils/housekeeping';
 import { logActivity } from '@/utils/activityLogger';
@@ -15,6 +16,7 @@ import { toast } from 'sonner';
 import { type ViewedUserProfile } from '@/utils/userProfileAccess';
 import CleaningProfileView from '@/components/CleaningProfileView';
 import { profileInitials } from '@/utils/cleaningProfile';
+import { formatCleaningPoints, sumCleaningPoints, type CleaningPointCriterion } from '@/utils/cleaningPoints';
 
 const timeLabel = (value: string) => new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(value));
 
@@ -32,6 +34,7 @@ export default function Housekeeping({ viewedProfile, onBack }: { viewedProfile?
   const [today, setToday] = useState(jakartaDate());
   const [busy, setBusy] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<{ id: string; name: string } | null>(null);
+  const [selectedCriteriaIds, setSelectedCriteriaIds] = useState<string[]>([]);
   const [showProfile, setShowProfile] = useState(Boolean(viewedProfile));
   const key = ['housekeeping', currentStore?.id, userId, today];
 
@@ -104,6 +107,28 @@ export default function Housekeeping({ viewedProfile, onBack }: { viewedProfile?
     },
   });
 
+  const { data: criteria = [] } = useQuery({
+    queryKey: ['cleaning-point-criteria', currentStore?.id],
+    enabled: Boolean(userId && currentStore && !isStoreInactive),
+    queryFn: async (): Promise<CleaningPointCriterion[]> => {
+      if (!currentStore?.id) return [];
+      const { data: rows, error } = await supabase
+        .from('cleaning_point_criteria')
+        .select('id,store_id,name,points,sort_order')
+        .eq('store_id', currentStore.id)
+        .order('sort_order', { ascending: true })
+        .order('created_at', { ascending: true });
+      if (error) throw error;
+      return (rows ?? []).map(row => ({
+        id: row.id,
+        store_id: row.store_id,
+        name: row.name,
+        points: Number(row.points),
+        sort_order: row.sort_order,
+      }));
+    },
+  });
+
   useEffect(() => {
     if (!currentStore || !userId) return;
     let timer: ReturnType<typeof setTimeout>;
@@ -139,16 +164,28 @@ export default function Housekeeping({ viewedProfile, onBack }: { viewedProfile?
     if (viewedProfile || !userId || !currentStore || busy) return;
     setBusy(id);
     try {
-      const { error } = await supabase.rpc('housekeeping_action', { p_status_id: id, p_action: command });
-      if (error) throw error;
+      let awardedPoints = 0;
+      if (command === 'start') {
+        const { error } = await supabase.rpc('housekeeping_action', { p_status_id: id, p_action: 'start' });
+        if (error) throw error;
+      } else {
+        const { data: earned, error } = await supabase.rpc('complete_housekeeping_with_criteria', {
+          p_status_id: id,
+          p_criteria_ids: criteria.length ? selectedCriteriaIds : [],
+        });
+        if (error) throw error;
+        awardedPoints = Number(earned ?? 0);
+      }
       await queryClient.cancelQueries({ queryKey: key });
       const result = await refetch();
       if (result.error) throw result.error;
       const saved = result.data?.tasks.find(task => task.id === id || (task.room_id === data?.tasks.find(task => task.id === id)?.room_id));
       if (saved?.stage !== (command === 'start' ? 'process' : 'done')) throw new Error('Status changed');
-      void logActivity({ actionType: 'updated', entityType: 'Room', entityId: saved.room_id, storeId: currentStore.id, description: `${command === 'start' ? 'Mulai membersihkan' : 'Selesai membersihkan'} kamar ${name}` });
+      void queryClient.invalidateQueries({ queryKey: ['cleaning-profile-history', currentStore.id] });
+      const pointsSuffix = command === 'complete' && awardedPoints > 0 ? ` (+${formatCleaningPoints(awardedPoints)} poin)` : '';
+      void logActivity({ actionType: 'updated', entityType: 'Room', entityId: saved.room_id, storeId: currentStore.id, description: `${command === 'start' ? 'Mulai membersihkan' : 'Selesai membersihkan'} kamar ${name}${pointsSuffix}` });
       setStage(command === 'start' ? 'process' : 'done');
-      toast.success(command === 'start' ? `Pembersihan kamar ${name} dimulai` : `Kamar ${name} sudah bersih`);
+      toast.success(command === 'start' ? `Pembersihan kamar ${name} dimulai` : `Kamar ${name} sudah bersih${pointsSuffix}`);
       window.dispatchEvent(new CustomEvent('booking-changed'));
     } catch (error) {
       console.error('Housekeeping action failed', error);
@@ -156,6 +193,17 @@ export default function Housekeeping({ viewedProfile, onBack }: { viewedProfile?
       void refetch();
     } finally { setBusy(null); setConfirm(null); }
   };
+
+  const openCompleteConfirm = (id: string, name: string) => {
+    setSelectedCriteriaIds(criteria.map(item => item.id));
+    setConfirm({ id, name });
+  };
+
+  const toggleCriterion = (criterionId: string) => {
+    setSelectedCriteriaIds(prev => prev.includes(criterionId) ? prev.filter(id => id !== criterionId) : [...prev, criterionId]);
+  };
+
+  const selectedPoints = sumCleaningPoints(criteria.filter(item => selectedCriteriaIds.includes(item.id)));
 
   const tasks = (data?.tasks ?? []).filter(task => !viewedProfile || task.stage === 'dirty' || (task.stage === 'process' ? task.cleaning_started_by === viewedProfile.id : task.updated_by === viewedProfile.id));
   const counts = { dirty: tasks.filter(task => task.stage === 'dirty').length, process: tasks.filter(task => task.stage === 'process').length, done: tasks.filter(task => task.stage === 'done').length };
@@ -233,10 +281,48 @@ export default function Housekeeping({ viewedProfile, onBack }: { viewedProfile?
         {isPending && <p className="text-center py-12 text-muted-foreground">Memuat kamar...</p>}
         {isError && <div className="py-10 text-center space-y-3"><p>Daftar kamar belum bisa dimuat.</p><Button variant="outline" onClick={() => void refetch()}>Coba lagi</Button></div>}
         {!isPending && !isError && !visible.length && <div className="py-12 text-center text-muted-foreground"><Sparkles className="h-10 w-10 mx-auto mb-3 text-success" /><p>{search ? 'Kamar tidak ditemukan.' : stage === 'dirty' ? 'Tidak ada kamar yang perlu dibersihkan.' : stage === 'process' ? 'Belum ada pembersihan yang sedang berjalan.' : 'Belum ada kamar selesai dibersihkan hari ini.'}</p></div>}
-        {visible.map(task => { const room = data?.rooms.find(room => room.id === task.room_id); const person = data?.names.get(task.stage === 'done' ? task.updated_by ?? '' : task.cleaning_started_by ?? ''); return <article key={task.id} className="bg-card border border-border rounded-lg p-4 sm:p-5 flex items-center gap-4 shadow-sm"><div className={`self-stretch w-1.5 shrink-0 rounded-full ${task.stage === 'done' ? 'bg-success' : task.stage === 'process' ? 'bg-occupancy-low' : 'bg-destructive'}`} /><div className="min-w-0 flex-1"><p className="text-sm text-muted-foreground font-semibold break-words">{room?.room_categories?.name || 'Kamar'}</p><h3 className="text-2xl sm:text-3xl font-bold break-words mt-1">{room?.name}</h3><div className="text-xs sm:text-sm mt-2 flex items-start gap-1.5 text-muted-foreground"><Clock className="h-4 w-4 shrink-0 mt-0.5" /><span>{task.stage === 'done' ? 'Selesai' : task.stage === 'process' ? 'Mulai' : 'Ditandai kotor'} {timeLabel(task.stage === 'process' ? task.cleaning_started_at ?? task.updated_at : task.updated_at)} WIB</span></div>{person && <p className="text-xs text-muted-foreground mt-1 break-words">Petugas: {person}</p>}<div className="mt-3 sm:hidden">{!viewedProfile && task.stage !== 'done' && <Button disabled={Boolean(busy)} variant={task.stage === 'dirty' ? 'destructive' : 'default'} className="h-11 max-w-full" onClick={() => task.stage === 'dirty' ? void action(task.id, room?.name ?? '', 'start') : setConfirm({ id: task.id, name: room?.name ?? '' })}>{busy === task.id ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Brush className="h-4 w-4 mr-2" />}{task.stage === 'dirty' ? 'Mulai Bersihkan' : 'Selesai Bersihkan'}</Button>}</div></div><div className="hidden sm:block shrink-0">{!viewedProfile && (task.stage === 'done' ? <span className="inline-flex items-center gap-2 text-success font-semibold"><Check className="h-5 w-5" />Bersih</span> : <Button disabled={Boolean(busy)} variant={task.stage === 'dirty' ? 'destructive' : 'default'} className="h-12" onClick={() => task.stage === 'dirty' ? void action(task.id, room?.name ?? '', 'start') : setConfirm({ id: task.id, name: room?.name ?? '' })}>{busy === task.id ? <Loader2 className="h-5 w-5 mr-2 animate-spin" /> : <Brush className="h-5 w-5 mr-2" />}{task.stage === 'dirty' ? 'Mulai Bersihkan' : 'Selesai Bersihkan'}</Button>)}</div></article>; })}
+        {visible.map(task => { const room = data?.rooms.find(room => room.id === task.room_id); const person = data?.names.get(task.stage === 'done' ? task.updated_by ?? '' : task.cleaning_started_by ?? ''); return <article key={task.id} className="bg-card border border-border rounded-lg p-4 sm:p-5 flex items-center gap-4 shadow-sm"><div className={`self-stretch w-1.5 shrink-0 rounded-full ${task.stage === 'done' ? 'bg-success' : task.stage === 'process' ? 'bg-occupancy-low' : 'bg-destructive'}`} /><div className="min-w-0 flex-1"><p className="text-sm text-muted-foreground font-semibold break-words">{room?.room_categories?.name || 'Kamar'}</p><h3 className="text-2xl sm:text-3xl font-bold break-words mt-1">{room?.name}</h3><div className="text-xs sm:text-sm mt-2 flex items-start gap-1.5 text-muted-foreground"><Clock className="h-4 w-4 shrink-0 mt-0.5" /><span>{task.stage === 'done' ? 'Selesai' : task.stage === 'process' ? 'Mulai' : 'Ditandai kotor'} {timeLabel(task.stage === 'process' ? task.cleaning_started_at ?? task.updated_at : task.updated_at)} WIB</span></div>{person && <p className="text-xs text-muted-foreground mt-1 break-words">Petugas: {person}</p>}<div className="mt-3 sm:hidden">{!viewedProfile && task.stage !== 'done' && <Button disabled={Boolean(busy)} variant={task.stage === 'dirty' ? 'destructive' : 'default'} className="h-11 max-w-full" onClick={() => task.stage === 'dirty' ? void action(task.id, room?.name ?? '', 'start') : openCompleteConfirm(task.id, room?.name ?? '')}>{busy === task.id ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Brush className="h-4 w-4 mr-2" />}{task.stage === 'dirty' ? 'Mulai Bersihkan' : 'Selesai Bersihkan'}</Button>}</div></div><div className="hidden sm:block shrink-0">{!viewedProfile && (task.stage === 'done' ? <span className="inline-flex items-center gap-2 text-success font-semibold"><Check className="h-5 w-5" />Bersih</span> : <Button disabled={Boolean(busy)} variant={task.stage === 'dirty' ? 'destructive' : 'default'} className="h-12" onClick={() => task.stage === 'dirty' ? void action(task.id, room?.name ?? '', 'start') : openCompleteConfirm(task.id, room?.name ?? '')}>{busy === task.id ? <Loader2 className="h-5 w-5 mr-2 animate-spin" /> : <Brush className="h-5 w-5 mr-2" />}{task.stage === 'dirty' ? 'Mulai Bersihkan' : 'Selesai Bersihkan'}</Button>)}</div></article>; })}
       </section>
       <footer className="border-t border-border mt-7 pt-5 flex gap-3 items-center"><Sparkles className="h-8 w-8 text-success shrink-0" /><div className="flex-1 min-w-0"><div className="flex justify-between gap-3 text-sm font-bold mb-3"><span>Progress Hari Ini</span><span className="shrink-0">{counts.done} / {total} Kamar</span></div><Progress value={total ? counts.done / total * 100 : 0} aria-label="Progress pembersihan" className="h-2.5 [&>div]:bg-success" /><p className="text-xs text-muted-foreground mt-2">Selesai dibersihkan · {new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date())}</p></div></footer>
     </div>
-    <AlertDialog open={Boolean(confirm)} onOpenChange={open => { if (!open && !busy) setConfirm(null); }}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Kamar {confirm?.name} sudah bersih?</AlertDialogTitle><AlertDialogDescription>Kamar akan ditandai bersih dan status pada kalender diperbarui menjadi Ready.</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel disabled={Boolean(busy)}>Batal</AlertDialogCancel><AlertDialogAction disabled={Boolean(busy)} onClick={event => { event.preventDefault(); if (confirm) void action(confirm.id, confirm.name, 'complete'); }}>Ya, Selesai</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
+    <AlertDialog open={Boolean(confirm)} onOpenChange={open => { if (!open && !busy) setConfirm(null); }}>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Kamar {confirm?.name} sudah bersih?</AlertDialogTitle>
+          <AlertDialogDescription>
+            Kamar akan ditandai bersih dan status pada kalender diperbarui menjadi Ready.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        {criteria.length > 0 && (
+          <div className="space-y-3 py-1">
+            <p className="text-sm font-semibold">Kriteria Pembersihan</p>
+            <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+              {criteria.map(item => {
+                const checked = selectedCriteriaIds.includes(item.id);
+                return (
+                  <label key={item.id} className="flex items-center justify-between gap-3 rounded-lg border border-border p-3 cursor-pointer">
+                    <span className="flex items-center gap-2.5 min-w-0">
+                      <Checkbox checked={checked} onCheckedChange={() => toggleCriterion(item.id)} disabled={Boolean(busy)} />
+                      <span className="text-sm font-medium break-words">{item.name}</span>
+                    </span>
+                    <span className="text-xs font-semibold text-primary shrink-0 tabular-nums">+{formatCleaningPoints(item.points)} poin</span>
+                  </label>
+                );
+              })}
+            </div>
+            <div className="flex items-center justify-between rounded-lg bg-muted/60 px-3 py-2 text-sm font-semibold">
+              <span>Total Point Didapat</span>
+              <span className="text-primary tabular-nums">{formatCleaningPoints(selectedPoints)} Poin</span>
+            </div>
+          </div>
+        )}
+        <AlertDialogFooter>
+          <AlertDialogCancel disabled={Boolean(busy)}>Batal</AlertDialogCancel>
+          <AlertDialogAction disabled={Boolean(busy)} onClick={event => { event.preventDefault(); if (confirm) void action(confirm.id, confirm.name, 'complete'); }}>
+            Ya, Selesai
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   </main>;
 }
