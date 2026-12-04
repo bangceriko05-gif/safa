@@ -13,6 +13,7 @@ import { logActivity } from "@/utils/activityLogger";
 import { signupSchema, loginSchema } from "@/utils/authValidation";
 import { userFacingError } from "@/utils/userFacingError";
 import { profileLoginCallback, profileStoreSelectionPath } from "@/utils/profileLogin";
+import { canAccessOutlet } from "@/utils/subscription";
 
 interface ValidationErrors {
   name?: string;
@@ -136,7 +137,7 @@ export default function Auth() {
                 .from("user_store_access")
                 .select("store_id, role, stores(*)")
                 .eq("user_id", uid),
-              supabase.from("stores").select("*").eq("is_active", true).order("name"),
+              supabase.from("stores").select("*").order("name"),
             ]);
             const role = (roleRes.data as any)?.role || "user";
             const isSuper = Boolean(superRes.data);
@@ -144,7 +145,7 @@ export default function Auth() {
               ? (allActiveRes.data || [])
               : ((accessRes.data || [])
                   .map((a: any) => a.stores)
-                  .filter((s: any) => s && s.is_active));
+                  .filter((s: any) => s && canAccessOutlet(s, false)));
             sessionStorage.setItem(
               "anka_store_context_v1",
               JSON.stringify({ userId: uid, role, stores, savedAt: Date.now() })

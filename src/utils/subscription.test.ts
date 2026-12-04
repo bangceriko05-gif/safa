@@ -7,6 +7,7 @@ import {
   subscriptionBillTiming,
   subscriptionDaysLeft,
   extendFeatureSubscription,
+  canAccessOutlet,
 } from "./subscription";
 
 const store = {
@@ -104,5 +105,29 @@ describe("langganan PMS dan fitur bulanan", () => {
 
   test("pembayaran memakai rekening PMS yang sudah digunakan", () => {
     expect(PMS_PAYMENT_ACCOUNT).toEqual({ bank: "BCA", number: "0241003956", name: "FAUZAN ASSIDDIQI" });
+  });
+
+  test("Super Admin tetap dapat membuka outlet yang langganannya sudah berakhir", () => {
+    const expired = { ...store, subscription_end_date: "2026-12-03" };
+    expect(canAccessOutlet(expired, true, new Date("2026-12-04T08:00:00"))).toBe(true);
+  });
+
+  test("Admin tidak dapat membuka outlet yang langganannya sudah berakhir", () => {
+    const expired = { ...store, subscription_end_date: "2026-12-03" };
+    expect(canAccessOutlet(expired, false, new Date("2026-12-04T08:00:00"))).toBe(false);
+  });
+
+  test("Akuntan tidak dapat membuka outlet pada tanggal jatuh tempo", () => {
+    const dueToday = { ...store, subscription_end_date: "2026-12-04" };
+    expect(canAccessOutlet(dueToday, false, new Date("2026-12-04T08:00:00"))).toBe(false);
+  });
+
+  test("User tidak dapat membuka outlet yang dinonaktifkan karena belum dibayar", () => {
+    const inactive = { ...store, is_active: false, subscription_end_date: "2026-12-21" };
+    expect(canAccessOutlet(inactive, false, new Date("2026-12-04T08:00:00"))).toBe(false);
+  });
+
+  test("pengguna biasa tetap dapat membuka outlet aktif sebelum jatuh tempo", () => {
+    expect(canAccessOutlet(store, false, new Date("2026-12-04T08:00:00"))).toBe(true);
   });
 });

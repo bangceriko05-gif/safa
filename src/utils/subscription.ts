@@ -69,6 +69,22 @@ export function subscriptionDaysLeft(endDate: string | null | undefined, today =
   return Math.round((end.getTime() - current.getTime()) / 86_400_000);
 }
 
+export function isStoreSubscriptionExpired(
+  store: Pick<SubscriptionStore, "subscription_end_date">,
+  today = new Date(),
+): boolean {
+  const daysLeft = subscriptionDaysLeft(store.subscription_end_date, today);
+  return daysLeft !== null && daysLeft <= 0;
+}
+
+export function canAccessOutlet(
+  store: Pick<SubscriptionStore, "is_active" | "subscription_end_date">,
+  isSuperAdmin: boolean,
+  today = new Date(),
+): boolean {
+  return isSuperAdmin || (store.is_active && !isStoreSubscriptionExpired(store, today));
+}
+
 export function subscriptionFeatureInfo(featureKey: string) {
   if (FEATURE_INFO[featureKey]) return FEATURE_INFO[featureKey];
   const name = featureKey

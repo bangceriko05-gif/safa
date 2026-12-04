@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate, useLocation } from "react-router-dom";
+import { canAccessOutlet } from "@/utils/subscription";
 
 interface Store {
   id: string;
@@ -19,7 +20,7 @@ interface Store {
 interface StoreContextType {
   currentStore: Store | null;
   userStores: Store[];
-  setCurrentStore: (store: Store) => void;
+  setCurrentStore: (store: Store, isSuperAdminOverride?: boolean) => void;
   refreshStores: () => Promise<void>;
   isLoading: boolean;
   userRole: string | null;
@@ -60,18 +61,6 @@ function writeStoreCache(payload: Omit<StoreCache, "savedAt">) {
   } catch {
     // Ignore storage quota/private mode errors; backend data remains source of truth.
   }
-}
-
-// Consider a store expired when its subscription_end_date is before today (local).
-function isSubscriptionExpired(store: { subscription_end_date?: string | null }): boolean {
-  if (!store?.subscription_end_date) return false;
-  const end = new Date(store.subscription_end_date);
-  if (isNaN(end.getTime())) return false;
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  end.setHours(0, 0, 0, 0);
-  // Block on the expiry day itself too ("0 hari lagi" == habis).
-  return end.getTime() <= today.getTime();
 }
 
 export function StoreProvider({ children }: { children: ReactNode }) {
@@ -181,15 +170,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           .filter((store: any) => store) || [];
         
         // Only show active AND non-expired stores in the list
-        stores = allUserStores.filter(
-          (store: any) => store.is_active && !isSubscriptionExpired(store)
-        );
+        stores = allUserStores.filter((store: Store) => canAccessOutlet(store, false));
         
         // Check if user's saved store is inactive or subscription expired
         const savedStoreId = localStorage.getItem("current_store_id");
         if (savedStoreId) {
           const savedStore = allUserStores.find((s: Store) => s.id === savedStoreId);
-          if (savedStore && (!savedStore.is_active || isSubscriptionExpired(savedStore))) {
+          if (savedStore && !canAccessOutlet(savedStore, false)) {
             // The user's current store is inactive/expired - show the notice
             setIsStoreInactive(true);
             setInactiveStoreName(savedStore.name);
@@ -226,21 +213,26 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const cached = readStoreCache(userId);
     if (!cached?.stores?.length) return false;
 
+    // Cache hanya untuk tampilan cepat, tidak pernah menjadi bukti hak Super Admin.
+    const stores = cached.stores.filter(store => canAccessOutlet(store, false));
+    if (!stores.length) return false;
+
     setUserRole(cached.role || "user");
-    setUserStores(cached.stores);
+    setIsSuperAdminUser(false);
+    setUserStores(stores);
     setIsStoreInactive(false);
     setInactiveStoreName(null);
 
     const savedStoreId = localStorage.getItem("current_store_id");
-    const savedStore = cached.stores.find(store => store.id === savedStoreId);
-    setCurrentStoreState(savedStore || cached.stores[0]);
+    const savedStore = stores.find(store => store.id === savedStoreId);
+    setCurrentStoreState(savedStore || stores[0]);
     setIsLoading(false);
     return true;
   };
 
-  const setCurrentStore = (store: Store) => {
+  const setCurrentStore = (store: Store, isSuperAdminOverride?: boolean) => {
     // Check if store is active and not expired
-    if (!isSuperAdminUser && (!store.is_active || isSubscriptionExpired(store))) {
+    if (!canAccessOutlet(store, isSuperAdminOverride ?? isSuperAdminUser)) {
       setIsStoreInactive(true);
       setInactiveStoreName(store.name);
       return;

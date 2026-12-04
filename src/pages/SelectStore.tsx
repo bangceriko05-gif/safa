@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Store, MapPin, Loader2, AlertTriangle, Copy, Check, Phone } from "lucide-react";
 import { toast } from "sonner";
 import { profileLoginDestination } from "@/utils/profileLogin";
+import { canAccessOutlet } from "@/utils/subscription";
 
 
 interface StoreData {
@@ -17,6 +18,7 @@ interface StoreData {
   location: string | null;
   is_active: boolean;
   image_url: string | null;
+  subscription_end_date?: string | null;
 }
 
 export default function SelectStore() {
@@ -38,14 +40,19 @@ export default function SelectStore() {
       if (raw) {
         const cached = JSON.parse(raw);
         if (cached?.stores && Array.isArray(cached.stores) && Date.now() - (cached.savedAt || 0) < 5 * 60 * 1000) {
-          const active = cached.stores.filter((s: any) => s.is_active);
+          // Jangan pernah memberi akses kedaluwarsa berdasarkan cache browser.
+          const cachedIsSuperAdmin = false;
+          const active = cached.stores.filter((store: StoreData) => canAccessOutlet(store, false));
+          const inactive = cached.stores.filter((store: StoreData) => !canAccessOutlet(store, false));
+          setIsSuperAdminUser(false);
           setStores(active);
-          if (active.length === 1) {
+          setInactiveStores(inactive);
+          if (active.length === 1 && inactive.length === 0) {
             setLoading(false);
-            handleSelectStore(active[0]);
+            void handleSelectStore(active[0], cachedIsSuperAdmin);
             return;
           }
-          if (active.length > 0) setLoading(false);
+          if (active.length > 0 || inactive.length > 0) setLoading(false);
         }
       }
     } catch { /* ignore */ }
@@ -105,9 +112,9 @@ export default function SelectStore() {
           ?.map((access: any) => access.stores)
           .filter((store: any) => store) || [];
         
-        // Separate active and inactive stores
-        activeStores = allStores.filter((store: any) => store.is_active);
-        inactiveStoresList = allStores.filter((store: any) => !store.is_active);
+        // Outlet aktif tetapi sudah jatuh tempo juga harus ditolak.
+        activeStores = allStores.filter((store: StoreData) => canAccessOutlet(store, false));
+        inactiveStoresList = allStores.filter((store: StoreData) => !canAccessOutlet(store, false));
       }
 
       setStores(activeStores);
@@ -131,12 +138,12 @@ export default function SelectStore() {
   };
 
   const handleSelectStore = async (store: StoreData, superAdmin = isSuperAdminUser) => {
-    if (!superAdmin && !store.is_active) {
+    if (!canAccessOutlet(store, superAdmin)) {
       toast.error("Outlet ini sedang dinonaktifkan karena jatuh tempo pembayaran");
       return;
     }
     
-    setCurrentStore(store);
+    setCurrentStore(store, superAdmin);
     
     navigate(profileLoginDestination(search) ?? "/dashboard", { replace: true });
   };
