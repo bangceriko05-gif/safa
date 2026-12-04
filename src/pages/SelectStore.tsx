@@ -41,18 +41,12 @@ export default function SelectStore() {
         const cached = JSON.parse(raw);
         if (cached?.stores && Array.isArray(cached.stores) && Date.now() - (cached.savedAt || 0) < 5 * 60 * 1000) {
           // Jangan pernah memberi akses kedaluwarsa berdasarkan cache browser.
-          const cachedIsSuperAdmin = false;
           const active = cached.stores.filter((store: StoreData) => canAccessOutlet(store, false));
           const inactive = cached.stores.filter((store: StoreData) => !canAccessOutlet(store, false));
           setIsSuperAdminUser(false);
           setStores(active);
           setInactiveStores(inactive);
-          if (active.length === 1 && inactive.length === 0) {
-            setLoading(false);
-            void handleSelectStore(active[0], cachedIsSuperAdmin);
-            return;
-          }
-          if (active.length > 0 || inactive.length > 0) setLoading(false);
+          // Cached rows are display hints only; wait for server validation before selection.
         }
       }
     } catch { /* ignore */ }
@@ -143,7 +137,7 @@ export default function SelectStore() {
       return;
     }
     
-    setCurrentStore(store, superAdmin);
+    setCurrentStore(store);
     
     navigate(profileLoginDestination(search) ?? "/dashboard", { replace: true });
   };

@@ -20,7 +20,7 @@ interface Store {
 interface StoreContextType {
   currentStore: Store | null;
   userStores: Store[];
-  setCurrentStore: (store: Store, isSuperAdminOverride?: boolean) => void;
+  setCurrentStore: (store: Store) => void;
   refreshStores: () => Promise<void>;
   isLoading: boolean;
   userRole: string | null;
@@ -33,7 +33,6 @@ const StoreContext = createContext<StoreContextType | undefined>(undefined);
 // Public routes that don't require authentication
 const PUBLIC_ROUTES = ["/", "/booking", "/auth"];
 const STORE_CACHE_KEY = "anka_store_context_v1";
-const STORE_CACHE_TTL_MS = 5 * 60 * 1000;
 
 type StoreCache = {
   userId: string;
@@ -41,19 +40,6 @@ type StoreCache = {
   stores: Store[];
   savedAt: number;
 };
-
-function readStoreCache(userId: string): StoreCache | null {
-  try {
-    const raw = sessionStorage.getItem(STORE_CACHE_KEY);
-    if (!raw) return null;
-    const cached = JSON.parse(raw) as StoreCache;
-    if (cached.userId !== userId) return null;
-    if (Date.now() - cached.savedAt > STORE_CACHE_TTL_MS) return null;
-    return cached;
-  } catch {
-    return null;
-  }
-}
 
 function writeStoreCache(payload: Omit<StoreCache, "savedAt">) {
   try {
@@ -83,7 +69,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       const { data: { session } } = await supabase.auth.getSession();
       if (session?.user) {
         lastUserId = session.user.id;
-        applyCachedStores(session.user.id);
         await fetchUserStoresAndRole(session.user);
       } else {
         const isPublicRoute = PUBLIC_ROUTES.some(route => location.pathname.startsWith(route));
@@ -97,7 +82,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         const { data: { session: retrySession } } = await supabase.auth.getSession();
         if (retrySession?.user) {
           lastUserId = retrySession.user.id;
-          applyCachedStores(retrySession.user.id);
           await fetchUserStoresAndRole(retrySession.user);
         } else {
           setIsLoading(false);
@@ -120,10 +104,29 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       lastUserId = newUserId;
       if (session?.user) {
         void fetchUserStoresAndRole(session.user);
+      } else {
+        setCurrentStoreState(null);
+        setUserStores([]);
+        setIsSuperAdminUser(false);
+        setUserRole(null);
+        sessionStorage.removeItem(STORE_CACHE_KEY);
       }
     });
 
-    return () => subscription.unsubscribe();
+    const revalidate = async () => {
+      if (document.visibilityState === "hidden") return;
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session?.user) await fetchUserStoresAndRole(session.user);
+    };
+    window.addEventListener("focus", revalidate);
+    document.addEventListener("visibilitychange", revalidate);
+    const timer = window.setInterval(revalidate, 60_000);
+    return () => {
+      subscription.unsubscribe();
+      window.removeEventListener("focus", revalidate);
+      document.removeEventListener("visibilitychange", revalidate);
+      window.clearInterval(timer);
+    };
   }, []);
 
   const fetchUserStoresAndRole = async (user: any) => {
@@ -152,7 +155,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       const role = roleResult.data?.role || "user";
       setUserRole(role);
 
-      const isSuperAdmin = Boolean(superAdminResult.data);
+      if (superAdminResult.error) throw superAdminResult.error;
+      const isSuperAdmin = superAdminResult.data === true;
       setIsSuperAdminUser(isSuperAdmin);
 
       let stores: Store[] = [];
@@ -180,6 +184,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
             // The user's current store is inactive/expired - show the notice
             setIsStoreInactive(true);
             setInactiveStoreName(savedStore.name);
+            setCurrentStoreState(null);
+            setUserStores(stores);
+            writeStoreCache({ userId: user.id, role, stores });
             setIsLoading(false);
             return;
           }
@@ -200,41 +207,26 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       } else if (stores.length > 0) {
         setCurrentStoreState(stores[0]);
         localStorage.setItem("current_store_id", stores[0].id);
+      } else {
+        setCurrentStoreState(null);
       }
 
       setIsLoading(false);
     } catch (error) {
       console.error("Error fetching user stores:", error);
+      setCurrentStoreState(null);
+      setUserStores([]);
+      setIsSuperAdminUser(false);
       setIsLoading(false);
     }
   };
 
-  const applyCachedStores = (userId: string) => {
-    const cached = readStoreCache(userId);
-    if (!cached?.stores?.length) return false;
-
-    // Cache hanya untuk tampilan cepat, tidak pernah menjadi bukti hak Super Admin.
-    const stores = cached.stores.filter(store => canAccessOutlet(store, false));
-    if (!stores.length) return false;
-
-    setUserRole(cached.role || "user");
-    setIsSuperAdminUser(false);
-    setUserStores(stores);
-    setIsStoreInactive(false);
-    setInactiveStoreName(null);
-
-    const savedStoreId = localStorage.getItem("current_store_id");
-    const savedStore = stores.find(store => store.id === savedStoreId);
-    setCurrentStoreState(savedStore || stores[0]);
-    setIsLoading(false);
-    return true;
-  };
-
-  const setCurrentStore = (store: Store, isSuperAdminOverride?: boolean) => {
+  const setCurrentStore = (store: Store) => {
     // Check if store is active and not expired
-    if (!canAccessOutlet(store, isSuperAdminOverride ?? isSuperAdminUser)) {
+    if (!canAccessOutlet(store, isSuperAdminUser)) {
       setIsStoreInactive(true);
       setInactiveStoreName(store.name);
+      setCurrentStoreState(null);
       return;
     }
     
@@ -246,7 +238,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   return (
     <StoreContext.Provider value={{ 
-      currentStore, 
+      currentStore: currentStore && canAccessOutlet(currentStore, isSuperAdminUser) ? currentStore : null,
       userStores, 
       setCurrentStore, 
       refreshStores: async () => {
@@ -255,8 +247,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       },
       isLoading, 
       userRole,
-      isStoreInactive,
-      inactiveStoreName
+      isStoreInactive: isStoreInactive || Boolean(currentStore && !canAccessOutlet(currentStore, isSuperAdminUser)),
+      inactiveStoreName: inactiveStoreName || (currentStore && !canAccessOutlet(currentStore, isSuperAdminUser) ? currentStore.name : null)
     }}>
       {children}
     </StoreContext.Provider>

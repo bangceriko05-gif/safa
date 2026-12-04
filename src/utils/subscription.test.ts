@@ -117,6 +117,14 @@ describe("langganan PMS dan fitur bulanan", () => {
     expect(canAccessOutlet(expired, false, new Date("2026-12-04T08:00:00"))).toBe(false);
   });
 
+  test("ABI BISMA tidak dapat membuka OAK LAWANG berakhir 1 Desember pada 4 Desember meski flag aktif lama masih true", () => {
+    expect(canAccessOutlet({ is_active: true, subscription_end_date: "2026-12-01" }, false, new Date("2026-12-04T02:28:00Z"))).toBe(false);
+  });
+
+  test("Fauzan dengan Super Admin terverifikasi tetap dapat membuka OAK LAWANG nonaktif", () => {
+    expect(canAccessOutlet({ is_active: false, subscription_end_date: "2026-12-01" }, true, new Date("2026-12-04T02:28:00Z"))).toBe(true);
+  });
+
   test("Akuntan tidak dapat membuka outlet pada tanggal jatuh tempo", () => {
     const dueToday = { ...store, subscription_end_date: "2026-12-04" };
     expect(canAccessOutlet(dueToday, false, new Date("2026-12-04T08:00:00"))).toBe(false);

@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Perbaiki akses ulang outlet kedaluwarsa: ABI BISMA ternyata mendapat penugasan Super Admin; hanya identitas Fauzan kini diakui server, penugasan lainnya menjadi Admin, OAK LAWANG dinonaktifkan. Cache tidak membuka dashboard sebelum pemeriksaan server; sesi diperiksa ulang saat kembali ke halaman. Akun ABI BISMA ditolak pada dashboard/reload/profil meski cache dipalsukan aktif, OAK tidak dapat dipilih, SAFA tetap dapat dibuka; 24 tes lulus. Perubahan hak dan status langsung berlaku pada Cloud; pembaruan tampilan menunggu publikasi pengguna.
+
 - [x] Batasi outlet kedaluwarsa hanya untuk Super Admin: pilihan outlet, login, cache, dan dashboard langsung memeriksa tanggal akhir langganan; Admin, Akuntan, dan User melihat informasi pembayaran, sedangkan Super Admin tetap membuka operasional. Diuji pada OAK LAWANG (aktif tetapi berakhir 1 Desember 2026) dengan akun nyata tiap peran; 19 tes langganan lulus dan data akses uji dibersihkan.
 
 - [x] Perbaiki QRIS baru yang memakai nominal invoice lama: renewal memakai nominal formulir terbaru atau sisa tagihan tersimpan, QR lama disembunyikan saat nominal berubah, respons booking lama diabaikan. 23 tes lulus; akun aktif membuat QR Rp75.000 lalu klik Buat QR baru Rp320.000 pada booking uji, invoice/URL baru dan nominal DOKU Rp320.000 terbaca nyata; data uji dihapus, build OK. Pembayaran bank fisik tidak dilakukan.

@@ -246,6 +246,13 @@
       "when": 1796320533982,
       "tag": "0034_cleaning_point_criteria_and_snapshots",
       "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1796351429590,
+      "tag": "0035_restrict_super_admin_identity",
+      "breakpoints": true
     }
   ]
 }
