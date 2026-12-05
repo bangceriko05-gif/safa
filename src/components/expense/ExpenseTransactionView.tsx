@@ -1196,7 +1196,7 @@ export default function ExpenseTransactionView({ timeRange, customDateRange, sea
                     )}
                     <TableHead>Tanggal</TableHead>
                     <TableHead>BID</TableHead>
-                    <TableHead>No. Rekening</TableHead>
+                    <TableHead>Deskripsi</TableHead>
                     <TableHead>
                       <Select value={categoryFilter} onValueChange={setCategoryFilter}>
                         <SelectTrigger className="border-0 shadow-none p-0 h-auto font-medium text-muted-foreground hover:text-foreground">
@@ -1274,29 +1274,10 @@ export default function ExpenseTransactionView({ timeRange, customDateRange, sea
                           )}
                         </div>
                       </TableCell>
-                      <TableCell className="whitespace-nowrap">
-                        {(() => {
-                          const sup = suppliers.find((s) => s.id === (expense as any).supplier_id);
-                          return sup?.no_rek ? (
-                            <div className="flex items-center gap-1">
-                              <span className="text-xs font-medium tracking-wide tabular-nums">{sup.no_rek}</span>
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                className="h-6 w-6"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  navigator.clipboard.writeText(sup.no_rek!);
-                                  toast.success("No. rekening disalin!");
-                                }}
-                              >
-                                <Copy className="h-3 w-3" />
-                              </Button>
-                            </div>
-                          ) : (
-                            <span className="text-muted-foreground text-xs">-</span>
-                          );
-                        })()}
+                      <TableCell className="max-w-[260px]">
+                        <span className="block truncate" title={expense.description || '-'}>
+                          {expense.description || '-'}
+                        </span>
                       </TableCell>
                       <TableCell>{expense.category || '-'}</TableCell>
                       <TableCell>
