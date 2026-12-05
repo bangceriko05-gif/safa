@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Ganti indikator lingkaran loading dengan penanda ANKA pada reload, halaman, dan tombol; reload desktop/HP berhasil menampilkan ANKA tanpa spinner, 13 tes terkait lulus.
+- [ ] Ganti penanda ANKA sementara dengan gambar logo resmi — menunggu unggahan logo dari pengguna.
+
 - [x] Perbaiki pembagian Total Biaya/Jumlah Bayar booking grup pada laporan: OTA-STR-20261020-001 terverifikasi setelah reload dengan kamar 208/311/312/310 masing-masing Rp145.530 dan total Rp582.120; Excel sesuai, pembayaran tersimpan tidak diubah. Tarif historis valid tetap dipertahankan, kelompok dimuat lengkap sebelum pembagian.
 
 - [x] Ganti kolom No. Rekening menjadi Deskripsi di tabel Transaksi Pengeluaran: tiap baris menampilkan deskripsi BID-nya. 660 baris SAFA terbaca nyata (pembelian gas, kabel, cuci ac 4 kamar) dan build OK.

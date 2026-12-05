@@ -1,3 +1,4 @@
+import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
 import { useState, useMemo, useCallback, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { logAccountingActivity } from "@/utils/accountingActivityLogger";
@@ -9,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
-import { Loader2, Search, ArrowRightLeft, Clock, CheckCircle2, XCircle, FileText, Trash2 } from "lucide-react";
+import { Search, ArrowRightLeft, Clock, CheckCircle2, XCircle, FileText, Trash2 } from "lucide-react";
 import { format } from "date-fns";
 import { id as localeId } from "date-fns/locale";
 import { toast } from "sonner";
@@ -378,7 +379,7 @@ export default function AccountingTransactions() {
   };
 
   if (initialLoading) {
-    return <div className="flex justify-center py-8"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>;
+    return <div className="flex justify-center py-8"><AnkaLoadingIcon className="h-6 w-6 text-muted-foreground" /></div>;
   }
 
   return (
@@ -395,7 +396,7 @@ export default function AccountingTransactions() {
           />
         </div>
         <Button type="submit" disabled={loading || !searchQuery.trim()}>
-          {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
+          {loading ? <AnkaLoadingIcon className="h-4 w-4" /> : <Search className="h-4 w-4" />}
           <span className="ml-2">Cari</span>
         </Button>
       </form>
@@ -553,7 +554,7 @@ export default function AccountingTransactions() {
           <DialogFooter>
             <Button variant="outline" onClick={() => setConvertDialog(null)}>Batal</Button>
             <Button onClick={handleConvert} disabled={converting}>
-              {converting && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
+              {converting && <AnkaLoadingIcon className="h-4 w-4 mr-2" />}
               Konversi
             </Button>
           </DialogFooter>

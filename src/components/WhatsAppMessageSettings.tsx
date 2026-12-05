@@ -1,6 +1,7 @@
+import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Save, Loader2 } from "lucide-react";
+import { Save, } from "lucide-react";
 import { useStore } from "@/contexts/StoreContext";
 import { useWhatsAppMessages } from "@/hooks/useWhatsAppMessages";
 import { WhatsAppMessages, defaultWhatsAppMessages, whatsappVariables } from "@/utils/bookingWhatsApp";
@@ -37,7 +38,7 @@ export default function WhatsAppMessageSettings() {
     finally { setSaving(false); }
   };
   if (!currentStore) return <p>Pilih outlet terlebih dahulu.</p>;
-  if (isLoading) return <Loader2 className="h-5 w-5 animate-spin" />;
+  if (isLoading) return <AnkaLoadingIcon className="h-5 w-5" />;
   if (isError) return <Button variant="outline" onClick={() => refetch()}>Muat ulang pesan</Button>;
   return <section className="max-w-3xl space-y-6 py-2">
     <header><h2 className="text-lg font-bold">Pesan WhatsApp</h2><p className="text-sm text-muted-foreground">{currentStore.name}</p></header>
@@ -46,6 +47,6 @@ export default function WhatsAppMessageSettings() {
       <Textarea id={key} value={draft[key]} maxLength={4000} rows={4} className="resize-y" disabled={saving} onChange={event => setDraft(prev => ({ ...prev, [key]: event.target.value }))} />
       <div className="flex flex-wrap gap-1">{whatsappVariables.map(variable => <Button key={variable} variant="outline" size="sm" className="h-6 px-2 text-xs" disabled={saving} onClick={() => setDraft(prev => ({ ...prev, [key]: `${prev[key]} {${variable}}`.slice(0, 4000) }))}>{`{${variable}}`}</Button>)}</div>
     </div>)}
-    <Button onClick={save} disabled={!changed || !valid || saving}>{saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}Simpan Pesan</Button>
+    <Button onClick={save} disabled={!changed || !valid || saving}>{saving ? <AnkaLoadingIcon className="mr-2 h-4 w-4" /> : <Save className="mr-2 h-4 w-4" />}Simpan Pesan</Button>
   </section>;
 }

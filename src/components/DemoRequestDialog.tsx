@@ -1,3 +1,4 @@
+import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
 import { useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -6,7 +7,7 @@ import { Label } from "@/components/ui/label";
 
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
-import { Loader2, CheckCircle2 } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
 
 interface DemoRequestDialogProps {
   open: boolean;
@@ -171,7 +172,7 @@ export default function DemoRequestDialog({ open, onOpenChange }: DemoRequestDia
             />
           </div>
           <Button type="submit" className="w-full" disabled={isSubmitting}>
-            {isSubmitting && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
+            {isSubmitting && <AnkaLoadingIcon className="h-4 w-4 mr-2" />}
             Kirim Permintaan Demo
           </Button>
         </form>

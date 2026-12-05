@@ -1,3 +1,4 @@
+import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
 import AnkaLoader from "@/components/AnkaLoader";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -470,7 +471,6 @@ export default function RoomSummary({ selectedDate }: RoomSummaryProps) {
       {isLoading && (
         <div className="text-center py-4">
           <div className="inline-flex items-center gap-2 text-muted-foreground">
-            <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-primary"></div>
             <AnkaLoader />
           </div>
         </div>

@@ -1,7 +1,8 @@
+import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useStore } from "@/contexts/StoreContext";
-import { Loader2, ChevronDown, ChevronRight } from "lucide-react";
+import { ChevronDown, ChevronRight } from "lucide-react";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import ReportDateFilter, { ReportTimeRange, getDateRange } from "../ReportDateFilter";
@@ -206,7 +207,7 @@ export default function ProfitLoss() {
   if (loading) {
     return (
       <div className="flex justify-center py-8">
-        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+        <AnkaLoadingIcon className="h-6 w-6 text-muted-foreground" />
       </div>
     );
   }

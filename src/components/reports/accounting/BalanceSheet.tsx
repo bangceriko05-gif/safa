@@ -1,7 +1,8 @@
+import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useStore } from "@/contexts/StoreContext";
-import { Loader2, Settings, Rows2, Columns2, ChevronLeft, ChevronRight, CalendarDays, FileText, FileSpreadsheet } from "lucide-react";
+import { Settings, Rows2, Columns2, ChevronLeft, ChevronRight, CalendarDays, FileText, FileSpreadsheet } from "lucide-react";
 import { format, startOfDay, endOfDay, startOfMonth, endOfMonth, startOfYear, endOfYear, addDays, addMonths, addYears, subDays, subMonths, subYears } from "date-fns";
 import { id as localeId } from "date-fns/locale";
 import { Button } from "@/components/ui/button";
@@ -401,7 +402,7 @@ export default function BalanceSheet() {
 
       {loading ? (
         <div className="flex justify-center py-8">
-          <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+          <AnkaLoadingIcon className="h-6 w-6 text-muted-foreground" />
         </div>
       ) : layoutMode === "side" ? (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-0 border rounded-lg overflow-hidden text-sm">

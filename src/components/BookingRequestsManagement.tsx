@@ -1,3 +1,4 @@
+import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useStore } from "@/contexts/StoreContext";
@@ -54,7 +55,6 @@ import {
   Phone,
   Calendar,
   CreditCard,
-  Loader2,
   CheckCheck,
   Pencil,
   Trash2,
@@ -170,7 +170,7 @@ function StatusDropdown({ request, onStatusChange, isUpdating }: StatusDropdownP
             className={`${STATUS_COLORS[request.status] || "bg-gray-100"} cursor-pointer hover:opacity-80 transition-opacity ${(isUpdating || localUpdating) ? 'opacity-50' : ''}`}
           >
             {localUpdating ? (
-              <Loader2 className="h-3 w-3 animate-spin mr-1" />
+              <AnkaLoadingIcon className="h-3 w-3 mr-1" />
             ) : null}
             {STATUS_LABELS[request.status] || request.status}
           </Badge>
@@ -1008,7 +1008,7 @@ export default function BookingRequestsManagement() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <AnkaLoadingIcon className="h-8 w-8 text-primary" />
       </div>
     );
   }
@@ -1303,7 +1303,7 @@ export default function BookingRequestsManagement() {
                       </a>
                     ) : (
                       <div className="flex items-center justify-center py-4">
-                        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+                        <AnkaLoadingIcon className="h-6 w-6 text-muted-foreground" />
                         <span className="ml-2 text-sm text-muted-foreground">Memuat bukti pembayaran...</span>
                       </div>
                     )}
@@ -1360,7 +1360,7 @@ export default function BookingRequestsManagement() {
                   onClick={() => updateStatus(selectedRequest.id, "cancelled")}
                   disabled={isUpdating}
                 >
-                  {isUpdating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                  {isUpdating && <AnkaLoadingIcon className="mr-2 h-4 w-4" />}
                   <XCircle className="mr-2 h-4 w-4" />
                   Batalkan
                 </Button>
@@ -1370,7 +1370,7 @@ export default function BookingRequestsManagement() {
                     onClick={() => updateStatus(selectedRequest.id, getNextStatus(selectedRequest.status)!)}
                     disabled={isUpdating}
                   >
-                    {isUpdating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                    {isUpdating && <AnkaLoadingIcon className="mr-2 h-4 w-4" />}
                     {selectedRequest.status === "pending" && (
                       <>
                         <CheckCircle className="mr-2 h-4 w-4" />
@@ -1395,7 +1395,7 @@ export default function BookingRequestsManagement() {
                 disabled={isUpdating}
                 variant="outline"
               >
-                {isUpdating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                {isUpdating && <AnkaLoadingIcon className="mr-2 h-4 w-4" />}
                 <LogOut className="mr-2 h-4 w-4" />
                 Check-out
               </Button>
@@ -1624,7 +1624,7 @@ export default function BookingRequestsManagement() {
               Batal
             </Button>
             <Button onClick={saveEditRequest} disabled={isUpdating}>
-              {isUpdating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {isUpdating && <AnkaLoadingIcon className="mr-2 h-4 w-4" />}
               Simpan
             </Button>
           </DialogFooter>
@@ -1649,7 +1649,7 @@ export default function BookingRequestsManagement() {
               disabled={isUpdating}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              {isUpdating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {isUpdating && <AnkaLoadingIcon className="mr-2 h-4 w-4" />}
               Hapus
             </AlertDialogAction>
           </AlertDialogFooter>
@@ -1704,7 +1704,7 @@ export default function BookingRequestsManagement() {
                 <Label>Ruangan Tersedia</Label>
                 {isFetchingRooms ? (
                   <div className="flex items-center justify-center py-8">
-                    <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+                    <AnkaLoadingIcon className="h-6 w-6 text-muted-foreground" />
                     <span className="ml-2 text-muted-foreground">Memeriksa ketersediaan...</span>
                   </div>
                 ) : availableRooms.length === 0 ? (
@@ -1759,7 +1759,7 @@ export default function BookingRequestsManagement() {
               onClick={confirmRoomSelection}
               disabled={!selectedRoomForConfirm || isUpdating || availableRooms.length === 0}
             >
-              {isUpdating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {isUpdating && <AnkaLoadingIcon className="mr-2 h-4 w-4" />}
               Konfirmasi & {pendingStatusChange?.newStatus === "confirmed" ? "Booking" : "Check-in"}
             </Button>
           </DialogFooter>

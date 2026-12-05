@@ -1,3 +1,4 @@
+import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import {
@@ -10,7 +11,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { logActivity } from "@/utils/activityLogger";
-import { Banknote, CreditCard, Loader2, CheckCircle, ArrowRightLeft } from "lucide-react";
+import { Banknote, CreditCard, CheckCircle, ArrowRightLeft } from "lucide-react";
 import { format } from "date-fns";
 import { id as idLocale } from "date-fns/locale";
 
@@ -152,7 +153,7 @@ export default function CheckOutDepositPopup({
 
         {isLoading ? (
           <div className="flex justify-center py-8">
-            <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+            <AnkaLoadingIcon className="h-8 w-8 text-muted-foreground" />
           </div>
         ) : deposits.length === 0 ? (
           <div className="text-center py-6 text-muted-foreground">
@@ -228,7 +229,7 @@ export default function CheckOutDepositPopup({
             className="flex-1 gap-2"
           >
             {isReturning ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
+              <AnkaLoadingIcon className="h-4 w-4" />
             ) : (
               <CheckCircle className="h-4 w-4" />
             )}

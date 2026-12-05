@@ -1,3 +1,4 @@
+import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import {
@@ -16,7 +17,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { toast } from "sonner";
 import { useStore } from "@/contexts/StoreContext";
 import { logActivity } from "@/utils/activityLogger";
-import { Banknote, CreditCard, Upload, X, Loader2 } from "lucide-react";
+import { Banknote, CreditCard, Upload, X, } from "lucide-react";
 
 interface Room {
   id: string;
@@ -232,7 +233,7 @@ export default function DepositModal({ open, onClose, onSuccess }: DepositModalP
             <ScrollArea className="flex-1 max-h-[400px] pr-4">
               {isLoading ? (
                 <div className="flex items-center justify-center py-8">
-                  <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+                  <AnkaLoadingIcon className="h-8 w-8 text-muted-foreground" />
                 </div>
               ) : (
                 <div className="grid grid-cols-2 gap-3">
@@ -425,7 +426,7 @@ export default function DepositModal({ open, onClose, onSuccess }: DepositModalP
                   Batal
                 </Button>
                 <Button onClick={handleSubmit} disabled={isSubmitting}>
-                  {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                  {isSubmitting && <AnkaLoadingIcon className="mr-2 h-4 w-4" />}
                   Simpan Deposit
                 </Button>
               </div>

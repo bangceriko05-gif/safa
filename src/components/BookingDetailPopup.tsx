@@ -1,3 +1,4 @@
+import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
 import { fetchGroupBilling, billingRoomTotal, type BillingRoom } from "@/utils/groupBookingBilling";
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -18,7 +19,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { format } from "date-fns";
 import { id as idLocale } from "date-fns/locale";
-import { Loader2, User, Clock, LogIn, LogOut, CheckCircle, AlertCircle, Edit, Trash2, Plus, ChevronDown, Printer } from "lucide-react";
+import { User, Clock, LogIn, LogOut, CheckCircle, AlertCircle, Edit, Trash2, Plus, ChevronDown, Printer } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { useStore } from "@/contexts/StoreContext";
 import { logActivity } from "@/utils/activityLogger";
@@ -538,7 +539,7 @@ export default function BookingDetailPopup({
 
         {loading ? (
           <div className="flex justify-center py-8">
-            <Loader2 className="h-8 w-8 animate-spin" />
+            <AnkaLoadingIcon className="h-8 w-8" />
           </div>
         ) : booking ? (
           <div className="space-y-4">
@@ -560,7 +561,7 @@ export default function BookingDetailPopup({
                       }}
                     >
                       {updatingStatus ? (
-                        <Loader2 className="h-3 w-3 animate-spin" />
+                        <AnkaLoadingIcon className="h-3 w-3" />
                       ) : (
                         <>
                           {getStatusLabel(booking.status)}

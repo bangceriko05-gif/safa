@@ -1,3 +1,4 @@
+import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
 import { useEffect, useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -5,7 +6,6 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
-import { Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useStore } from "@/contexts/StoreContext";
 import { toast } from "sonner";
@@ -75,7 +75,7 @@ export default function TaxSettings() {
     return (
       <Card>
         <CardContent className="py-10 text-center text-sm text-muted-foreground">
-          <Loader2 className="h-5 w-5 animate-spin mx-auto" />
+          <AnkaLoadingIcon className="h-5 w-5 mx-auto" />
         </CardContent>
       </Card>
     );
@@ -155,7 +155,7 @@ export default function TaxSettings() {
 
         <div className="flex justify-end pt-2">
           <Button onClick={handleSave} disabled={saving}>
-            {saving && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+            {saving && <AnkaLoadingIcon className="h-4 w-4 mr-2" />}
             Simpan
           </Button>
         </div>

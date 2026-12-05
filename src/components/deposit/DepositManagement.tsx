@@ -1,3 +1,4 @@
+import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -36,7 +37,6 @@ import {
   Trash2, 
   Undo2, 
   Eye,
-  Loader2,
   Shield,
   Plus
 } from "lucide-react";
@@ -256,7 +256,7 @@ export default function DepositManagement({ refreshTrigger, onAddDeposit }: Depo
       <CardContent>
         {isLoading ? (
           <div className="flex items-center justify-center py-8">
-            <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+            <AnkaLoadingIcon className="h-8 w-8 text-muted-foreground" />
           </div>
         ) : filteredDeposits.length === 0 ? (
           <div className="text-center py-8 text-muted-foreground">

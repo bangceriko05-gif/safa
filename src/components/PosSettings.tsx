@@ -1,3 +1,4 @@
+import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useStore } from "@/contexts/StoreContext";
@@ -8,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
-import { ShoppingCart, Loader2 } from "lucide-react";
+import { ShoppingCart, } from "lucide-react";
 import AnkaLoader from "./AnkaLoader";
 
 interface PosSettingsRow {
@@ -180,7 +181,7 @@ export default function PosSettings() {
 
         <div className="flex justify-end">
           <Button onClick={save} disabled={saving}>
-            {saving && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+            {saving && <AnkaLoadingIcon className="h-4 w-4 mr-2" />}
             Simpan
           </Button>
         </div>

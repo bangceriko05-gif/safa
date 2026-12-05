@@ -1,3 +1,4 @@
+import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useStore } from "@/contexts/StoreContext";
@@ -11,7 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
-import { Loader2, Plus, Search, Filter, MoreHorizontal, Pencil, Trash2, ClipboardList } from "lucide-react";
+import { Plus, Search, Filter, MoreHorizontal, Pencil, Trash2, ClipboardList } from "lucide-react";
 import { toast } from "sonner";
 
 const CLASSIFICATIONS = [
@@ -268,7 +269,7 @@ export default function ChartOfAccountsList() {
   if (loading) {
     return (
       <div className="flex justify-center py-8">
-        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+        <AnkaLoadingIcon className="h-6 w-6 text-muted-foreground" />
       </div>
     );
   }

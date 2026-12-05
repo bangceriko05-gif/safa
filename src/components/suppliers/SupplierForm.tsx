@@ -1,3 +1,4 @@
+import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
 import AnkaLoader from "@/components/AnkaLoader";
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -14,7 +15,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { toast } from "sonner";
-import { Image as ImageIcon, Loader2 } from "lucide-react";
+import { Image as ImageIcon, } from "lucide-react";
 
 interface Props {
   supplierId: string | null;
@@ -251,7 +252,7 @@ export default function SupplierForm({ supplierId, onClose, onSaved }: Props) {
               disabled={uploading}
             >
               {uploading ? (
-                <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+                <AnkaLoadingIcon className="h-5 w-5 text-muted-foreground" />
               ) : photoUrl ? (
                 <img src={photoUrl} alt="" className="h-full w-full object-cover" />
               ) : (

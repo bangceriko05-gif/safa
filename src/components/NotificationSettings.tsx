@@ -1,3 +1,4 @@
+import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -5,7 +6,7 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
-import { Bell, Mail, Loader2 } from "lucide-react";
+import { Bell, Mail, } from "lucide-react";
 
 interface NotificationPreferences {
   email_new_booking: boolean;
@@ -106,7 +107,7 @@ export default function NotificationSettings() {
     return (
       <Card>
         <CardContent className="flex items-center justify-center py-8">
-          <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+          <AnkaLoadingIcon className="h-6 w-6 text-muted-foreground" />
         </CardContent>
       </Card>
     );
@@ -183,7 +184,7 @@ export default function NotificationSettings() {
 
         <div className="pt-4 border-t">
           <Button onClick={savePreferences} disabled={isSaving}>
-            {isSaving && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+            {isSaving && <AnkaLoadingIcon className="h-4 w-4 mr-2" />}
             Simpan Preferensi
           </Button>
         </div>

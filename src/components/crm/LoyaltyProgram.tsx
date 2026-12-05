@@ -1,3 +1,4 @@
+import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useStore } from "@/contexts/StoreContext";
@@ -21,7 +22,7 @@ import {
 } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
-  Award, Gift, Search, Settings2, Loader2, Save, Sparkles, History, Plus, Minus, Star,
+  Award, Gift, Search, Settings2, Save, Sparkles, History, Plus, Minus, Star,
 } from "lucide-react";
 
 type TierKey = "bronze" | "silver" | "gold" | "platinum";
@@ -314,7 +315,7 @@ export default function LoyaltyProgram() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-20">
-        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+        <AnkaLoadingIcon className="h-6 w-6 text-muted-foreground" />
       </div>
     );
   }
@@ -556,7 +557,7 @@ export default function LoyaltyProgram() {
 
               <div className="flex justify-end">
                 <Button onClick={saveSettings} disabled={saving}>
-                  {saving ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Save className="h-4 w-4 mr-2" />}
+                  {saving ? <AnkaLoadingIcon className="h-4 w-4 mr-2" /> : <Save className="h-4 w-4 mr-2" />}
                   Simpan Pengaturan
                 </Button>
               </div>

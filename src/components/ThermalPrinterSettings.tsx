@@ -1,3 +1,4 @@
+import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
 import { useEffect, useState } from "react";
 import { useStore } from "@/contexts/StoreContext";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -9,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { toast } from "sonner";
-import { Bluetooth, Usb, Wifi, Cable, Printer, Loader2, Plug, Copy } from "lucide-react";
+import { Bluetooth, Usb, Wifi, Cable, Printer, Plug, Copy } from "lucide-react";
 import {
   DEFAULT_PRINTER_CONFIG,
   PrinterConfig,
@@ -247,7 +248,7 @@ export default function ThermalPrinterSettings() {
               </div>
             )}
             <Button variant="outline" onClick={handlePair} disabled={pairing || !supported}>
-              {pairing ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Plug className="h-4 w-4 mr-2" />}
+              {pairing ? <AnkaLoadingIcon className="h-4 w-4 mr-2" /> : <Plug className="h-4 w-4 mr-2" />}
               {config.deviceName ? (isConnected ? "Ganti Perangkat" : "Hubungkan Ulang") : "Cari & Hubungkan"}
             </Button>
           </div>
@@ -315,7 +316,7 @@ export default function ThermalPrinterSettings() {
         <div className="flex flex-wrap justify-end gap-2">
           <Button variant="ghost" onClick={handleDisconnect}>Putuskan</Button>
           <Button variant="outline" onClick={handleTest} disabled={testing}>
-            {testing ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Printer className="h-4 w-4 mr-2" />}
+            {testing ? <AnkaLoadingIcon className="h-4 w-4 mr-2" /> : <Printer className="h-4 w-4 mr-2" />}
             Test Print
           </Button>
           <Button onClick={handleSave}>Simpan</Button>

@@ -1,5 +1,6 @@
+import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
 import { useEffect, useRef, useState } from "react";
-import { CheckCircle2, Loader2 } from "lucide-react";
+import { CheckCircle2, } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import DokuCheckoutPanel, { type DokuCheckoutState } from "@/components/booking-orders/DokuCheckoutPanel";
 import { supabase } from "@/integrations/supabase/client";
@@ -116,7 +117,7 @@ export default function BookingDokuInline({ storeId, bookingId, onPrepare, prepa
     <div className={`flex flex-col ${checkout ? "h-[540px]" : "min-h-[160px]"}`}>
       {panelCheckout ? <DokuCheckoutPanel key={panelCheckout.invoiceNumber || "preparing"} checkout={panelCheckout} storeId={storeId} saving={saving} whatsappCustomer={whatsappCustomer} booking qrOnly onReceived={confirmReceipt} onRetry={() => void load()} onRenew={() => void load(true)} /> :
         <div className="flex flex-1 flex-col items-center justify-center gap-4 rounded-md border border-dashed p-6">
-          {bookingId || preparing ? <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />Menyiapkan QRIS…</p> : <>
+          {bookingId || preparing ? <p className="flex items-center gap-2 text-sm text-muted-foreground"><AnkaLoadingIcon className="h-4 w-4" />Menyiapkan QRIS…</p> : <>
             <p className="text-sm text-center text-muted-foreground">Lengkapi data booking, lalu buat QRIS untuk membayar tagihan.</p>
             <Button type="button" disabled={preparing} onClick={() => void onPrepare()}>Simpan booking & tampilkan QRIS</Button>
           </>}

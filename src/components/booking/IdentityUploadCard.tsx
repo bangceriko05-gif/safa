@@ -1,9 +1,10 @@
+import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { toast } from "sonner";
-import { Camera, IdCard, Loader2, Upload } from "lucide-react";
+import { Camera, IdCard, Upload } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { compressImage } from "@/lib/imageCompress";
 
@@ -194,7 +195,7 @@ export default function IdentityUploadCard({ storeId, customerId, name, phone, o
           />
           {uploading ? (
             <div className="flex flex-col items-center gap-2">
-              <Loader2 className="h-8 w-8 animate-spin text-primary" />
+              <AnkaLoadingIcon className="h-8 w-8 text-primary" />
               <p className="text-sm text-muted-foreground">Mengupload...</p>
             </div>
           ) : (

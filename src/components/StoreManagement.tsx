@@ -1,3 +1,4 @@
+import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useStore } from "@/contexts/StoreContext";
@@ -21,7 +22,7 @@ import {
 } from "@/components/ui/dialog";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { toast } from "sonner";
-import { Plus, Pencil, Trash2, Upload, ImageIcon, X, Loader2 } from "lucide-react";
+import { Plus, Pencil, Trash2, Upload, ImageIcon, X, } from "lucide-react";
 import { logActivity } from "@/utils/activityLogger";
 import { usePermissions } from "@/hooks/usePermissions";
 
@@ -379,7 +380,7 @@ export default function StoreManagement() {
                 <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed rounded-lg cursor-pointer hover:bg-muted/50 transition-colors">
                   <div className="flex flex-col items-center justify-center pt-5 pb-6">
                     {uploading ? (
-                      <Loader2 className="h-8 w-8 text-muted-foreground animate-spin" />
+                      <AnkaLoadingIcon className="h-8 w-8 text-muted-foreground" />
                     ) : (
                       <>
                         <Upload className="h-8 w-8 text-muted-foreground mb-2" />

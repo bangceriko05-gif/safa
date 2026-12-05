@@ -1,3 +1,4 @@
+import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -10,7 +11,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { cn } from "@/lib/utils";
 import { format, addHours, setHours, setMinutes } from "date-fns";
 import { id as idLocale } from "date-fns/locale";
-import { CalendarIcon, Clock, Upload, CheckCircle, MapPin, Home, User, Phone, CreditCard, Loader2, AlertTriangle, Tags } from "lucide-react";
+import { CalendarIcon, Clock, Upload, CheckCircle, MapPin, Home, User, Phone, CreditCard, AlertTriangle, Tags } from "lucide-react";
 import { toast } from "sonner";
 import PaymentTimer from "@/components/PaymentTimer";
 import BookingSummary from "@/components/BookingSummary";
@@ -1146,7 +1147,7 @@ export default function Booking() {
                       </p>
                       {isCheckingCategoryAvailability ? (
                         <div className="p-4 border rounded-lg bg-muted/30 text-center">
-                          <Loader2 className="h-5 w-5 mx-auto animate-spin text-muted-foreground mb-2" />
+                          <AnkaLoadingIcon className="h-5 w-5 mx-auto text-muted-foreground mb-2" />
                           <p className="text-muted-foreground text-sm">Mengecek ketersediaan ruangan...</p>
                         </div>
                       ) : categories.length > 0 ? (
@@ -1305,7 +1306,7 @@ export default function Booking() {
                   >
                     {isCheckingCategoryAvailability ? (
                       <>
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        <AnkaLoadingIcon className="mr-2 h-4 w-4" />
                         Mengecek...
                       </>
                     ) : (
@@ -1452,7 +1453,7 @@ export default function Booking() {
                     onClick={handleSubmit}
                     disabled={isLoading || isUploading}
                   >
-                    {(isLoading || isUploading) && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                    {(isLoading || isUploading) && <AnkaLoadingIcon className="mr-2 h-4 w-4" />}
                     {isUploading ? "Mengupload..." : isLoading ? "Memproses..." : "Konfirmasi Booking"}
                   </Button>
                 </div>

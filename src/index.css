@@ -2,6 +2,15 @@
 @tailwind components;
 @tailwind utilities;
 
+.anka-loading-icon { animation: anka-loading-breathe 1.4s ease-in-out infinite; }
+@keyframes anka-loading-breathe {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .anka-loading-icon { animation: none; }
+}
+
 /* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
 All colors MUST be HSL.
 */

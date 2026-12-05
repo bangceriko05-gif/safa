@@ -1,10 +1,11 @@
+import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
 import { useEffect, useState, useMemo } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Loader2, X, Download, ChevronLeft, ChevronRight } from "lucide-react";
+import { X, Download, ChevronLeft, ChevronRight } from "lucide-react";
 import { format, endOfMonth } from "date-fns";
 import { id as localeId } from "date-fns/locale";
 
@@ -171,7 +172,7 @@ export default function BankAccountDetailModal({ open, onClose, accountName, sto
         </div>
 
         {loading ? (
-          <div className="flex justify-center py-16"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>
+          <div className="flex justify-center py-16"><AnkaLoadingIcon className="h-6 w-6 text-muted-foreground" /></div>
         ) : (
           <div className="flex flex-col flex-1 overflow-hidden px-6 pb-5 gap-4">
             {/* Summary Cards */}

@@ -1,3 +1,4 @@
+import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -13,7 +14,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { ArrowLeft, Plus, Star, Trash2, Upload, Loader2, Settings2 } from "lucide-react";
+import { ArrowLeft, Plus, Star, Trash2, Upload, Settings2 } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -521,7 +522,7 @@ export default function ProductEditorModal({ productId, copyMode = false, onClos
                   ))}
                   <label className="w-32 h-32 rounded-md border-2 border-dashed flex flex-col items-center justify-center text-xs text-muted-foreground cursor-pointer hover:bg-muted/50">
                     {uploading ? (
-                      <Loader2 className="h-5 w-5 animate-spin" />
+                      <AnkaLoadingIcon className="h-5 w-5" />
                     ) : (
                       <>
                         <Upload className="h-5 w-5 mb-1" />
@@ -904,7 +905,7 @@ export default function ProductEditorModal({ productId, copyMode = false, onClos
                     Batal
                   </Button>
                   <Button onClick={handleSave} disabled={saving || loading || permissionLoading || !canSaveCurrent || !isDirty}>
-                    {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                    {saving ? <AnkaLoadingIcon className="mr-2 h-4 w-4" /> : null}
                     Simpan
                   </Button>
                 </div>

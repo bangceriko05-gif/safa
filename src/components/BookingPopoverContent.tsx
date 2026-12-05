@@ -1,3 +1,4 @@
+import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
 import { fetchGroupBilling, billingRoomTotal, type BillingRoom } from "@/utils/groupBookingBilling";
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -11,7 +12,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { format } from "date-fns";
 import { id as idLocale } from "date-fns/locale";
-import { Edit, Trash2, User, Phone, ChevronDown, Copy, Undo, Loader2, Shield, Printer, XCircle } from "lucide-react";
+import { Edit, Trash2, User, Phone, ChevronDown, Copy, Undo, Shield, Printer, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import BookingOrdersSection from "./booking-orders/BookingOrdersSection";
@@ -312,7 +313,7 @@ export default function BookingPopoverContent({
                 }}
               >
                 {updatingStatus === booking.id ? (
-                  <Loader2 className="h-3 w-3 animate-spin" />
+                  <AnkaLoadingIcon className="h-3 w-3" />
                 ) : (
                   <>
                     {status}
@@ -382,7 +383,7 @@ export default function BookingPopoverContent({
               className="flex items-center gap-1 text-xs font-medium text-blue-600 hover:underline disabled:opacity-60"
             >
               {loadingIdentity ? (
-                <Loader2 className="h-3 w-3 animate-spin" />
+                <AnkaLoadingIcon className="h-3 w-3" />
               ) : (
                 <IdCard className="h-3 w-3" />
               )}
@@ -471,7 +472,7 @@ export default function BookingPopoverContent({
 
         {loadingDetails ? (
           <div className="flex justify-center py-2">
-            <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+            <AnkaLoadingIcon className="h-4 w-4 text-muted-foreground" />
           </div>
         ) : (
           <div className="bg-muted/50 rounded-lg p-3 space-y-1.5 text-sm">

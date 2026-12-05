@@ -1,3 +1,4 @@
+import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   CalendarDays,
@@ -8,7 +9,6 @@ import {
   Crown,
   FileText,
   Layers3,
-  Loader2,
   Scale,
   Store,
   X,
@@ -218,7 +218,7 @@ export default function SubscriptionPayment({ store }: { store: SubscriptionStor
             <section className="space-y-2.5">
               <h3 className="text-sm font-bold">Detail Langganan</h3>
               {loading && loadedStoreId !== store.id ? (
-                <div className="flex justify-center py-8"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>
+                <div className="flex justify-center py-8"><AnkaLoadingIcon className="h-6 w-6 text-primary" /></div>
               ) : (
                 <div className="space-y-2.5">
                   {items.map((item) => <SubscriptionCard key={item.id} item={item} />)}

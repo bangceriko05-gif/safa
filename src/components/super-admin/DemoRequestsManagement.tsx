@@ -1,10 +1,11 @@
+import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Loader2, RefreshCw, Trash2, Mail, Phone } from "lucide-react";
+import { RefreshCw, Trash2, Mail, Phone } from "lucide-react";
 import { toast } from "sonner";
 import { format } from "date-fns";
 import { id as localeId } from "date-fns/locale";
@@ -63,7 +64,7 @@ export default function DemoRequestsManagement() {
         <div className="flex items-center gap-2">
           <Badge variant="secondary">{requests.length} total</Badge>
           <Button variant="outline" size="sm" onClick={fetchRequests} disabled={isLoading}>
-            <RefreshCw className={`h-4 w-4 mr-1 ${isLoading ? "animate-spin" : ""}`} />
+            {isLoading ? <AnkaLoadingIcon className="h-4 w-4 mr-1" /> : <RefreshCw className="h-4 w-4 mr-1" />}
             Refresh
           </Button>
         </div>
@@ -71,7 +72,7 @@ export default function DemoRequestsManagement() {
       <CardContent>
         {isLoading ? (
           <div className="flex justify-center py-12">
-            <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+            <AnkaLoadingIcon className="h-8 w-8 text-muted-foreground" />
           </div>
         ) : requests.length === 0 ? (
           <p className="text-center text-muted-foreground py-12">Belum ada permintaan demo.</p>

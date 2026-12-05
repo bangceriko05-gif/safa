@@ -1,3 +1,4 @@
+import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -10,7 +11,7 @@ import {
 import {
   User, Phone, Mail, Cake, MapPin, Award, Wallet, Repeat, CalendarDays, MessageCircle, Star, ArrowLeft,
 } from "lucide-react";
-import { Pencil, Trash2, Tag, Save, X, Loader2 } from "lucide-react";
+import { Pencil, Trash2, Tag, Save, X, } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
@@ -235,7 +236,7 @@ export default function CustomerDetailDialog({ customer, txns, storeId, storeNam
               {editing ? (
                 <>
                   <Button size="sm" onClick={saveEdit} disabled={savingEdit}>
-                    {savingEdit ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <Save className="h-4 w-4 mr-1" />} Simpan
+                    {savingEdit ? <AnkaLoadingIcon className="h-4 w-4 mr-1" /> : <Save className="h-4 w-4 mr-1" />} Simpan
                   </Button>
                   <Button size="sm" variant="outline" onClick={() => setEditing(false)} disabled={savingEdit}>
                     <X className="h-4 w-4 mr-1" /> Batal

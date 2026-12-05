@@ -1,3 +1,4 @@
+import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
 import AnkaLoader from "@/components/AnkaLoader";
 import { bookingPaymentCaption } from "@/utils/bookingPaymentCaption";
 import BookingWhatsAppPhone from "@/components/booking/BookingWhatsAppPhone";
@@ -7,7 +8,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Plus, Edit, Trash2, User, Phone, Clock, DollarSign, FileText, Calendar, Copy, ChevronDown, XCircle, Undo, Loader2, Sparkles, Shield } from "lucide-react";
+import { Plus, Edit, Trash2, User, Phone, Clock, DollarSign, FileText, Calendar, Copy, ChevronDown, XCircle, Undo, Sparkles, Shield } from "lucide-react";
 import { format } from "date-fns";
 import { toast } from "sonner";
 import { useStore } from "@/contexts/StoreContext";
@@ -1101,7 +1102,6 @@ export default function ScheduleTable({
       {isLoading && (
         <div className="bg-card rounded-xl shadow-[var(--shadow-card)] border-2 border-border p-8 text-center">
           <div className="flex items-center justify-center gap-3">
-            <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary"></div>
             <AnkaLoader />
           </div>
         </div>
@@ -1331,7 +1331,7 @@ export default function ScheduleTable({
                                               }}
                                             >
                                               {updatingPopupStatus === booking.id ? (
-                                                <Loader2 className="h-3 w-3 animate-spin" />
+                                                <AnkaLoadingIcon className="h-3 w-3" />
                                               ) : (
                                                 <>
                                                   {status}
@@ -1639,7 +1639,7 @@ export default function ScheduleTable({
                                             disabled={updatingPopupStatus === booking.id}
                                           >
                                             {updatingPopupStatus === booking.id ? (
-                                              <Loader2 className={`${size.buttonIconSize} mr-1 animate-spin`} />
+                                              <AnkaLoadingIcon className={`${size.buttonIconSize} mr-1`} />
                                             ) : (
                                               <ChevronDown className={`${size.buttonIconSize} mr-1`} />
                                             )}

@@ -1,6 +1,7 @@
+import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
 import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { CheckCircle2, CreditCard, Loader2, X } from "lucide-react";
+import { CheckCircle2, CreditCard, X } from "lucide-react";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -226,7 +227,7 @@ export default function BookingPaymentDialog({ open, onOpenChange, bookingId, in
         <CheckCircle2 className="h-20 w-20" strokeWidth={1.5} />
         <span className="text-4xl font-bold">LUNAS</span>
         <span className="text-sm font-semibold">{currency(billing?.totals.total || 0)}</span>
-      </div> : loading || activeDokuLoading ? <div className="flex justify-center py-12"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div> : loadError ? <p role="alert" className="text-destructive">{loadError}</p> : billing && <form className="space-y-4" onSubmit={event => { event.preventDefault(); void pay(); }}>
+      </div> : loading || activeDokuLoading ? <div className="flex justify-center py-12"><AnkaLoadingIcon className="h-6 w-6 text-primary" /></div> : loadError ? <p role="alert" className="text-destructive">{loadError}</p> : billing && <form className="space-y-4" onSubmit={event => { event.preventDefault(); void pay(); }}>
         <div className="flex justify-between border-b pb-3 text-sm"><span>Sisa Pembayaran</span><span className="font-semibold tabular-nums">{currency(Math.max(0, billing.totals.remaining))}</span></div>
         {!resumingDoku && <>
           <div className="space-y-2"><Label htmlFor="booking-payment-amount">Jumlah Bayar *</Label><MoneyInput id="booking-payment-amount" value={amount} onChange={setAmount} className="font-semibold" disabled={saving} /></div>
@@ -252,7 +253,7 @@ export default function BookingPaymentDialog({ open, onOpenChange, bookingId, in
         {!qrisDoku && <>
           <div className="space-y-2"><Label htmlFor="booking-payment-reference">No. Reff</Label><Input id="booking-payment-reference" value={reference} onChange={event => setReference(event.target.value)} disabled={saving} placeholder="Nomor referensi (opsional)" /></div>
           <Button type="submit" className="w-full gap-2" disabled={saving || bookingPaymentProofMissing(method, proof, amount) || !method || amount <= 0 || amount > billing.totals.remaining || !hasPermission("edit_bookings") || billing.rooms.some(room => room.status === "BATAL")}>
-            {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <CreditCard className="h-4 w-4" />}Bayar
+            {saving ? <AnkaLoadingIcon className="h-4 w-4" /> : <CreditCard className="h-4 w-4" />}Bayar
           </Button>
         </>}
       </form>}

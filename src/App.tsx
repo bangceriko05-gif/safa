@@ -6,7 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { StoreProvider } from "@/contexts/StoreContext";
-import { Loader2 } from "lucide-react";
+import AnkaLoader from "@/components/AnkaLoader";
 
 // Lazy load all route pages for code splitting
 const Landing = lazyWithRetry(() => import("./pages/Landing"));
@@ -39,7 +39,7 @@ const queryClient = new QueryClient({
 function PageLoader() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-background">
-      <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      <AnkaLoader />
     </div>
   );
 }

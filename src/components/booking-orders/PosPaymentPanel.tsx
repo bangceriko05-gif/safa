@@ -1,5 +1,6 @@
+import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
 import type { ReactNode } from "react";
-import { ArrowLeft, CreditCard, Loader2 } from "lucide-react";
+import { ArrowLeft, CreditCard, } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { DOKU_METHOD_GROUPS, enabledDokuCodes } from "@/utils/dokuChannels";
@@ -50,7 +51,7 @@ export default function PosPaymentPanel({ total, attendant, methods, selected, o
           })}
         </div>
         <div className="p-3 space-y-3">{children}
-          <Button onClick={onSave} disabled={saving || !selected} className="w-full h-11">{saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Simpan Transaksi</Button>
+          <Button onClick={onSave} disabled={saving || !selected} className="w-full h-11">{saving && <AnkaLoadingIcon className="mr-2 h-4 w-4" />}Simpan Transaksi</Button>
         </div>
       </div>}
     </section>

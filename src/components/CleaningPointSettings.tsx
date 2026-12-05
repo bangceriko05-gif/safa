@@ -1,6 +1,7 @@
+import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Loader2, Pencil, Plus, Trash2 } from 'lucide-react';
+import { Pencil, Plus, Trash2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useStore } from '@/contexts/StoreContext';
 import { Button } from '@/components/ui/button';
@@ -249,7 +250,7 @@ export default function CleaningPointSettings() {
             <DialogFooter className="gap-2">
               <Button type="button" variant="outline" onClick={() => setDialogOpen(false)} disabled={saving}>Batal</Button>
               <Button type="submit" disabled={saving}>
-                {saving && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+                {saving && <AnkaLoadingIcon className="h-4 w-4 mr-2" />}
                 Simpan
               </Button>
             </DialogFooter>
@@ -272,7 +273,7 @@ export default function CleaningPointSettings() {
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
               onClick={event => { event.preventDefault(); void handleDelete(); }}
             >
-              {deleting && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+              {deleting && <AnkaLoadingIcon className="h-4 w-4 mr-2" />}
               Hapus
             </AlertDialogAction>
           </AlertDialogFooter>

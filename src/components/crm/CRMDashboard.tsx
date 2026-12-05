@@ -1,3 +1,4 @@
+import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useStore } from "@/contexts/StoreContext";
@@ -19,7 +20,7 @@ import { toast } from "sonner";
 import LoyaltyProgram from "./LoyaltyProgram";
 import CustomerDetailDialog, { DetailCustomer } from "./CustomerDetailDialog";
 import {
-  Users, UserPlus, Repeat, Wallet, Search, MessageCircle, Cake, Loader2, Crown, Clock, Award, LayoutDashboard, Settings2,
+  Users, UserPlus, Repeat, Wallet, Search, MessageCircle, Cake, Crown, Clock, Award, LayoutDashboard, Settings2,
 } from "lucide-react";
 
 interface CustomerRow {
@@ -328,7 +329,7 @@ export default function CRMDashboard({
   if (loading) {
     return (
       <div className="flex items-center justify-center py-20">
-        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+        <AnkaLoadingIcon className="h-6 w-6 text-muted-foreground" />
       </div>
     );
   }

@@ -1,3 +1,4 @@
+import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
 import { useEffect, useMemo, useState } from "react";
 import { useStore } from "@/contexts/StoreContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -5,7 +6,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Download, Landmark, Loader2, Receipt, RefreshCw, Search, Settings } from "lucide-react";
+import { Download, Landmark, Receipt, RefreshCw, Search, Settings } from "lucide-react";
 import { format, subDays } from "date-fns";
 import { toast } from "sonner";
 import DokuLogo from "./DokuLogo";
@@ -168,14 +169,14 @@ export default function DokuDashboard() {
           <div className="flex flex-wrap items-center gap-3 border-b p-4">
             <div className="relative w-full sm:w-72"><Search className="absolute right-3 top-3 h-4 w-4 text-muted-foreground" /><Input aria-label="Cari transaksi DOKU" placeholder="Cari BID, invoice, atau outlet…" value={query} onChange={(event) => setQuery(event.target.value)} className="pr-10" /></div>
             <div className="flex flex-wrap items-center gap-2"><Input type="date" aria-label="Tanggal mulai DOKU" value={from} onChange={(event) => setFrom(event.target.value)} className="w-40" /><span className="text-muted-foreground">–</span><Input type="date" aria-label="Tanggal akhir DOKU" value={to} onChange={(event) => setTo(event.target.value)} className="w-40" /></div>
-            <Button variant="outline" disabled={loading || syncing} onClick={() => setRefresh(value => value + 1)} className="sm:ml-auto"><RefreshCw className={`mr-2 h-4 w-4 ${syncing ? "animate-spin" : ""}`} />{syncing ? "Mencocokkan…" : "Sinkronkan"}</Button>
+            <Button variant="outline" disabled={loading || syncing} onClick={() => setRefresh(value => value + 1)} className="sm:ml-auto">{syncing ? <AnkaLoadingIcon className="mr-2 h-4 w-4" /> : <RefreshCw className="mr-2 h-4 w-4" />}{syncing ? "Mencocokkan…" : "Sinkronkan"}</Button>
             <Button variant="outline" disabled={filtered.length === 0 || syncing} onClick={exportCsv}><Download className="mr-2 h-4 w-4" />Export</Button>
           </div>
           {invalidDate && <p role="alert" className="px-4 pt-3 text-sm text-destructive">Tanggal akhir harus sama atau setelah tanggal mulai.</p>}
           <div className="overflow-x-auto">
             <Table className="min-w-[1120px]"><TableHeader className="bg-muted/40"><TableRow>{columns.map((column) => <TableHead key={column} aria-sort={sort?.column === column ? sort.ascending ? "ascending" : "descending" : "none"}><div className="flex items-center gap-1 whitespace-nowrap"><span>{column}</span><ReportColumnFilter label={column} options={filterOptions[column] || []} selected={selections[column]} direction={sort?.column === column ? sort.ascending ? "asc" : "desc" : undefined} numeric={column === "Amount"} date={column === "Waktu (GMT+7)" || column === "Uang Masuk (GMT+7)"} onApply={(selected, direction) => { setSelections(previous => ({ ...previous, [column]: selected })); setSort(previous => direction ? { column, ascending: direction === "asc" } : previous?.column === column ? null : previous); }} /></div></TableHead>)}</TableRow></TableHeader><TableBody>
               {loading ? (
-                <TableRow><TableCell colSpan={columns.length} className="h-64 text-center"><Loader2 className="mx-auto h-6 w-6 animate-spin text-primary" /></TableCell></TableRow>
+                <TableRow><TableCell colSpan={columns.length} className="h-64 text-center"><AnkaLoadingIcon className="mx-auto h-6 w-6 text-primary" /></TableCell></TableRow>
               ) : filtered.length === 0 ? (
                 <TableRow><TableCell colSpan={columns.length} className="h-64 text-center"><Receipt className="mx-auto mb-3 h-8 w-8 text-muted-foreground" /><p className="font-semibold">Belum ada transaksi DOKU</p><p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">Transaksi POS dan booking yang dibayar melalui DOKU akan muncul di sini. Transaksi manual tidak ditampilkan.</p><Button variant="outline" className="mt-4" onClick={() => setTab("settings")}><Settings className="mr-2 h-4 w-4" />Pengaturan DOKU</Button></TableCell></TableRow>
               ) : filtered.map((row) => (

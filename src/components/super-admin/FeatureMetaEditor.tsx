@@ -1,5 +1,6 @@
+import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
 import { useState } from "react";
-import { CalendarClock, CalendarDays, Loader2 } from "lucide-react";
+import { CalendarClock, CalendarDays, } from "lucide-react";
 import { format, parseISO } from "date-fns";
 import { id } from "date-fns/locale";
 import { Textarea } from "@/components/ui/textarea";
@@ -90,7 +91,7 @@ export default function FeatureMetaEditor({ feature, name, storeName, fallbackSt
           </div>
           <div className="grid grid-cols-2 gap-2">
             <Button variant="outline" disabled={saving} onClick={onCancel}>Batal</Button>
-            <Button disabled={saving} onClick={async () => { setSaving(true); try { await onSave(feature, price, startDate, endDate, description); } finally { setSaving(false); } }}>{saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Simpan</Button>
+            <Button disabled={saving} onClick={async () => { setSaving(true); try { await onSave(feature, price, startDate, endDate, description); } finally { setSaving(false); } }}>{saving && <AnkaLoadingIcon className="mr-2 h-4 w-4" />}Simpan</Button>
           </div>
         </div>
       </DialogContent>

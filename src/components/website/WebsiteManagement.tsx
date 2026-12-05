@@ -1,3 +1,4 @@
+import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useStore } from "@/contexts/StoreContext";
@@ -6,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
-import { Check, Copy, ExternalLink, Globe, Loader2, Search, ShoppingBag } from "lucide-react";
+import { Check, Copy, ExternalLink, Globe, Search, ShoppingBag } from "lucide-react";
 
 type WebsiteProduct = {
   id: string;
@@ -102,7 +103,7 @@ export default function WebsiteManagement({ section }: { section: "storefront" |
   if (loading) {
     return (
       <div className="flex min-h-60 items-center justify-center">
-        <Loader2 className="h-7 w-7 animate-spin text-primary" />
+        <AnkaLoadingIcon className="h-7 w-7 text-primary" />
       </div>
     );
   }

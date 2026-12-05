@@ -1,9 +1,10 @@
+import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { format } from "date-fns";
-import { IdCard, ExternalLink, Loader2, UserRound } from "lucide-react";
+import { IdCard, ExternalLink, UserRound } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import IdentityUploadCard from "@/components/booking/IdentityUploadCard";
 
@@ -216,7 +217,7 @@ export default function BookingCustomerCRMCard({ storeId, name, phone }: Props) 
   if (loading)
     return (
       <div className="rounded-lg border bg-card p-3 flex items-center gap-2 text-sm text-muted-foreground">
-        <Loader2 className="h-4 w-4 animate-spin" /> Memuat data CRM pelanggan...
+        <AnkaLoadingIcon className="h-4 w-4" /> Memuat data CRM pelanggan...
       </div>
     );
 

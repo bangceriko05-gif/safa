@@ -1,3 +1,4 @@
+import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import {
@@ -17,7 +18,7 @@ import { toast } from "sonner";
 import { useStore } from "@/contexts/StoreContext";
 import { logActivity } from "@/utils/activityLogger";
 import { printDepositReceipt } from "@/lib/directPrint";
-import { Banknote, CreditCard, Upload, X, Loader2, Pencil, Trash2, Shield, Calendar, User, Undo2, Printer } from "lucide-react";
+import { Banknote, CreditCard, Upload, X, Pencil, Trash2, Shield, Calendar, User, Undo2, Printer } from "lucide-react";
 import { format } from "date-fns";
 import { id as localeId } from "date-fns/locale";
 import {
@@ -294,7 +295,7 @@ export default function DepositDetailPopup({
 
           {loading ? (
             <div className="flex items-center justify-center py-12">
-              <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+              <AnkaLoadingIcon className="h-8 w-8 text-muted-foreground" />
             </div>
           ) : !deposit ? (
             <div className="text-center py-8 text-muted-foreground">
@@ -438,7 +439,7 @@ export default function DepositDetailPopup({
                   Batal Edit
                 </Button>
                 <Button onClick={handleSave} disabled={isSubmitting}>
-                  {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                  {isSubmitting && <AnkaLoadingIcon className="mr-2 h-4 w-4" />}
                   Simpan Perubahan
                 </Button>
               </div>
@@ -574,7 +575,7 @@ export default function DepositDetailPopup({
               className="bg-amber-500 text-white hover:bg-amber-600"
             >
               {isSubmitting ? (
-                <Loader2 className="h-4 w-4 animate-spin mr-1" />
+                <AnkaLoadingIcon className="h-4 w-4 mr-1" />
               ) : (
                 <Undo2 className="h-4 w-4 mr-1" />
               )}

@@ -1,3 +1,4 @@
+import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
 import AnkaLoader from "@/components/AnkaLoader";
 import { useState, useEffect } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
@@ -6,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { format } from "date-fns";
 import { id as idLocale } from "date-fns/locale";
-import { CheckCircle, XCircle, Loader2, AlertTriangle, Calendar, Clock, MapPin, User, Phone, CreditCard } from "lucide-react";
+import { CheckCircle, XCircle, AlertTriangle, Calendar, Clock, MapPin, User, Phone, CreditCard } from "lucide-react";
 import { toast } from "sonner";
 
 interface BookingRequest {
@@ -187,7 +188,6 @@ export default function BookingConfirmation() {
       <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center p-4">
         <Card className="w-full max-w-md">
           <CardContent className="flex flex-col items-center justify-center py-12">
-            <Loader2 className="h-8 w-8 animate-spin text-primary mb-4" />
             <AnkaLoader />
           </CardContent>
         </Card>
@@ -352,7 +352,7 @@ export default function BookingConfirmation() {
                 >
                   {isProcessing ? (
                     <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      <AnkaLoadingIcon className="mr-2 h-4 w-4" />
                       Memproses...
                     </>
                   ) : (
@@ -371,7 +371,7 @@ export default function BookingConfirmation() {
                 >
                   {isProcessing ? (
                     <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      <AnkaLoadingIcon className="mr-2 h-4 w-4" />
                       Memproses...
                     </>
                   ) : (

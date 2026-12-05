@@ -1,3 +1,4 @@
+import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import {
@@ -16,7 +17,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { toast } from "sonner";
 import { useStore } from "@/contexts/StoreContext";
 import { logActivity } from "@/utils/activityLogger";
-import { Banknote, CreditCard, Upload, X, Loader2 } from "lucide-react";
+import { Banknote, CreditCard, Upload, X, } from "lucide-react";
 
 interface DepositFormModalProps {
   open: boolean;
@@ -346,7 +347,7 @@ export default function DepositFormModal({
             Batal
           </Button>
           <Button onClick={handleSubmit} disabled={isSubmitting}>
-            {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            {isSubmitting && <AnkaLoadingIcon className="mr-2 h-4 w-4" />}
             Simpan Deposit
           </Button>
         </div>

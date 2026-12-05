@@ -1,3 +1,4 @@
+import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import {
@@ -13,7 +14,7 @@ import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { toast } from "sonner";
 import { logActivity } from "@/utils/activityLogger";
-import { Banknote, CreditCard, Loader2, SkipForward } from "lucide-react";
+import { Banknote, CreditCard, SkipForward } from "lucide-react";
 
 interface CheckInDepositPopupProps {
   open: boolean;
@@ -222,7 +223,7 @@ export default function CheckInDepositPopup({
             disabled={isSubmitting || (depositType === "uang" && !amount)}
             className="flex-1 gap-2"
           >
-            {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
+            {isSubmitting && <AnkaLoadingIcon className="h-4 w-4" />}
             Simpan & Check In
           </Button>
         </div>

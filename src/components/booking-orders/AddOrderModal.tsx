@@ -1,3 +1,4 @@
+import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useStore } from "@/contexts/StoreContext";
@@ -10,7 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Loader2, Plus, Minus, Trash2, Search, User, Printer, MessageCircle, GripVertical, Settings2, ClipboardList, Globe, ExternalLink, Copy, Check, X, Package, Timer } from "lucide-react";
+import { Plus, Minus, Trash2, Search, User, Printer, MessageCircle, GripVertical, Settings2, ClipboardList, Globe, ExternalLink, Copy, Check, X, Package, Timer } from "lucide-react";
 import { toast } from "sonner";
 import PaymentProofUpload from "@/components/PaymentProofUpload";
 import DiscountDialog from "@/components/purchase/DiscountDialog";
@@ -1457,7 +1458,7 @@ export default function AddOrderModal({ open, onOpenChange, booking, order, onSa
             <div className="flex-1 overflow-y-auto -mx-2 px-2">
               {txLoading ? (
                 <div className="flex justify-center py-8">
-                  <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+                  <AnkaLoadingIcon className="h-5 w-5 text-muted-foreground" />
                 </div>
               ) : filteredTx.length === 0 ? (
                 <div className="text-center text-lg text-black font-bold py-8">
@@ -1584,7 +1585,7 @@ export default function AddOrderModal({ open, onOpenChange, booking, order, onSa
                     onClick={() => void startNewOrder()}
                     disabled={saving}
                   >
-                    {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-5 w-5" />}
+                    {saving ? <AnkaLoadingIcon className="h-4 w-4" /> : <Plus className="h-5 w-5" />}
                   </Button>
                   <button
                     type="button"
@@ -1813,7 +1814,7 @@ export default function AddOrderModal({ open, onOpenChange, booking, order, onSa
               disabled={saving}
               className="mt-auto h-16 bg-emerald-500 hover:bg-emerald-600 disabled:opacity-60 text-white text-2xl font-bold flex items-center justify-center gap-3 shrink-0"
             >
-              {saving && <Loader2 className="h-5 w-5 animate-spin" />}
+              {saving && <AnkaLoadingIcon className="h-5 w-5" />}
               {posMode ? (paymentView ? "Pembayaran" : "Pembayaran · ") : ""}{!posMode || !paymentView ? fmt(total) : ""}
             </button>
           </fieldset>
@@ -2428,7 +2429,7 @@ export default function AddOrderModal({ open, onOpenChange, booking, order, onSa
                   disabled={saving || !waPhone.trim()}
                   onClick={() => handleSave("whatsapp", waPhone)}
                 >
-                  {saving && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
+                  {saving && <AnkaLoadingIcon className="h-4 w-4 mr-2" />}
                   Kirim via WhatsApp
                 </Button>
               </div>
@@ -2439,7 +2440,7 @@ export default function AddOrderModal({ open, onOpenChange, booking, order, onSa
                 disabled={saving}
                 onClick={() => handleSave(null)}
               >
-                {saving && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
+                {saving && <AnkaLoadingIcon className="h-4 w-4 mr-2" />}
                 Simpan Tanpa Nota
               </Button>
             </div>

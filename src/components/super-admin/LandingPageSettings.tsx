@@ -1,3 +1,4 @@
+import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
 import { useEffect, useState, useRef, useCallback, createContext, useContext } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Input } from "@/components/ui/input";
@@ -5,7 +6,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Loader2, Save, Globe, Phone, Mail, MapPin, BarChart3, Image, ArrowRight, CheckCircle2, Pencil, Move, Type, Palette, RotateCcw, ArrowUp, ArrowDown, ArrowLeft as ArrowLeftIcon, ChevronRight, X, CalendarDays, DoorOpen, CreditCard, Users, Shield, Plus, Trash2, ListChecks, Layout } from "lucide-react";
+import { Save, Globe, Phone, Mail, MapPin, BarChart3, Image, ArrowRight, CheckCircle2, Pencil, Move, Type, Palette, RotateCcw, ArrowUp, ArrowDown, ArrowLeft as ArrowLeftIcon, ChevronRight, X, CalendarDays, DoorOpen, CreditCard, Users, Shield, Plus, Trash2, ListChecks, Layout } from "lucide-react";
 import heroIllustration from "@/assets/hero-illustration.png";
 import { toast } from "sonner";
 import { Card } from "@/components/ui/card";
@@ -231,7 +232,7 @@ export default function LandingPageSettings() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <AnkaLoadingIcon className="h-8 w-8 text-primary" />
       </div>
     );
   }
@@ -256,7 +257,7 @@ export default function LandingPageSettings() {
         </div>
         <div className="flex gap-2">
           <Button onClick={handleSave} disabled={isSaving}>
-            {isSaving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
+            {isSaving ? <AnkaLoadingIcon className="mr-2 h-4 w-4" /> : <Save className="mr-2 h-4 w-4" />}
             Simpan
           </Button>
         </div>

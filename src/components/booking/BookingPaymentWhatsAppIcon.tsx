@@ -1,5 +1,5 @@
+import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
 import { useState } from "react";
-import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { WhatsAppBrandIcon } from "@/components/WhatsAppBrandIcon";
@@ -58,6 +58,6 @@ export default function BookingPaymentWhatsAppIcon({ booking, disabled = false }
   return <Button type="button" variant="ghost" size="icon" className="h-9 w-9 shrink-0 p-0 [&_svg]:size-8"
     aria-label="Kirim link pembayaran via WhatsApp" title="Kirim link pembayaran via WhatsApp"
     disabled={disabled || sharing} onClick={event => { event.stopPropagation(); void share(); }}>
-    {sharing ? <Loader2 className="animate-spin text-primary" /> : <WhatsAppBrandIcon />}
+    {sharing ? <AnkaLoadingIcon className=" text-primary" /> : <WhatsAppBrandIcon />}
   </Button>;
 }

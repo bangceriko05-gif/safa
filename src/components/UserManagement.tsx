@@ -1,3 +1,4 @@
+import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -10,7 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { toast } from "sonner";
-import { Loader2, UserCog, Pencil, Key, Trash2, UserPlus, Building2, X } from "lucide-react";
+import { UserCog, Pencil, Key, Trash2, UserPlus, Building2, X } from "lucide-react";
 import { logActivity } from "@/utils/activityLogger";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useStore } from "@/contexts/StoreContext";
@@ -699,7 +700,7 @@ export default function UserManagement() {
     return (
       <Card>
         <CardContent className="flex items-center justify-center py-12">
-          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          <AnkaLoadingIcon className="h-8 w-8 text-primary" />
         </CardContent>
       </Card>
     );
@@ -864,14 +865,14 @@ export default function UserManagement() {
                   onClick={fetchAuthOrphans}
                   disabled={loadingAuthOrphans}
                 >
-                  {loadingAuthOrphans ? <Loader2 className="h-4 w-4 animate-spin" /> : "Refresh"}
+                  {loadingAuthOrphans ? <AnkaLoadingIcon className="h-4 w-4" /> : "Refresh"}
                 </Button>
               </div>
             </CardHeader>
             <CardContent>
               {loadingAuthOrphans ? (
                 <div className="flex items-center justify-center py-8">
-                  <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+                  <AnkaLoadingIcon className="h-6 w-6 text-muted-foreground" />
                 </div>
               ) : (
                 <div className="rounded-md border">
@@ -972,7 +973,7 @@ export default function UserManagement() {
                   onClick={handleRepairByEmail}
                   disabled={repairing}
                 >
-                  {repairing ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : null}
+                  {repairing ? <AnkaLoadingIcon className="h-4 w-4 mr-2" /> : null}
                   Perbaiki & Beri Akses
                 </Button>
               </div>
@@ -1147,7 +1148,7 @@ export default function UserManagement() {
                             >
                               <SelectTrigger className="w-32">
                                 {updating === user.id ? (
-                                  <Loader2 className="h-4 w-4 animate-spin" />
+                                  <AnkaLoadingIcon className="h-4 w-4" />
                                 ) : (
                                   <SelectValue />
                                 )}
@@ -1171,7 +1172,7 @@ export default function UserManagement() {
                           >
                             <SelectTrigger className="w-32">
                               {updating === user.id ? (
-                                <Loader2 className="h-4 w-4 animate-spin" />
+                                <AnkaLoadingIcon className="h-4 w-4" />
                               ) : (
                                 <SelectValue />
                               )}

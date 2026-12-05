@@ -1,3 +1,4 @@
+import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
 import { fetchGroupBilling, billingRoomTotal } from "@/utils/groupBookingBilling";
 import { receiptOrderBreakdown, stripAutoOrderNotes } from "@/utils/posOrderCharges";
 import { bookingReceiptStay } from "@/utils/bookingReceiptStay";
@@ -6,7 +7,6 @@ import { useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { format } from "date-fns";
 import { id as idLocale } from "date-fns/locale";
-import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { printFromReceiptPage } from "@/lib/directPrint";
 import { buildBookingReceiptEscPos } from "@/lib/receiptEscPos";
@@ -588,7 +588,7 @@ export default function BookingReceipt() {
   if (isLoading) {
     return (
       <div className="flex justify-center items-center min-h-screen">
-        <Loader2 className="h-12 w-12 animate-spin text-primary" />
+        <AnkaLoadingIcon className="h-12 w-12 text-primary" />
       </div>
     );
   }

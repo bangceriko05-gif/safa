@@ -1,3 +1,4 @@
+import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -33,7 +34,6 @@ import { Separator } from "@/components/ui/separator";
 import { toast } from "sonner";
 import { 
   Copy, 
-  Loader2, 
   DoorOpen, 
   Package, 
   Settings, 
@@ -358,7 +358,7 @@ export default function StoreDuplication() {
     return (
       <Card>
         <CardContent className="flex items-center justify-center py-12">
-          <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+          <AnkaLoadingIcon className="h-8 w-8 text-muted-foreground" />
         </CardContent>
       </Card>
     );
@@ -538,7 +538,7 @@ export default function StoreDuplication() {
                 >
                   {isDuplicating ? (
                     <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      <AnkaLoadingIcon className="mr-2 h-4 w-4" />
                       Menyalin...
                     </>
                   ) : (
@@ -615,7 +615,7 @@ export default function StoreDuplication() {
             <AlertDialogAction onClick={handleDuplicate} disabled={isDuplicating}>
               {isDuplicating ? (
                 <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  <AnkaLoadingIcon className="mr-2 h-4 w-4" />
                   Menyalin...
                 </>
               ) : (

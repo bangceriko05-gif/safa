@@ -1,5 +1,6 @@
+import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
 import { useCallback, useEffect, useState } from "react";
-import { Bell, Loader2, RefreshCw } from "lucide-react";
+import { Bell, RefreshCw } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -66,7 +67,7 @@ export default function DashboardNotifications({ storeId, userId }: { storeId: s
           </Button>
         </div>
         <div className="max-h-[min(420px,65vh)] overflow-y-auto">
-          {loading ? <div className="flex justify-center p-6"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>
+          {loading ? <div className="flex justify-center p-6"><AnkaLoadingIcon className="h-5 w-5 text-muted-foreground" /></div>
             : failed ? <div className="space-y-2 p-4 text-sm"><p>Notifikasi belum dapat dimuat. Silakan coba lagi.</p><Button variant="outline" size="sm" onClick={() => void load()}>Coba lagi</Button></div>
             : notices.length === 0 ? <p className="p-6 text-center text-sm text-muted-foreground">Belum ada notifikasi.</p>
             : <ul className="divide-y divide-border">{notices.map(notice => (

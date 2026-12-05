@@ -1,3 +1,4 @@
+import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useStore } from "@/contexts/StoreContext";
@@ -15,7 +16,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Loader2, Upload, Printer, Building2, Phone, User, FileText } from "lucide-react";
+import { Upload, Printer, Building2, Phone, User, FileText } from "lucide-react";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
 interface PrintSettings {
@@ -213,7 +214,7 @@ export default function PrintSettingsComponent() {
   if (isLoading) {
     return (
       <div className="flex justify-center items-center py-12">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <AnkaLoadingIcon className="h-8 w-8 text-primary" />
       </div>
     );
   }
@@ -326,7 +327,7 @@ export default function PrintSettingsComponent() {
                   disabled={isUploading}
                 >
                   {isUploading ? (
-                    <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                    <AnkaLoadingIcon className="h-4 w-4 mr-2" />
                   ) : (
                     <Upload className="h-4 w-4 mr-2" />
                   )}
@@ -447,7 +448,7 @@ export default function PrintSettingsComponent() {
             <Button onClick={handleSave} disabled={isSaving}>
               {isSaving ? (
                 <>
-                  <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                  <AnkaLoadingIcon className="h-4 w-4 mr-2" />
                   Menyimpan...
                 </>
               ) : (

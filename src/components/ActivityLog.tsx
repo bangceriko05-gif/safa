@@ -1,3 +1,4 @@
+import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
 import AnkaLoader from "@/components/AnkaLoader";
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -161,7 +162,6 @@ export const ActivityLog = () => {
     return (
       <div className="flex items-center justify-center h-64">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#1f7acb] mx-auto"></div>
           <AnkaLoader />
         </div>
       </div>

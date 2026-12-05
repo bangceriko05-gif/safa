@@ -1,3 +1,4 @@
+import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -5,8 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
   CalendarDays, BarChart3, Users, Shield, DoorOpen, CreditCard,
-  ArrowRight, CheckCircle2, Phone, Mail, MapPin, Loader2,
-} from "lucide-react";
+  ArrowRight, CheckCircle2, Phone, Mail, MapPin, } from "lucide-react";
 import heroIllustration from "@/assets/hero-illustration.png";
 import DemoRequestDialog from "@/components/DemoRequestDialog";
 import GallerySection, { GalleryItem } from "@/components/landing/GallerySection";
@@ -181,7 +181,7 @@ export default function Landing() {
   if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <AnkaLoadingIcon className="h-8 w-8 text-primary" />
       </div>
     );
   }

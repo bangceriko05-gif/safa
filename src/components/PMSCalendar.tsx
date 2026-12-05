@@ -1,3 +1,4 @@
+import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
 import AnkaLoader from "@/components/AnkaLoader";
 import { bookingPaymentCaption } from "@/utils/bookingPaymentCaption";
 import { calendarRoomOccupancy } from "@/utils/calendarRoomOccupancy";
@@ -10,7 +11,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Plus, Edit, Trash2, User, Phone, ChevronLeft, ChevronRight, Copy, Calendar as CalendarIcon, ChevronDown, XCircle, Undo, Loader2, Shield, Search, X } from "lucide-react";
+import { Plus, Edit, Trash2, User, Phone, ChevronLeft, ChevronRight, Copy, Calendar as CalendarIcon, ChevronDown, XCircle, Undo, Shield, Search, X } from "lucide-react";
 import { format, addDays, startOfMonth, endOfMonth, eachDayOfInterval, isSameDay, differenceInCalendarDays, startOfDay, subDays } from "date-fns";
 import { id as idLocale } from "date-fns/locale";
 import { toast } from "sonner";
@@ -953,7 +954,6 @@ export default function PMSCalendar({
       {isLoading && (
         <div className="bg-card rounded-xl shadow-[var(--shadow-card)] border-2 border-border p-8 text-center">
           <div className="flex items-center justify-center gap-3">
-            <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary"></div>
             <AnkaLoader />
           </div>
         </div>
@@ -996,7 +996,7 @@ export default function PMSCalendar({
                     onClick={handleSearch}
                     disabled={isSearching}
                   >
-                    {isSearching ? <Loader2 className="h-3 w-3 animate-spin" /> : <Search className="h-3 w-3" />}
+                    {isSearching ? <AnkaLoadingIcon className="h-3 w-3" /> : <Search className="h-3 w-3" />}
                   </Button>
                 </div>
               </div>
@@ -1084,7 +1084,7 @@ export default function PMSCalendar({
               <div className="bg-background rounded-lg border border-border max-h-48 md:max-h-64 overflow-y-auto">
                 {isSearching ? (
                   <div className="p-3 text-center text-muted-foreground">
-                    <Loader2 className="h-4 w-4 animate-spin mx-auto mb-1" />
+                    <AnkaLoadingIcon className="h-4 w-4 mx-auto mb-1" />
                     <span className="text-xs">Mencari...</span>
                   </div>
                 ) : searchResults.length === 0 ? (

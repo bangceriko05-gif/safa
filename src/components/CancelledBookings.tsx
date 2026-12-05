@@ -1,3 +1,4 @@
+import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -543,7 +544,7 @@ export default function CancelledBookings({ userRole, onEditBooking, timeRange: 
         {/* Booking Table */}
         {isLoading ? (
           <div className="flex justify-center py-8">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+            <AnkaLoadingIcon className="h-8 w-8" />
           </div>
         ) : filteredBookings.length === 0 ? (
           <div className="text-center py-8 text-muted-foreground">

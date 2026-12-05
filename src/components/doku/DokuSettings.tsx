@@ -1,3 +1,4 @@
+import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
 import { useEffect, useState } from "react";
 import { useStore } from "@/contexts/StoreContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -7,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { AlertCircle, Copy, CreditCard, ExternalLink, Info, Loader2, LockKeyhole, Save, Trash2 } from "lucide-react";
+import { AlertCircle, Copy, CreditCard, ExternalLink, Info, LockKeyhole, Save, Trash2 } from "lucide-react";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { toast } from "sonner";
 import { functionErrorMessage, userFacingError } from "@/utils/userFacingError";
@@ -142,7 +143,7 @@ export default function DokuSettings() {
   // Fixed display mask only: never fetch or submit the stored secret as an input value.
   const hasSavedSecret = configured && draft.environment === saved.environment && draft.clientId.trim() === saved.clientId;
 
-  if (loading) return <div className="flex h-64 items-center justify-center"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>;
+  if (loading) return <div className="flex h-64 items-center justify-center"><AnkaLoadingIcon className="h-6 w-6 text-primary" /></div>;
   if (loadFailed) return <div className="space-y-4 py-8"><p>Pengaturan DOKU belum dapat dimuat.</p><Button variant="outline" onClick={() => setReload((v) => v + 1)}>Coba lagi</Button></div>;
 
   return <section className="space-y-6 rounded-lg border bg-card p-4 sm:p-6">

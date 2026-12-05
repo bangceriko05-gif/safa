@@ -1,3 +1,4 @@
+import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -11,7 +12,6 @@ import {
   ChevronLeft,
   ChevronRight,
   ImageIcon,
-  Loader2,
   MapPin,
   Search,
   ShoppingBag,
@@ -277,7 +277,7 @@ export default function Shop() {
         </section>
         <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
           {loading ? (
-            <div className="flex min-h-72 items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>
+            <div className="flex min-h-72 items-center justify-center"><AnkaLoadingIcon className="h-8 w-8 text-primary" /></div>
           ) : error ? (
             <div className="flex min-h-72 flex-col items-center justify-center text-center">
               <ShoppingBag className="mb-4 h-10 w-10 text-muted-foreground" />
@@ -467,7 +467,7 @@ export default function Shop() {
         )}
 
         {loading ? (
-          <div className="flex min-h-72 items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>
+          <div className="flex min-h-72 items-center justify-center"><AnkaLoadingIcon className="h-8 w-8 text-primary" /></div>
         ) : error ? (
           <div className="flex min-h-72 flex-col items-center justify-center text-center">
             <ShoppingBag className="mb-4 h-10 w-10 text-muted-foreground" />

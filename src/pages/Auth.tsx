@@ -1,3 +1,4 @@
+import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
 import { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -8,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { toast } from "sonner";
-import { Loader2, Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff } from "lucide-react";
 import { logActivity } from "@/utils/activityLogger";
 import { signupSchema, loginSchema } from "@/utils/authValidation";
 import { userFacingError } from "@/utils/userFacingError";
@@ -301,7 +302,7 @@ export default function Auth() {
             )}
             
             <Button type="submit" className="w-full" disabled={loading}>
-              {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {loading && <AnkaLoadingIcon className="mr-2 h-4 w-4" />}
               {isLogin ? "Masuk" : "Daftar"}
             </Button>
           </form>

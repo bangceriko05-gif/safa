@@ -1,8 +1,9 @@
+import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
-import { Loader2, Calendar, Receipt, Users, FileText, Settings, Package, History, UserCog, Inbox, Shield, List, TrendingDown, TrendingUp, Monitor, Palette, Bell, Printer, Bed, Store, ShoppingCart, Tags, LayoutGrid, DollarSign, ChevronDown, ChevronRight, Scale, Globe, Pencil, Boxes, Store as StoreIcon } from "lucide-react";
+import { Calendar, Receipt, Users, FileText, Settings, Package, History, UserCog, Inbox, Shield, List, TrendingDown, TrendingUp, Monitor, Palette, Bell, Printer, Bed, Store, ShoppingCart, Tags, LayoutGrid, DollarSign, ChevronDown, ChevronRight, Scale, Globe, Pencil, Boxes, Store as StoreIcon } from "lucide-react";
 import FeatureMetaEditor from "./FeatureMetaEditor";
 import { Button } from "@/components/ui/button";
 
@@ -233,7 +234,7 @@ export default function StoreFeatureToggle({ storeId, storeName }: StoreFeatureT
   if (loading) {
     return (
       <div className="flex items-center justify-center py-4">
-        <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+        <AnkaLoadingIcon className="h-5 w-5 text-muted-foreground" />
       </div>
     );
   }

@@ -1,10 +1,11 @@
+import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useStore } from "@/contexts/StoreContext";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Store, MapPin, Loader2, AlertTriangle, Copy, Check, Phone } from "lucide-react";
+import { Store, MapPin, AlertTriangle, Copy, Check, Phone } from "lucide-react";
 import { toast } from "sonner";
 import { profileLoginDestination } from "@/utils/profileLogin";
 import { canAccessOutlet } from "@/utils/subscription";
@@ -145,7 +146,7 @@ export default function SelectStore() {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center" style={{ background: "var(--gradient-main)" }}>
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <AnkaLoadingIcon className="h-8 w-8 text-primary" />
       </div>
     );
   }

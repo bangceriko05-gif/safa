@@ -1,9 +1,10 @@
+import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
 import { useState, useRef, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
-import { Upload, X, Image as ImageIcon, Loader2 } from "lucide-react";
+import { Upload, X, Image as ImageIcon, } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface PaymentProofUploadProps {
@@ -183,7 +184,7 @@ export default function PaymentProofUpload({
                 disabled={disabled || uploading}
               >
                 {uploading ? (
-                  <><Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" />Mengupload...</>
+                  <><AnkaLoadingIcon className="h-3.5 w-3.5 mr-1.5" />Mengupload...</>
                 ) : (
                   <><Upload className="h-3.5 w-3.5 mr-1.5" />Pilih / paste bukti bayar</>
                 )}
@@ -259,7 +260,7 @@ export default function PaymentProofUpload({
 
           {uploading ? (
             <div className="flex flex-col items-center gap-2">
-              <Loader2 className="h-10 w-10 animate-spin text-primary" />
+              <AnkaLoadingIcon className="h-10 w-10 text-primary" />
               <p className="text-sm text-muted-foreground">Mengupload...</p>
             </div>
           ) : (

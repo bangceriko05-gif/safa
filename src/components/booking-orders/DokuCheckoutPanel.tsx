@@ -1,5 +1,6 @@
+import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
 import { useEffect, useRef, useState } from "react";
-import { CheckCircle2, ExternalLink, Loader2, QrCode, RefreshCw, Timer } from "lucide-react";
+import { CheckCircle2, ExternalLink, QrCode, RefreshCw, Timer } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
@@ -137,7 +138,7 @@ export default function DokuCheckoutPanel({ checkout, saving, onRetry, onRenew, 
             </span>
           </div>
           <div ref={boxRef} className="relative flex-1 min-h-0 overflow-hidden bg-background">
-            {!loaded && <div className="absolute inset-0 z-10 flex items-center justify-center gap-2 text-sm text-muted-foreground pointer-events-none"><Loader2 className="h-5 w-5 animate-spin" />Memuat pembayaran DOKU…</div>}
+            {!loaded && <div className="absolute inset-0 z-10 flex items-center justify-center gap-2 text-sm text-muted-foreground pointer-events-none"><AnkaLoadingIcon className="h-5 w-5" />Memuat pembayaran DOKU…</div>}
             <iframe
               key={reload}
               src={checkout.url}
@@ -166,7 +167,7 @@ export default function DokuCheckoutPanel({ checkout, saving, onRetry, onRenew, 
           )}
         </>
       ) : (
-        <div className="flex flex-1 items-center justify-center gap-2 p-6 text-sm text-muted-foreground" role="status"><Loader2 className="h-5 w-5 animate-spin" />Menyiapkan tagihan DOKU…</div>
+        <div className="flex flex-1 items-center justify-center gap-2 p-6 text-sm text-muted-foreground" role="status"><AnkaLoadingIcon className="h-5 w-5" />Menyiapkan tagihan DOKU…</div>
       )}
       <footer className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t p-2">
         {!qrOnly && <Button variant="ghost" size="sm" disabled={!checkout.url || saving} onClick={() => { setLoaded(false); setReload((value) => value + 1); }}><RefreshCw className="mr-2 h-4 w-4" />Muat ulang</Button>}
@@ -182,7 +183,7 @@ export default function DokuCheckoutPanel({ checkout, saving, onRetry, onRenew, 
             <p className="max-w-[190px] truncate text-xs tabular-nums text-muted-foreground" title={whatsappLabel.phone}>{whatsappLabel.phone}</p>
           </div>}
         </div>}
-        <Button type="button" variant="outline" size="sm" disabled={!checkout.orderId || checking || saving} onClick={() => { void checkPayment(true); }}>{checking && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Cek status pembayaran</Button>
+        <Button type="button" variant="outline" size="sm" disabled={!checkout.orderId || checking || saving} onClick={() => { void checkPayment(true); }}>{checking && <AnkaLoadingIcon className="mr-2 h-4 w-4" />}Cek status pembayaran</Button>
         {!qrOnly && <Button variant="ghost" size="sm" disabled={!checkout.url} onClick={() => { if (checkout.url) window.open(checkout.url, "_blank", "noopener,noreferrer"); }}><ExternalLink className="mr-2 h-4 w-4" />Buka di tab baru</Button>}
       </footer>
     </div>

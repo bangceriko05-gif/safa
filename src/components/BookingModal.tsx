@@ -1,3 +1,4 @@
+import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
 import { useState, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { fetchGroupBilling, billingOwner, billingRoomTotal, type BillingRoom } from "@/utils/groupBookingBilling";
@@ -36,7 +37,7 @@ import {
 import { Calendar } from "@/components/ui/calendar";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { toast } from "sonner";
-import { Loader2, AlertTriangle, CheckCircle, CalendarIcon, Shield, Banknote, CreditCard, Trash2, History, X, Settings, Plus, Copy } from "lucide-react";
+import { AlertTriangle, CheckCircle, CalendarIcon, Shield, Banknote, CreditCard, Trash2, History, X, Settings, Plus, Copy } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -2283,7 +2284,7 @@ export default function BookingModal({
               <div className="flex min-h-9 min-w-[240px] items-center justify-center gap-2 rounded-md border bg-muted/40 px-3">
                 <span className="text-xs text-muted-foreground">BID</span>
                 {!editingBooking && bookingBidLoading ? (
-                    <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+                    <AnkaLoadingIcon className="h-4 w-4 text-muted-foreground" />
                   ) : (
                     <>
                       <span className="truncate font-mono text-sm font-bold text-primary">
@@ -3838,7 +3839,7 @@ export default function BookingModal({
               Batal
             </Button>
             <Button type="submit" disabled={loading || deleting || (Boolean(qrisBookingId) && !canFinishPreparedQris(qrisBookingId, confirmedQrisReceipt)) || (editingBooking && (!editDataLoaded || !isDirty))} className="flex-1">
-              {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {loading && <AnkaLoadingIcon className="mr-2 h-4 w-4" />}
               {editingBooking ? "Simpan" : "Tambah"}
             </Button>
           </div>
@@ -3942,7 +3943,7 @@ export default function BookingModal({
                 }}
                 className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
               >
-                {deleting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                {deleting && <AnkaLoadingIcon className="mr-2 h-4 w-4" />}
                 Ya, Hapus
               </AlertDialogAction>
             </AlertDialogFooter>

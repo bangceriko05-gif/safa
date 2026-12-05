@@ -1,3 +1,4 @@
+import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
 import { useEffect, useState, useMemo } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
@@ -12,7 +13,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useStore } from "@/contexts/StoreContext";
-import { Loader2, BookOpen, Search, FileSpreadsheet, ChevronDown, ArrowUpDown, CalendarIcon, ChevronsLeft, ChevronsRight, Trash2 } from "lucide-react";
+import { BookOpen, Search, FileSpreadsheet, ChevronDown, ArrowUpDown, CalendarIcon, ChevronsLeft, ChevronsRight, Trash2 } from "lucide-react";
 import { format, startOfMonth, endOfMonth, addDays } from "date-fns";
 import { id as localeId } from "date-fns/locale";
 import { DateRange } from "react-day-picker";
@@ -512,7 +513,7 @@ export default function JournalEntries() {
   if (loading) {
     return (
       <div className="flex justify-center py-8">
-        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+        <AnkaLoadingIcon className="h-6 w-6 text-muted-foreground" />
       </div>
     );
   }

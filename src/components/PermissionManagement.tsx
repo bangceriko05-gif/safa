@@ -1,3 +1,4 @@
+import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useStore } from "@/contexts/StoreContext";
@@ -9,7 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
-import { Loader2, Shield, User, Users, Save, RefreshCw } from "lucide-react";
+import { Shield, User, Users, Save, RefreshCw } from "lucide-react";
 import { logActivity } from "@/utils/activityLogger";
 import { clearPermissionCache } from "@/utils/permissionCache";
 
@@ -357,7 +358,7 @@ export default function PermissionManagement() {
   if (loading) {
     return (
       <div className="flex justify-center items-center py-12">
-        <Loader2 className="h-8 w-8 animate-spin" />
+        <AnkaLoadingIcon className="h-8 w-8" />
       </div>
     );
   }
@@ -491,7 +492,7 @@ export default function PermissionManagement() {
           size="sm"
           className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-40 h-11 gap-2 px-5 shadow-lg md:right-6"
         >
-          {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
+          {saving ? <AnkaLoadingIcon className="mr-2 h-4 w-4" /> : <Save className="mr-2 h-4 w-4" />}
           Simpan
         </Button>
       </div>

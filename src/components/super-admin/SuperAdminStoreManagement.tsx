@@ -1,3 +1,4 @@
+import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
 import React, { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import {
@@ -23,7 +24,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { toast } from "sonner";
-import { Plus, Pencil, Trash2, Upload, ImageIcon, X, Loader2, Building2, Users, DoorOpen, Package, RefreshCw, CalendarClock, ToggleRight } from "lucide-react";
+import { Plus, Pencil, Trash2, Upload, ImageIcon, X, Building2, Users, DoorOpen, Package, RefreshCw, CalendarClock, ToggleRight } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { format, differenceInCalendarDays, parseISO, addMonths } from "date-fns";
 import { Calendar } from "@/components/ui/calendar";
@@ -368,7 +369,7 @@ export default function SuperAdminStoreManagement() {
     return (
       <Card>
         <CardContent className="flex items-center justify-center py-12">
-          <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+          <AnkaLoadingIcon className="h-8 w-8 text-muted-foreground" />
         </CardContent>
       </Card>
     );
@@ -389,7 +390,7 @@ export default function SuperAdminStoreManagement() {
           </div>
           <div className="flex items-center gap-2">
             <Button variant="outline" size="icon" onClick={fetchStores} disabled={isLoading}>
-              <RefreshCw className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />
+              {isLoading ? <AnkaLoadingIcon className="h-4 w-4" /> : <RefreshCw className="h-4 w-4" />}
             </Button>
             <Button onClick={() => setIsDialogOpen(true)}>
               <Plus className="mr-2 h-4 w-4" />
@@ -634,7 +635,7 @@ export default function SuperAdminStoreManagement() {
                 <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed rounded-lg cursor-pointer hover:bg-muted/50 transition-colors">
                   <div className="flex flex-col items-center justify-center pt-5 pb-6">
                     {uploading ? (
-                      <Loader2 className="h-8 w-8 text-muted-foreground animate-spin" />
+                      <AnkaLoadingIcon className="h-8 w-8 text-muted-foreground" />
                     ) : (
                       <>
                         <Upload className="h-8 w-8 text-muted-foreground mb-2" />

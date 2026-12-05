@@ -1,7 +1,8 @@
+import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { Plus, Edit, Trash2, ExternalLink, Loader2 } from "lucide-react";
+import { Plus, Edit, Trash2, ExternalLink, } from "lucide-react";
 import { toast } from "sonner";
 import AddOrderModal from "./AddOrderModal";
 import { format } from "date-fns";
@@ -104,7 +105,7 @@ export default function BookingOrdersSection({ booking, canEdit }: Props) {
 
       {loading ? (
         <div className="flex justify-center py-2">
-          <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+          <AnkaLoadingIcon className="h-4 w-4 text-muted-foreground" />
         </div>
       ) : orders.length === 0 ? (
         <div className="text-center text-xs text-muted-foreground py-2">Belum ada order</div>

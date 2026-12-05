@@ -1,3 +1,4 @@
+import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
@@ -10,7 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useStore } from "@/contexts/StoreContext";
-import { Loader2, Plus, Package, Trash2, ChevronLeft, ChevronRight } from "lucide-react";
+import { Plus, Package, Trash2, ChevronLeft, ChevronRight } from "lucide-react";
 import { format } from "date-fns";
 import { id as localeId } from "date-fns/locale";
 import { toast } from "sonner";
@@ -154,7 +155,7 @@ export default function AssetManagement() {
   const statusVariant = (s: string) => s === "active" ? "default" as const : "secondary" as const;
 
   if (loading) {
-    return <div className="flex justify-center py-8"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>;
+    return <div className="flex justify-center py-8"><AnkaLoadingIcon className="h-6 w-6 text-muted-foreground" /></div>;
   }
 
   const totalValue = items.filter(i => i.status === "active").reduce((s, i) => s + Number(i.current_value || 0), 0);

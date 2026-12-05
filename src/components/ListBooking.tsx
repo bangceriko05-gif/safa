@@ -1,3 +1,4 @@
+import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
 import { useEffect, useState, useMemo, Fragment } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -673,7 +674,7 @@ export default function ListBooking({ userRole, onEditBooking, onAddBooking, tim
                 {/* Booking Table */}
                 {isLoading ? (
                   <div className="flex justify-center py-8">
-                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+                    <AnkaLoadingIcon className="h-8 w-8" />
                   </div>
                 ) : filteredActiveBookings.length === 0 && filteredPosOrders.length === 0 ? (
                   <div className="text-center py-8 text-muted-foreground">
