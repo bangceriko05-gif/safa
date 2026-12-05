@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Perbaiki pembagian Total Biaya/Jumlah Bayar booking grup pada laporan: OTA-STR-20261020-001 terverifikasi setelah reload dengan kamar 208/311/312/310 masing-masing Rp145.530 dan total Rp582.120; Excel sesuai, pembayaran tersimpan tidak diubah. Tarif historis valid tetap dipertahankan, kelompok dimuat lengkap sebelum pembagian.
+
 - [x] Ganti kolom No. Rekening menjadi Deskripsi di tabel Transaksi Pengeluaran: tiap baris menampilkan deskripsi BID-nya. 660 baris SAFA terbaca nyata (pembelian gas, kabel, cuci ac 4 kamar) dan build OK.
 
 - [x] Perbaiki akses ulang outlet kedaluwarsa: ABI BISMA ternyata mendapat penugasan Super Admin; hanya identitas Fauzan kini diakui server, penugasan lainnya menjadi Admin, OAK LAWANG dinonaktifkan. Cache tidak membuka dashboard sebelum pemeriksaan server; sesi diperiksa ulang saat kembali ke halaman. Akun ABI BISMA ditolak pada dashboard/reload/profil meski cache dipalsukan aktif, OAK tidak dapat dipilih, SAFA tetap dapat dibuka; 24 tes lulus. Perubahan hak dan status langsung berlaku pada Cloud; pembaruan tampilan menunggu publikasi pengguna.

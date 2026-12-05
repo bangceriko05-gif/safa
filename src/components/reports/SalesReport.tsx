@@ -31,12 +31,14 @@ import SalesChannelReport from "./SalesChannelReport";
 import { Receipt } from "lucide-react";
 import { getReportCache, setReportCache } from "@/utils/reportCache";
 import { salesBookingTotals } from "@/utils/salesBookingTotals";
+import { allocateGroupSales } from "@/utils/groupSalesAllocation";
 import { mapPosReportItems, type PosReportOrder } from "@/utils/posReportItems";
 import { userFacingError } from "@/utils/userFacingError";
 import useReportColumnFilters, { ReportFilterColumn } from "./useReportColumnFilters";
 
 interface BookingData {
   id: string;
+  booking_group_id?: string | null;
   bid: string;
   customer_name: string;
   phone: string;
@@ -186,7 +188,7 @@ export default function SalesReport() {
   const salesCacheKey = (() => {
     if (!currentStore) return "";
     const { startDate, endDate } = getDateRange(timeRange, customDateRange);
-    return `sales-v4:${currentStore.id}:${format(startDate, "yyyy-MM-dd")}:${format(endDate, "yyyy-MM-dd")}`;
+    return `sales-v5:${currentStore.id}:${format(startDate, "yyyy-MM-dd")}:${format(endDate, "yyyy-MM-dd")}`;
   })();
 
   useEffect(() => {
@@ -227,7 +229,7 @@ export default function SalesReport() {
       const [bookingsResult, ordersResult, expensesResult] = await Promise.all([supabase
         .from("bookings")
         .select(`
-          id, bid, customer_name, phone, duration, price, price_2, 
+          id, bid, booking_group_id, customer_name, phone, duration, price, price_2, 
           payment_method, payment_method_2, date, start_time, end_time,
           status, variant_id, variant_price_override, booking_duration_type, booking_duration_value,
           checked_in_at, checked_in_by, checked_out_at, checked_out_by,
@@ -262,6 +264,24 @@ export default function SalesReport() {
 
       if (bookingsError) throw bookingsError;
       if (ordersError) throw ordersError;
+
+      const visibleBookingIds = new Set((bookingsData || []).map(b => b.id));
+      const groupIds = [...new Set((bookingsData || []).map(b => b.booking_group_id).filter((id): id is string => Boolean(id)))];
+      // Include every sibling before splitting, even outside the selected date range.
+      for (let chunk = 0; chunk < groupIds.length; chunk += 100) {
+        const ids = groupIds.slice(chunk, chunk + 100);
+        for (let offset = 0; ; offset += 1000) {
+          const { data: siblings, error } = await supabase.from("bookings").select("*")
+            .eq("store_id", currentStore.id).in("booking_group_id", ids)
+            .order("id").range(offset, offset + 999);
+          if (error) throw error;
+          const known = new Set((bookingsData || []).map(b => b.id));
+          for (const sibling of siblings || []) {
+            if (!known.has(sibling.id)) bookingsData?.push(sibling as any);
+          }
+          if ((siblings || []).length < 1000) break;
+        }
+      }
 
       // Fetch variant data separately for bookings with variant_id
       const variantIds = (bookingsData || [])
@@ -335,10 +355,11 @@ export default function SalesReport() {
 
       if (expensesError) throw expensesError;
 
-      const mappedBookings: BookingData[] = (bookingsData || []).map((b: any) => {
+      const allMappedBookings: BookingData[] = (bookingsData || []).map((b: any) => {
         const variantData = b.variant_id ? variantDataMap[b.variant_id] : null;
         return {
           id: b.id,
+          booking_group_id: b.booking_group_id,
           bid: b.bid || "-",
           customer_name: b.customer_name,
           phone: b.phone || "-",
@@ -388,7 +409,12 @@ export default function SalesReport() {
         subtotal: Number(p.subtotal) || 0,
         booking_id: p.booking_id,
         purchase_price: Number(p.unit_cost) || 0,
-      }));
+      })).filter(p => visibleBookingIds.has(p.booking_id));
+
+      const productTotals = new Map<string, number>();
+      productsData.forEach(p => productTotals.set(p.booking_id, (productTotals.get(p.booking_id) || 0) + (Number(p.subtotal) || 0)));
+      const mappedBookings = allocateGroupSales(allMappedBookings, productTotals)
+        .filter(b => visibleBookingIds.has(b.id));
 
       const mappedExpenses: ExpenseData[] = (expensesData || []).map((e: any) => ({
         id: e.id,
