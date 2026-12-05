@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Ganti kolom No. Rekening menjadi Deskripsi di tabel Transaksi Pengeluaran: tiap baris menampilkan deskripsi BID-nya. 660 baris SAFA terbaca nyata (pembelian gas, kabel, cuci ac 4 kamar) dan build OK.
+
 - [x] Perbaiki akses ulang outlet kedaluwarsa: ABI BISMA ternyata mendapat penugasan Super Admin; hanya identitas Fauzan kini diakui server, penugasan lainnya menjadi Admin, OAK LAWANG dinonaktifkan. Cache tidak membuka dashboard sebelum pemeriksaan server; sesi diperiksa ulang saat kembali ke halaman. Akun ABI BISMA ditolak pada dashboard/reload/profil meski cache dipalsukan aktif, OAK tidak dapat dipilih, SAFA tetap dapat dibuka; 24 tes lulus. Perubahan hak dan status langsung berlaku pada Cloud; pembaruan tampilan menunggu publikasi pengguna.
 
 - [x] Batasi outlet kedaluwarsa hanya untuk Super Admin: pilihan outlet, login, cache, dan dashboard langsung memeriksa tanggal akhir langganan; Admin, Akuntan, dan User melihat informasi pembayaran, sedangkan Super Admin tetap membuka operasional. Diuji pada OAK LAWANG (aktif tetapi berakhir 1 Desember 2026) dengan akun nyata tiap peran; 19 tes langganan lulus dan data akses uji dibersihkan.
