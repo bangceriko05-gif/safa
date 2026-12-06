@@ -50,3 +50,6 @@
 
 - DOKU payment time limits are stored per enabled channel in outlet settings; each invoice snapshots the shortest limit of its offered channels on the attempt so countdowns and renewals stay correct after settings change.
 - DOKU transaction headers reuse the shared confirmed column-filter control and pure filtering pipeline, so table rows, summary amounts, and CSV exports follow the same selections without changing payment data.
+<!-- LOVABLE:BEGIN -->
+- Profile deletion reuses the authenticated manage-users action with server-derived roles and complete outlet scope; hard Auth deletion and profile readback are required before success, while outlet financial records remain intact.
+<!-- LOVABLE:END -->

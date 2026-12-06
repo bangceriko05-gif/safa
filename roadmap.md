@@ -141,3 +141,4 @@
 - [x] Pertahankan pembagian otomatis Total Bayar OTA saat kamar dipilih dan gunakan font input yang lebih modern.
 - [x] Tambahkan Profil Pengguna di bawah DOKU untuk Admin, Super Admin dan Leader; tampilkan profil serta Housekeeping pengguna outlet tanpa mengambil alih akun.
 - [x] Tambahkan tampilan Profil Saya / Profil Pengguna sesuai referensi: kartu profil, Statistik Pembersihan (Hari Ini, Minggu Ini, Bulan Ini, Total Keseluruhan), pesan penyemangat, dan Riwayat Pembersihan dengan filter periode, dapat dibuka dari `/profil` maupun menu Profil Pengguna. 15 tes unit lulus; data nyata ZidaneHK SAFA (126 total, 3 minggu ini) terverifikasi di desktop dan HP tanpa luapan.
+- [x] Tambahkan hapus pengguna permanen dari Profil Pengguna, konfirmasi email, dan pemeriksaan hak server; 14 tes lulus, akun uji dihapus lewat halaman dan Auth/profil/role/akses/izin diverifikasi 0 baris setelah reload.

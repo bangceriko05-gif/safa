@@ -1,6 +1,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.38.4'
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors'
 import { accountError } from '../_shared/accountErrors.ts'
+import { authorizeUserDeletion, permanentlyDeleteUser } from '../_shared/userDeletion.ts'
 
 // Helper to decode JWT and extract user ID
 function getUserIdFromToken(authHeader: string): string | null {
@@ -25,6 +26,7 @@ interface CreateUserRequest {
 interface DeleteUserRequest {
   action: 'delete';
   userId: string;
+  storeId?: string;
 }
 
 interface CleanupOrphanRequest {
@@ -77,6 +79,17 @@ Deno.serve(async (req) => {
     const { data: verifiedSession, error: sessionError } = await supabaseAdmin.auth.getUser(authHeader.replace('Bearer ', ''));
     if (sessionError || verifiedSession.user?.id !== requestingUserId) throw new Error('Invalid token');
 
+    const body: RequestBody = await req.json();
+    if (body.action === 'delete') {
+      const targetId = body.userId;
+      const storeId = 'storeId' in body ? body.storeId : undefined;
+      await authorizeUserDeletion(supabaseAdmin, targetId, requestingUserId, storeId);
+      await permanentlyDeleteUser(supabaseAdmin, targetId, requestingUserId);
+      return new Response(JSON.stringify({ success: true, message: 'Akun dan profil pengguna berhasil dihapus permanen.' }), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 200,
+      });
+    }
+
     // Verify requesting user is an admin
     const { data: roleData, error: roleError } = await supabaseAdmin
       .from('user_roles')
@@ -96,7 +109,6 @@ Deno.serve(async (req) => {
       throw new Error('Only admins, owners, accountants, and leaders can manage users');
     }
 
-    const body: RequestBody = await req.json();
     console.log('Received request:', body.action);
 
     if (body.action === 'list_auth_orphans') {
@@ -653,122 +665,6 @@ Deno.serve(async (req) => {
           success: true, 
           user: { id: authData.user.id, email: authData.user.email },
           message: 'User created successfully' 
-        }),
-        { 
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-          status: 200 
-        }
-      );
-
-    } else if (body.action === 'delete') {
-      const { userId } = body as DeleteUserRequest;
-
-      if (!userId) {
-        throw new Error('Missing userId');
-      }
-
-      // Prevent self-deletion
-      if (userId === requestingUserId) {
-        throw new Error('Cannot delete your own account');
-      }
-
-      // Check if target user is an admin (leaders cannot delete admins)
-      if (isLeader) {
-        const { data: targetRoleData } = await supabaseAdmin
-          .from('user_roles')
-          .select('role')
-          .eq('user_id', userId)
-          .single();
-        
-        if (targetRoleData?.role === 'admin' || targetRoleData?.role === 'owner' || targetRoleData?.role === 'akuntan') {
-          throw new Error('Leaders cannot delete admin/owner/akuntan users');
-        }
-      }
-
-      console.log(`Starting full deletion for user: ${userId}`);
-
-      // Delete all related data in order - must clean up ALL references before auth user deletion
-      
-      // 1. Delete activity logs
-      await supabaseAdmin.from('activity_logs').delete().eq('user_id', userId);
-
-      // 2. Delete user store access
-      await supabaseAdmin.from('user_store_access').delete().eq('user_id', userId);
-
-      // 3. Delete user permissions
-      await supabaseAdmin.from('user_permissions').delete().eq('user_id', userId);
-      // Also delete permissions granted by this user
-      await supabaseAdmin.from('user_permissions').delete().eq('granted_by', userId);
-
-      // 4. Delete user temp passwords
-      await supabaseAdmin.from('user_temp_passwords').delete().eq('user_id', userId);
-      await supabaseAdmin.from('user_temp_passwords').delete().eq('created_by', userId);
-
-      // 5. Delete notification preferences
-      await supabaseAdmin.from('notification_preferences').delete().eq('user_id', userId);
-
-      // 6. Delete user role
-      await supabaseAdmin.from('user_roles').delete().eq('user_id', userId);
-
-      // 7. Nullify references in other tables (instead of deleting)
-      // Update bookings created by this user - set to null for nullable columns
-      await supabaseAdmin.from('bookings').update({ checked_in_by: null }).eq('checked_in_by', userId);
-      await supabaseAdmin.from('bookings').update({ checked_out_by: null }).eq('checked_out_by', userId);
-      await supabaseAdmin.from('bookings').update({ confirmed_by: null }).eq('confirmed_by', userId);
-      
-      // Update booking requests
-      await supabaseAdmin.from('booking_requests').update({ processed_by: null }).eq('processed_by', userId);
-      
-      // Update room_daily_status
-      await supabaseAdmin.from('room_daily_status').update({ updated_by: null }).eq('updated_by', userId);
-      
-      // Delete room_deposits created by this user
-      await supabaseAdmin.from('room_deposits').delete().eq('created_by', userId);
-      await supabaseAdmin.from('room_deposits').update({ returned_by: null }).eq('returned_by', userId);
-
-      // 8. Delete profile
-      const { error: profileError } = await supabaseAdmin
-        .from('profiles')
-        .delete()
-        .eq('id', userId);
-
-      if (profileError) {
-        console.error('Error deleting profile:', profileError);
-      }
-
-      // 9. Finally delete auth user with retry
-      let authDeleteSuccess = false;
-      let retryCount = 0;
-      const maxRetries = 3;
-      
-      while (!authDeleteSuccess && retryCount < maxRetries) {
-        const { error: authError } = await supabaseAdmin.auth.admin.deleteUser(userId);
-        
-        if (!authError) {
-          authDeleteSuccess = true;
-        } else {
-          console.error(`Attempt ${retryCount + 1} - Error deleting auth user:`, authError);
-          retryCount++;
-          
-          if (retryCount < maxRetries) {
-            // Wait a bit before retry
-            await new Promise(resolve => setTimeout(resolve, 500));
-          } else {
-            // Final attempt failed - but related data is already cleaned up
-            // Return success anyway since the user data is effectively removed
-            console.log(`Auth user ${userId} could not be deleted but all related data was cleaned up`);
-          }
-        }
-      }
-
-      console.log(`User deletion completed for: ${userId}`);
-
-      return new Response(
-        JSON.stringify({ 
-          success: true, 
-          message: authDeleteSuccess 
-            ? 'User deleted successfully' 
-            : 'User data cleaned up (auth record may remain but is inaccessible)'
         }),
         { 
           headers: { ...corsHeaders, 'Content-Type': 'application/json' },
