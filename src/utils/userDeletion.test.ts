@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { canPermanentlyDeleteUser } from '../../supabase/functions/_shared/userDeletionPolicy';
-import { permanentlyDeleteUser } from '../../supabase/functions/_shared/userDeletion';
+import { canDeleteUserFromOutlet, canPermanentlyDeleteUser } from '../../supabase/functions/_shared/userDeletionPolicy';
+import { deleteManagedUser } from '../../supabase/functions/_shared/userDeletion';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 const base = { actorId: 'admin', targetId: 'user', actorRoles: ['admin'], targetRoles: ['user'], isSuperAdmin: false, targetIsSuperAdmin: false, actorStoreIds: ['safa'], targetStoreIds: ['safa'] };
@@ -19,37 +19,77 @@ describe('Permanent user deletion authorization', () => {
     expect(canPermanentlyDeleteUser({ ...base, targetStoreIds: [], isSuperAdmin: true })).toBe(true);
   });
 });
-function fakeClient(authError: unknown = null, profileRemains = false) {
-  const deletedTables: string[] = [];
+
+describe('Single-outlet deletion authorization', () => {
+  test('Admin can remove a multi-outlet user from only the managed outlet', () => {
+    expect(canDeleteUserFromOutlet({ ...base, targetStoreIds: ['safa', 'oak'], storeId: 'safa' })).toBe(true);
+  });
+  test('Admin cannot remove access from an unmanaged outlet', () => {
+    expect(canDeleteUserFromOutlet({ ...base, targetStoreIds: ['safa', 'oak'], storeId: 'oak' })).toBe(false);
+  });
+  test('Leader can remove only a User from the managed outlet', () => {
+    expect(canDeleteUserFromOutlet({ ...base, actorRoles: ['leader'], storeId: 'safa' })).toBe(true);
+    expect(canDeleteUserFromOutlet({ ...base, actorRoles: ['leader'], targetRoles: ['admin'], storeId: 'safa' })).toBe(false);
+  });
+  test('Single-outlet deletion never allows self or Super Admin deletion', () => {
+    expect(canDeleteUserFromOutlet({ ...base, targetId: 'admin', storeId: 'safa', isSuperAdmin: true })).toBe(false);
+    expect(canDeleteUserFromOutlet({ ...base, targetIsSuperAdmin: true, storeId: 'safa', isSuperAdmin: true })).toBe(false);
+  });
+});
+
+function fakeClient(options: { scope?: string; authError?: unknown; profileRemains?: boolean; rpcError?: unknown } = {}) {
+  const rpcCalls: unknown[][] = [];
   const authCalls: unknown[][] = [];
-  const chain = (table: string) => {
-    const result = { data: table === 'profiles' && profileRemains ? { id: 'user' } : null, error: null };
-    return {
-      select: () => ({ eq: () => ({ ...result, then: (resolve: (value: unknown) => void) => resolve({ data: [], error: null }), maybeSingle: async () => result }) }),
-      update: () => ({ eq: async () => result }),
-      delete: () => { deletedTables.push(table); return { eq: async () => result }; },
-    };
-  };
-  const client = { from: chain, auth: { admin: {
-    deleteUser: async (...args: unknown[]) => { authCalls.push(args); return { error: authError }; },
-    getUserById: async () => ({ data: { user: null }, error: { status: 404 } }),
-  } } } as unknown as SupabaseClient;
-  return { client, deletedTables, authCalls };
+  const client = {
+    rpc: async (...args: unknown[]) => {
+      rpcCalls.push(args);
+      return { data: options.scope ?? 'all', error: options.rpcError ?? null };
+    },
+    from: () => ({
+      select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: options.profileRemains ? { id: 'user' } : null, error: null }) }) }),
+    }),
+    auth: { admin: {
+      deleteUser: async (...args: unknown[]) => { authCalls.push(args); return { error: options.authError ?? null }; },
+      getUserById: async () => ({ data: { user: null }, error: { status: 404 } }),
+    } },
+  } as unknown as SupabaseClient;
+  return { client, rpcCalls, authCalls };
 }
-describe('Hard deletion readback', () => {
-  test('Deletes Auth permanently and preserves outlet transaction tables', async () => {
+
+describe('Fast scoped deletion', () => {
+  const targetId = '11111111-1111-4111-8111-111111111111';
+  const storeId = '22222222-2222-4222-8222-222222222222';
+  test('All-outlet scope uses one cleanup request then hard-deletes Auth', async () => {
     const fake = fakeClient();
-    await permanentlyDeleteUser(fake.client, 'user', 'admin');
-    expect(fake.authCalls).toEqual([['user', false]]);
-    expect(fake.deletedTables).toContain('notification_preferences');
-    for (const table of ['bookings', 'booking_orders', 'room_deposits', 'expenses', 'incomes']) expect(fake.deletedTables).not.toContain(table);
+    await expect(deleteManagedUser(fake.client, targetId, 'admin')).resolves.toBe('all');
+    expect(fake.rpcCalls).toEqual([['delete_managed_user', { p_target_id: targetId, p_actor_id: 'admin', p_store_id: null, p_scope: 'all' }]]);
+    expect(fake.authCalls).toEqual([[targetId, false]]);
+  });
+  test('Server can use the direct hard-delete endpoint without the library preflight', async () => {
+    const fake = fakeClient();
+    const directDeletes: string[] = [];
+    await deleteManagedUser(fake.client, targetId, 'admin', undefined, 'all', async id => { directDeletes.push(id); });
+    expect(directDeletes).toEqual([targetId]);
+    expect(fake.authCalls).toEqual([]);
+  });
+  test('Outlet scope preserves Auth and passes only the selected outlet', async () => {
+    const fake = fakeClient({ scope: 'outlet' });
+    await expect(deleteManagedUser(fake.client, targetId, 'admin', storeId, 'outlet')).resolves.toBe('outlet');
+    expect(fake.rpcCalls[0]?.[1]).toMatchObject({ p_store_id: storeId, p_scope: 'outlet' });
+    expect(fake.authCalls).toEqual([]);
+  });
+  test('Outlet scope requires a valid outlet and deletion scope', async () => {
+    const fake = fakeClient({ scope: 'outlet' });
+    await expect(deleteManagedUser(fake.client, targetId, 'admin', undefined, 'outlet')).rejects.toThrow('Data belum lengkap');
+    await expect(deleteManagedUser(fake.client, targetId, 'admin', storeId, 'invalid')).rejects.toThrow('Data belum lengkap');
+    expect(fake.rpcCalls).toEqual([]);
   });
   test('Auth deletion failure never returns success', async () => {
-    const fake = fakeClient(new Error('Auth deletion failed'));
-    await expect(permanentlyDeleteUser(fake.client, 'user', 'admin')).rejects.toThrow('Auth deletion failed');
+    const fake = fakeClient({ authError: new Error('Auth deletion failed') });
+    await expect(deleteManagedUser(fake.client, targetId, 'admin')).rejects.toThrow('Auth deletion failed');
   });
   test('Remaining profile prevents a successful result', async () => {
-    const fake = fakeClient(null, true);
-    await expect(permanentlyDeleteUser(fake.client, 'user', 'admin')).rejects.toThrow('Profile deletion verification failed');
+    const fake = fakeClient({ profileRemains: true });
+    await expect(deleteManagedUser(fake.client, targetId, 'admin')).rejects.toThrow('Profile deletion verification failed');
   });
 });

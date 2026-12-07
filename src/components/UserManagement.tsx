@@ -10,7 +10,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Progress } from "@/components/ui/progress";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import type { UserDeletionScope } from "../../supabase/functions/_shared/userDeletionPolicy";
 import { toast } from "sonner";
 import { UserCog, Pencil, Key, Trash2, UserPlus, Building2, X, CheckCircle2, AlertCircle } from "lucide-react";
 import { logActivity } from "@/utils/activityLogger";
@@ -109,6 +111,8 @@ export default function UserManagement() {
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [deletingUser, setDeletingUser] = useState<User | null>(null);
+  const [deletionScope, setDeletionScope] = useState<UserDeletionScope | null>(null);
+  const [isDeletingUser, setIsDeletingUser] = useState(false);
   const [addFormData, setAddFormData] = useState({
     name: "",
     email: "",
@@ -657,38 +661,56 @@ export default function UserManagement() {
   };
 
   const handleDeleteUser = async () => {
-    if (!deletingUser) return;
+    if (!deletingUser || isDeletingUser) return;
+    const hasMultipleOutlets = (deletingUser.stores?.length ?? 0) > 1;
+    const scope: UserDeletionScope | null = hasMultipleOutlets ? deletionScope : "all";
+    if (!scope || (scope === "outlet" && !currentStore?.id)) return;
 
+    const target = deletingUser;
+    const outletName = currentStore?.name || "ini";
+    setIsDeletingUser(true);
     try {
-      // Use edge function for secure user deletion
       const { data, error } = await supabase.functions.invoke('manage-users', {
         body: {
           action: 'delete',
-          userId: deletingUser.id,
+          userId: target.id,
+          storeId: scope === "outlet" ? currentStore?.id : undefined,
+          scope,
         },
       });
 
-      if (error || data?.error) throw new Error(await functionErrorMessage(error, data));
+      if (error || data?.error || data?.success !== true) {
+        throw new Error(await functionErrorMessage(error, data, "Pengguna belum berhasil dihapus. Silakan coba lagi."));
+      }
 
-      await logActivity({
-        actionType: 'deleted',
-        entityType: 'User',
-        entityId: deletingUser.id,
-        description: `Menghapus pengguna ${deletingUser.name}`,
-      });
-
-      toast.success("Pengguna berhasil dihapus!");
-      fetchUsers();
-      fetchOrphanUsers(); // Also refresh orphan users
+      setUsers(current => current.filter(user => user.id !== target.id));
       handleCloseDeleteDialog();
+      toast.success(scope === "outlet"
+        ? `Akses ${outletName} berhasil dihapus. Akun dan akses outlet lain tetap aktif.`
+        : "Akun pengguna berhasil dihapus permanen!");
+
+      // Audit and secondary lists must not delay the confirmed deletion result.
+      void fetchOrphanUsers();
+      void logActivity({
+        actionType: 'deleted',
+        entityType: scope === "outlet" ? 'User Store Access' : 'User',
+        entityId: target.id,
+        description: scope === "outlet"
+          ? `Menghapus akses ${outletName} dari ${target.name}`
+          : `Menghapus pengguna ${target.name}`,
+        storeId: currentStore?.id,
+      });
     } catch (error: any) {
       toast.error(await functionErrorMessage(error, undefined, "Pengguna belum berhasil dihapus. Silakan coba lagi."));
+    } finally {
+      setIsDeletingUser(false);
     }
   };
 
   const handleCloseDeleteDialog = () => {
     setIsDeleteDialogOpen(false);
     setDeletingUser(null);
+    setDeletionScope(null);
   };
 
   const handleManageStoreAccess = async (user: User) => {
@@ -1278,6 +1300,7 @@ export default function UserManagement() {
                             size="sm"
                             onClick={() => {
                               setDeletingUser(user);
+                              setDeletionScope((user.stores?.length ?? 0) > 1 ? null : "all");
                               setIsDeleteDialogOpen(true);
                             }}
                             title="Hapus Pengguna"
@@ -1566,19 +1589,43 @@ export default function UserManagement() {
       </Dialog>
 
       {/* Delete User Confirmation Dialog */}
-      <AlertDialog open={isDeleteDialogOpen} onOpenChange={handleCloseDeleteDialog}>
+      <AlertDialog open={isDeleteDialogOpen} onOpenChange={open => { if (!open && !isDeletingUser) handleCloseDeleteDialog(); }}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Hapus Pengguna?</AlertDialogTitle>
+            <AlertDialogTitle>{(deletingUser?.stores?.length ?? 0) > 1 ? "Pilih cakupan penghapusan" : "Hapus Pengguna Permanen?"}</AlertDialogTitle>
             <AlertDialogDescription>
-              Apakah Anda yakin ingin menghapus pengguna <strong>{deletingUser?.name}</strong>? 
-              Tindakan ini tidak dapat dibatalkan dan akan menghapus semua data yang terkait dengan pengguna ini.
+              {(deletingUser?.stores?.length ?? 0) > 1
+                ? <><strong>{deletingUser?.name}</strong> memiliki akses ke {deletingUser?.stores?.length} outlet. Pilih apakah akses dihapus hanya pada outlet ini atau akun dihapus untuk semua outlet.</>
+                : <>Akun login, profil, dan akses outlet milik <strong>{deletingUser?.name}</strong> akan dihapus permanen. Riwayat transaksi outlet tetap tersimpan.</>}
             </AlertDialogDescription>
           </AlertDialogHeader>
+          {(deletingUser?.stores?.length ?? 0) > 1 && (
+            <RadioGroup value={deletionScope ?? ""} onValueChange={value => setDeletionScope(value as UserDeletionScope)} className="gap-3">
+              <Label htmlFor="delete-current-outlet" className="flex items-start gap-3 rounded-md border p-3 font-normal">
+                <RadioGroupItem value="outlet" id="delete-current-outlet" disabled={isDeletingUser} className="mt-1" />
+                <span>
+                  <span className="font-medium">Hanya outlet {currentStore?.name}</span>
+                  <span className="mt-1 block text-sm text-muted-foreground">Akun tetap aktif dan akses outlet lain tidak berubah.</span>
+                </span>
+              </Label>
+              <Label htmlFor="delete-all-outlets" className="flex items-start gap-3 rounded-md border p-3 font-normal">
+                <RadioGroupItem value="all" id="delete-all-outlets" disabled={isDeletingUser} className="mt-1" />
+                <span>
+                  <span className="font-medium">Hapus untuk semua outlet</span>
+                  <span className="mt-1 block text-sm text-muted-foreground">Akun login dan profil dihapus permanen; riwayat transaksi tetap tersimpan.</span>
+                </span>
+              </Label>
+            </RadioGroup>
+          )}
           <AlertDialogFooter>
-            <AlertDialogCancel>Batal</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDeleteUser} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
-              Hapus
+            <AlertDialogCancel disabled={isDeletingUser}>Batal</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={isDeletingUser || ((deletingUser?.stores?.length ?? 0) > 1 && !deletionScope)}
+              onClick={event => { event.preventDefault(); void handleDeleteUser(); }}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {isDeletingUser && <AnkaLoadingIcon className="mr-2 h-4 w-8" />}
+              {deletionScope === "outlet" ? "Hapus Akses Outlet" : "Hapus Permanen"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

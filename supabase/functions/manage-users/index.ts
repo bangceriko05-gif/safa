@@ -1,7 +1,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.38.4'
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors'
 import { accountError } from '../_shared/accountErrors.ts'
-import { authorizeUserDeletion, permanentlyDeleteUser } from '../_shared/userDeletion.ts'
+import { deleteManagedUser } from '../_shared/userDeletion.ts'
 
 // Helper to decode JWT and extract user ID
 function getUserIdFromToken(authHeader: string): string | null {
@@ -27,6 +27,7 @@ interface DeleteUserRequest {
   action: 'delete';
   userId: string;
   storeId?: string;
+  scope?: 'all' | 'outlet';
 }
 
 interface CleanupOrphanRequest {
@@ -71,10 +72,9 @@ Deno.serve(async (req) => {
     }
 
     // Create admin client with service role key
-    const supabaseAdmin = createClient(
-      Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
-    );
+    const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';
+    const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
+    const supabaseAdmin = createClient(supabaseUrl, serviceRoleKey);
 
     const { data: verifiedSession, error: sessionError } = await supabaseAdmin.auth.getUser(authHeader.replace('Bearer ', ''));
     if (sessionError || verifiedSession.user?.id !== requestingUserId) throw new Error('Invalid token');
@@ -83,9 +83,32 @@ Deno.serve(async (req) => {
     if (body.action === 'delete') {
       const targetId = body.userId;
       const storeId = 'storeId' in body ? body.storeId : undefined;
-      await authorizeUserDeletion(supabaseAdmin, targetId, requestingUserId, storeId);
-      await permanentlyDeleteUser(supabaseAdmin, targetId, requestingUserId);
-      return new Response(JSON.stringify({ success: true, message: 'Akun dan profil pengguna berhasil dihapus permanen.' }), {
+      const scope = body.scope ?? 'all';
+      const deletedScope = await deleteManagedUser(
+        supabaseAdmin,
+        targetId,
+        requestingUserId,
+        storeId,
+        scope,
+        async (id: string) => {
+          // The SDK performs an extra Admin read before deleting. The official
+          // Admin DELETE endpoint already enforces service-role authorization.
+          const response = await fetch(`${supabaseUrl}/auth/v1/admin/users/${id}`, {
+            method: 'DELETE',
+            headers: {
+              apikey: serviceRoleKey,
+              Authorization: `Bearer ${serviceRoleKey}`,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ should_soft_delete: false }),
+          });
+          if (!response.ok) throw new Error('Akun login belum berhasil dihapus permanen. Silakan coba lagi.');
+        },
+      );
+      const message = deletedScope === 'outlet'
+        ? 'Akses outlet berhasil dihapus. Akun dan akses outlet lain tetap aktif.'
+        : 'Akun dan profil pengguna berhasil dihapus permanen.';
+      return new Response(JSON.stringify({ success: true, scope: deletedScope, message }), {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 200,
       });
     }

@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Percepat hapus pengguna dengan satu prosedur database dan tambahkan pilihan semua outlet atau hanya outlet aktif pada Manajemen Pengguna dan Profil Pengguna. Hapus hanya OAK terverifikasi 0,839 detik dengan akun dan akses SAFA tetap ada; hapus permanen multi-outlet terverifikasi 0,840 detik di Manajemen Pengguna dan 0,823 detik di Profil Pengguna. Semua akun uji tidak ditemukan lagi setelah reload dan pemeriksaan Auth/profil; 20 tes terkait lulus, build OK.
+
 - [x] Ganti indikator lingkaran loading dengan penanda ANKA pada reload, halaman, dan tombol; reload desktop/HP berhasil menampilkan ANKA tanpa spinner, 13 tes terkait lulus.
 - [x] Sesuaikan penanda loading dengan referensi unggahan: tulisan ANKA tanpa lingkaran, berlaku pada halaman dan indikator proses.
 

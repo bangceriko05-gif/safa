@@ -4267,6 +4267,15 @@ export type Database = {
             Args: { p_request_id: string; p_status?: string; p_user_id: string }
             Returns: string
           }
+      delete_managed_user: {
+        Args: {
+          p_actor_id: string
+          p_scope?: string
+          p_store_id?: string
+          p_target_id: string
+        }
+        Returns: string
+      }
       doku_booking_balance: { Args: { p_booking_id: string }; Returns: number }
       extract_factor_from_name: { Args: { p_name: string }; Returns: number }
       generate_asset_bid: { Args: { p_store_id: string }; Returns: string }
