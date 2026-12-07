@@ -1,5 +1,5 @@
 import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -8,14 +8,21 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Progress } from "@/components/ui/progress";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { toast } from "sonner";
-import { UserCog, Pencil, Key, Trash2, UserPlus, Building2, X } from "lucide-react";
+import { UserCog, Pencil, Key, Trash2, UserPlus, Building2, X, CheckCircle2, AlertCircle } from "lucide-react";
 import { logActivity } from "@/utils/activityLogger";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useStore } from "@/contexts/StoreContext";
 import { functionErrorMessage, userFacingError } from "@/utils/userFacingError";
+import {
+  ADD_USER_PROGRESS_COMPLETE,
+  ADD_USER_PROGRESS_START,
+  isAddUserProgressComplete,
+  nextPendingAddUserProgress,
+} from "@/utils/addUserProgress";
 
 interface User {
   id: string;
@@ -60,6 +67,22 @@ interface AuthOrphan {
   created_at: string;
 }
 
+interface AddUserProgressState {
+  open: boolean;
+  value: number;
+  status: "processing" | "success" | "error";
+  message: string;
+  userName: string;
+}
+
+const INITIAL_ADD_USER_PROGRESS: AddUserProgressState = {
+  open: false,
+  value: ADD_USER_PROGRESS_START,
+  status: "processing",
+  message: "Menyiapkan data pengguna...",
+  userName: "",
+};
+
 export default function UserManagement() {
   const { currentStore } = useStore();
   const [users, setUsers] = useState<User[]>([]);
@@ -101,6 +124,41 @@ export default function UserManagement() {
 
   const [repairEmail, setRepairEmail] = useState<string>("");
   const [repairing, setRepairing] = useState<boolean>(false);
+  const [addUserProgress, setAddUserProgress] = useState<AddUserProgressState>(INITIAL_ADD_USER_PROGRESS);
+  const addUserSubmittingRef = useRef(false);
+
+  useEffect(() => {
+    if (!addUserProgress.open || addUserProgress.status !== "processing") return;
+
+    const timer = window.setInterval(() => {
+      setAddUserProgress((current) => {
+        if (!current.open || current.status !== "processing") return current;
+        return { ...current, value: nextPendingAddUserProgress(current.value) };
+      });
+    }, 70);
+
+    return () => window.clearInterval(timer);
+  }, [addUserProgress.open, addUserProgress.status]);
+
+  useEffect(() => {
+    if (
+      !addUserProgress.open
+      || addUserProgress.status !== "success"
+      || !isAddUserProgressComplete(addUserProgress.value)
+    ) return;
+
+    const successTimer = window.setTimeout(() => {
+      toast.success(addUserProgress.message);
+    }, 250);
+    const closeTimer = window.setTimeout(() => {
+      setAddUserProgress((current) => ({ ...current, open: false }));
+    }, 1400);
+
+    return () => {
+      window.clearTimeout(successTimer);
+      window.clearTimeout(closeTimer);
+    };
+  }, [addUserProgress.open, addUserProgress.status, addUserProgress.value, addUserProgress.message]);
 
   // Helper function to check permissions
   const hasPermission = (permissionName: string) => {
@@ -507,53 +565,79 @@ export default function UserManagement() {
 
   const handleAddUser = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (addUserSubmittingRef.current) return;
+
+    const submittedUser = { ...addFormData };
+    addUserSubmittingRef.current = true;
+    setAddUserProgress({
+      open: true,
+      value: ADD_USER_PROGRESS_START,
+      status: "processing",
+      message: "Menyiapkan data pengguna...",
+      userName: submittedUser.name,
+    });
+    setIsAddDialogOpen(false);
 
     try {
       const { data: { user } } = await supabase.auth.getUser();
-      if (!user) throw new Error("Not authenticated");
+      if (!user) throw new Error("Sesi login telah berakhir. Silakan login kembali.");
 
       if (!currentStore?.id) {
-        throw new Error("Pilih toko terlebih dahulu");
+        throw new Error("Pilih outlet terlebih dahulu, lalu coba tambahkan pengguna kembali.");
       }
 
-      // Use edge function for secure user creation
+      setAddUserProgress((current) => ({ ...current, message: "Membuat akun dan akses outlet..." }));
       const response = await supabase.functions.invoke('manage-users', {
         body: {
           action: 'create',
-          email: addFormData.email,
-          password: addFormData.password,
-          name: addFormData.name,
-          role: addFormData.role,
+          email: submittedUser.email,
+          password: submittedUser.password,
+          name: submittedUser.name,
+          role: submittedUser.role,
           storeId: currentStore.id,
         },
       });
 
       const { data, error } = response;
-
       if (error || data?.error) {
-        toast.error(await functionErrorMessage(error, data, "Pengguna belum berhasil ditambahkan. Silakan coba lagi atau hubungi admin."));
-        return;
+        throw new Error(await functionErrorMessage(error, data, "Pengguna belum berhasil ditambahkan. Silakan coba lagi atau hubungi admin."));
       }
 
-      // Handle successful response - check if added to existing user or new user
-      const successMessage = data?.addedToStore 
-        ? `Akses toko berhasil ditambahkan untuk ${addFormData.name}`
-        : `Pengguna baru ${addFormData.name} berhasil ditambahkan!`;
+      const successMessage = data?.addedToStore
+        ? `Akses outlet berhasil ditambahkan untuk ${submittedUser.name}.`
+        : `Pengguna baru ${submittedUser.name} berhasil ditambahkan!`;
 
+      setAddUserProgress((current) => ({ ...current, message: "Menyimpan catatan aktivitas..." }));
       await logActivity({
         actionType: data?.addedToStore ? 'updated' : 'created',
         entityType: 'User',
         entityId: data?.user?.id,
         description: successMessage,
-        storeId: currentStore?.id,
+        storeId: currentStore.id,
       });
 
-      toast.success(successMessage);
-      fetchUsers();
-      handleCloseAddDialog();
+      setAddUserProgress((current) => ({ ...current, message: "Memperbarui daftar pengguna..." }));
+      await fetchUsers();
+
+      setAddUserProgress({
+        open: true,
+        value: ADD_USER_PROGRESS_COMPLETE,
+        status: "success",
+        message: successMessage,
+        userName: submittedUser.name,
+      });
+      setAddFormData({ name: "", email: "", password: "", role: "user" });
     } catch (error: any) {
       console.error('Unexpected error in handleAddUser:', error);
-      toast.error(await functionErrorMessage(error, undefined, "Pengguna belum berhasil ditambahkan. Silakan coba lagi atau hubungi admin."));
+      const message = await functionErrorMessage(error, undefined, "Pengguna belum berhasil ditambahkan. Silakan coba lagi atau hubungi admin.");
+      setAddUserProgress((current) => ({
+        ...current,
+        open: true,
+        status: "error",
+        message,
+      }));
+    } finally {
+      addUserSubmittingRef.current = false;
     }
   };
 
@@ -565,6 +649,11 @@ export default function UserManagement() {
       password: "",
       role: "user",
     });
+  };
+
+  const handleReviewAddUser = () => {
+    setAddUserProgress((current) => ({ ...current, open: false }));
+    setIsAddDialogOpen(true);
   };
 
   const handleDeleteUser = async () => {
@@ -1393,6 +1482,86 @@ export default function UserManagement() {
               </Button>
             </div>
           </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Add User Progress */}
+      <Dialog
+        open={addUserProgress.open}
+        onOpenChange={(open) => {
+          if (!open && addUserProgress.status !== "processing") {
+            setAddUserProgress((current) => ({ ...current, open: false }));
+          }
+        }}
+      >
+        <DialogContent
+          className="sm:max-w-md"
+          onEscapeKeyDown={(event) => {
+            if (addUserProgress.status === "processing") event.preventDefault();
+          }}
+          onPointerDownOutside={(event) => {
+            if (addUserProgress.status === "processing") event.preventDefault();
+          }}
+        >
+          <DialogHeader className="items-center text-center sm:text-center">
+            <div className="mb-2 flex h-16 w-24 items-center justify-center" aria-hidden="true">
+              {addUserProgress.status === "processing" && <AnkaLoadingIcon className="h-14 w-24" />}
+              {addUserProgress.status === "success" && <CheckCircle2 className="h-14 w-14 text-primary" />}
+              {addUserProgress.status === "error" && <AlertCircle className="h-14 w-14 text-destructive" />}
+            </div>
+            <DialogTitle>
+              {addUserProgress.status === "processing" && "Menambahkan Pengguna"}
+              {addUserProgress.status === "success" && "Pengguna Berhasil Ditambahkan"}
+              {addUserProgress.status === "error" && "Pengguna Belum Ditambahkan"}
+            </DialogTitle>
+            <DialogDescription>
+              {addUserProgress.userName ? `Proses untuk ${addUserProgress.userName}` : "Proses penambahan pengguna"}
+            </DialogDescription>
+          </DialogHeader>
+
+          {addUserProgress.status !== "error" ? (
+            <div className="space-y-3 py-2">
+              <div className="flex items-center justify-between gap-4 text-sm">
+                <span className="text-muted-foreground">{addUserProgress.message}</span>
+                <span className="shrink-0 text-lg font-semibold tabular-nums" data-testid="add-user-progress-value">
+                  {addUserProgress.value}%
+                </span>
+              </div>
+              <Progress
+                value={addUserProgress.value}
+                className="h-3"
+                aria-label="Progres penambahan pengguna"
+              />
+              {addUserProgress.status === "processing" && (
+                <p className="text-center text-xs text-muted-foreground">
+                  Mohon tunggu sampai proses mencapai 100%.
+                </p>
+              )}
+              {addUserProgress.status === "success" && (
+                <p className="text-center text-sm font-medium text-primary" role="status">
+                  {addUserProgress.message}
+                </p>
+              )}
+            </div>
+          ) : (
+            <div className="space-y-4">
+              <p className="rounded-md bg-destructive/10 p-3 text-sm text-destructive" role="alert">
+                {addUserProgress.message}
+              </p>
+              <div className="flex justify-end gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setAddUserProgress((current) => ({ ...current, open: false }))}
+                >
+                  Tutup
+                </Button>
+                <Button type="button" onClick={handleReviewAddUser}>
+                  Periksa Data
+                </Button>
+              </div>
+            </div>
+          )}
         </DialogContent>
       </Dialog>
 
