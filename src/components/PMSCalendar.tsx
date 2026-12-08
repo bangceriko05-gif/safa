@@ -1,5 +1,6 @@
 import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
 import AnkaLoader from "@/components/AnkaLoader";
+import { useRoomStatusRealtime } from '@/hooks/useRoomStatusRealtime';
 import { bookingPaymentCaption } from "@/utils/bookingPaymentCaption";
 import { calendarRoomOccupancy } from "@/utils/calendarRoomOccupancy";
 import BookingWhatsAppPhone from "@/components/booking/BookingWhatsAppPhone";
@@ -227,29 +228,9 @@ export default function PMSCalendar({
     if (!currentStore) return;
     fetchRoomDailyStatus();
 
-    // Realtime subscription for room_daily_status
-    let dailyStatusDebounce: ReturnType<typeof setTimeout>;
-    const dailyStatusChannel = supabase
-      .channel(`pms-daily-status-${currentStore.id}`)
-      .on(
-        'postgres_changes',
-        {
-          event: '*',
-          schema: 'public',
-          table: 'room_daily_status',
-        },
-        () => {
-          clearTimeout(dailyStatusDebounce);
-          dailyStatusDebounce = setTimeout(() => fetchRoomDailyStatus(), 500);
-        }
-      )
-      .subscribe();
-
-    return () => {
-      clearTimeout(dailyStatusDebounce);
-      supabase.removeChannel(dailyStatusChannel);
-    };
   }, [currentStore, visibleDates]);
+
+  useRoomStatusRealtime(currentStore?.id, rooms.map(room => room.id), () => fetchRoomDailyStatus());
 
   useEffect(() => {
     if (!currentStore) return;

@@ -1,5 +1,6 @@
 import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
 import AnkaLoader from "@/components/AnkaLoader";
+import { useRoomStatusRealtime } from '@/hooks/useRoomStatusRealtime';
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -139,23 +140,6 @@ export default function RoomSummary({ selectedDate }: RoomSummaryProps) {
       )
       .subscribe();
 
-    // Realtime subscription for room_daily_status
-    const dailyStatusChannel = supabase
-      .channel(`room-summary-daily-status-${currentStore.id}-${format(selectedDate, "yyyy-MM-dd")}`)
-      .on(
-        'postgres_changes',
-        {
-          event: '*',
-          schema: 'public',
-          table: 'room_daily_status',
-        },
-        () => {
-          clearTimeout(debounceTimer);
-          debounceTimer = setTimeout(() => fetchData(), 500);
-        }
-      )
-      .subscribe();
-
     const handleBookingChange = () => {
       clearTimeout(debounceTimer);
       debounceTimer = setTimeout(() => fetchData(), 300);
@@ -166,10 +150,19 @@ export default function RoomSummary({ selectedDate }: RoomSummaryProps) {
       clearTimeout(debounceTimer);
       supabase.removeChannel(bookingsChannel);
       supabase.removeChannel(roomsChannel);
-      supabase.removeChannel(dailyStatusChannel);
       window.removeEventListener("booking-changed", handleBookingChange);
     };
   }, [selectedDate, currentStore]);
+
+  useRoomStatusRealtime(currentStore?.id, rooms.map(room => room.id), async () => {
+    if (!currentStore || !rooms.length) return;
+    const { data, error } = await supabase.from('room_daily_status')
+      .select('room_id,status')
+      .in('room_id', rooms.map(room => room.id))
+      .eq('date', format(selectedDate, 'yyyy-MM-dd'));
+    if (error) throw error;
+    setRoomDailyStatus(data ?? []);
+  });
 
   const fetchData = async () => {
     try {

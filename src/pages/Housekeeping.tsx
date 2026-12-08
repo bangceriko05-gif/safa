@@ -1,4 +1,5 @@
 import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
+import { useRoomStatusRealtime } from '@/hooks/useRoomStatusRealtime';
 import { useEffect, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -130,16 +131,24 @@ export default function Housekeeping({ viewedProfile, onBack }: { viewedProfile?
     },
   });
 
+  useRoomStatusRealtime(
+    userId && !isStoreInactive ? currentStore?.id : undefined,
+    data?.rooms.map(room => room.id) ?? [],
+    () => queryClient.invalidateQueries({ queryKey: key }),
+  );
+
   useEffect(() => {
-    if (!currentStore || !userId) return;
+    if (!currentStore || !userId || isStoreInactive) return;
     let timer: ReturnType<typeof setTimeout>;
-    const refresh = () => { clearTimeout(timer); timer = setTimeout(() => { void queryClient.invalidateQueries({ queryKey: ['housekeeping', currentStore.id, userId] }); }, 400); };
-    const channel = supabase.channel(`housekeeping-${currentStore.id}-${userId}`)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'room_daily_status' }, refresh)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'rooms', filter: `store_id=eq.${currentStore.id}` }, refresh).subscribe();
-    window.addEventListener('booking-changed', refresh);
-    return () => { clearTimeout(timer); void supabase.removeChannel(channel); window.removeEventListener('booking-changed', refresh); };
-  }, [currentStore?.id, userId, queryClient]);
+    const refreshRooms = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => { void queryClient.invalidateQueries({ queryKey: ['housekeeping', currentStore.id, userId] }); }, 400);
+    };
+    const channel = supabase.channel(`housekeeping-rooms-${currentStore.id}-${crypto.randomUUID()}`)
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'rooms', filter: `store_id=eq.${currentStore.id}` }, refreshRooms)
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'rooms', filter: `store_id=eq.${currentStore.id}` }, refreshRooms).subscribe();
+    return () => { clearTimeout(timer); void supabase.removeChannel(channel); };
+  }, [currentStore?.id, userId, isStoreInactive, queryClient]);
 
   const logout = async () => {
     if (loggingOut) return;

@@ -1,5 +1,6 @@
 import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
 import AnkaLoader from "@/components/AnkaLoader";
+import { useRoomStatusRealtime } from '@/hooks/useRoomStatusRealtime';
 import { bookingPaymentCaption } from "@/utils/bookingPaymentCaption";
 import BookingWhatsAppPhone from "@/components/booking/BookingWhatsAppPhone";
 import BookingPaymentWhatsAppIcon from "@/components/booking/BookingPaymentWhatsAppIcon";
@@ -481,19 +482,10 @@ export default function ScheduleTable({
     fetchRoomsWithCheckout();
 
     // Debounce both status & checkout refetches to coalesce bursts of events
-    let statusDebounce: ReturnType<typeof setTimeout>;
     let checkoutDebounce: ReturnType<typeof setTimeout>;
     const channel = supabase
       .channel(
         `room-daily-status-${currentStore.id}-${format(selectedDate, "yyyy-MM-dd")}`
-      )
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "room_daily_status" },
-        () => {
-          clearTimeout(statusDebounce);
-          statusDebounce = setTimeout(() => fetchRoomDailyStatus(), 500);
-        }
       )
       .on(
         "postgres_changes",
@@ -506,11 +498,12 @@ export default function ScheduleTable({
       .subscribe();
 
     return () => {
-      clearTimeout(statusDebounce);
       clearTimeout(checkoutDebounce);
       supabase.removeChannel(channel);
     };
   }, [currentStore, selectedDate]);
+
+  useRoomStatusRealtime(currentStore?.id, rooms.map(room => room.id), () => fetchRoomDailyStatus());
 
   const fetchBookings = async () => {
     try {
