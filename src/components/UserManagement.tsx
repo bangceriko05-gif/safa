@@ -7,6 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/PasswordInput";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Progress } from "@/components/ui/progress";
@@ -1369,9 +1370,8 @@ export default function UserManagement() {
             <form onSubmit={handleSetPassword} className="space-y-4 border-b pb-4">
               <div className="space-y-2">
                 <Label htmlFor="newPassword">Set Password Baru</Label>
-                <Input
+                <PasswordInput
                   id="newPassword"
-                  type="text"
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   placeholder="Masukkan password baru"
@@ -1455,9 +1455,8 @@ export default function UserManagement() {
 
             <div className="space-y-2">
               <Label htmlFor="add-password">Password *</Label>
-              <Input
+              <PasswordInput
                 id="add-password"
-                type="password"
                 value={addFormData.password}
                 onChange={(e) => setAddFormData({ ...addFormData, password: e.target.value })}
                 required

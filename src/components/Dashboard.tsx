@@ -32,6 +32,7 @@ import { useSidebar } from "@/components/ui/sidebar";
 import { cn } from "@/lib/utils";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/PasswordInput";
 import { Label } from "@/components/ui/label";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
@@ -1300,8 +1301,7 @@ export default function Dashboard() {
             </div>
             <div className="space-y-2">
               <Label className="flex items-center gap-2"><Lock className="h-4 w-4" /> Password Baru</Label>
-              <Input
-                type="password"
+              <PasswordInput
                 value={profileForm.password}
                 onChange={(e) => setProfileForm({ ...profileForm, password: e.target.value })}
                 placeholder="Kosongkan jika tidak diubah"
