@@ -7,9 +7,26 @@ export interface HousekeepingStatus {
   updated_by: string | null;
   cleaning_started_at: string | null;
   cleaning_started_by: string | null;
+  cleaning_submitted_at?: string | null;
+  cleaning_submitted_by?: string | null;
+  cleaning_confirmed_at?: string | null;
+  cleaning_confirmed_by?: string | null;
+  cleaning_criteria?: unknown;
 }
 
-export type CleaningStage = 'dirty' | 'process' | 'done';
+export type CleaningStage = 'dirty' | 'process' | 'confirmation' | 'done';
+
+export function canConfirmCleaning(roles: readonly string[], superAdmin = false): boolean {
+  return superAdmin || roles.some(role => ['admin', 'leader', 'akuntan', 'owner'].includes(role));
+}
+
+export function cleaningTabStage(stage: CleaningStage, reviewer: boolean): CleaningStage {
+  if (reviewer && stage === 'process') return 'dirty';
+  if (!reviewer && stage === 'confirmation') return 'process';
+  return stage;
+}
+
+export const initialCleaningCriteria = (): string[] => [];
 
 export function jakartaDate(value = new Date()): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit' }).format(value);
@@ -26,7 +43,7 @@ export function housekeepingRooms(rows: HousekeepingStatus[], today: string) {
   }
   return [...latest.values()].flatMap(row => {
     let stage: CleaningStage;
-    if (row.status === 'Kotor') stage = row.cleaning_started_at ? 'process' : 'dirty';
+    if (row.status === 'Kotor') stage = row.cleaning_submitted_at ? 'confirmation' : row.cleaning_started_at ? 'process' : 'dirty';
     else if (row.status === 'Aktif' && row.cleaning_started_at && jakartaDate(new Date(row.updated_at)) === today) stage = 'done';
     else return [];
     return [{ ...row, stage }];

@@ -260,6 +260,13 @@
       "when": 1796608010568,
       "tag": "0036_fast_scoped_user_deletion",
       "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1796775909194,
+      "tag": "0037_housekeeping_confirmation",
+      "breakpoints": true
     }
   ]
 }

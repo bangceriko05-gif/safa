@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Kriteria pembersihan kosong saat dibuka; User mengajukan ke Proses tanpa Ready/poin, Leader/Admin/Akuntan melihat Konfirmasi, persetujuan menjadi Selesai dan memberikan 0,5 poin uji. Penolakan RPC dan perubahan langsung User teruji; reload mempertahankan pengajuan/persetujuan, 27 tes lulus; kamar, kriteria dan akses uji dibersihkan.
+
 - [x] Perbarui kamar kotor otomatis tanpa reload: sambungan INSERT/UPDATE terbatas kamar outlet dibagi antar tampilan, pembaruan digabung dan tidak tumpang tindih, pemulihan saat tersambung/kembali ke halaman. Kamar uji nyata muncul Kotor dan hilang saat Aktif tanpa reload; 0 pembacaan saat idle, 1 saat online kembali, tanpa error. 16 tes lulus, build OK; kamar/status uji dihapus. Tidak memakai AI atau polling berkala.
 
 - [x] Percepat hapus pengguna dengan satu prosedur database dan tambahkan pilihan semua outlet atau hanya outlet aktif pada Manajemen Pengguna dan Profil Pengguna. Hapus hanya OAK terverifikasi 0,839 detik dengan akun dan akses SAFA tetap ada; hapus permanen multi-outlet terverifikasi 0,840 detik di Manajemen Pengguna dan 0,823 detik di Profil Pengguna. Semua akun uji tidak ditemukan lagi setelah reload dan pemeriksaan Auth/profil; 20 tes terkait lulus, build OK.

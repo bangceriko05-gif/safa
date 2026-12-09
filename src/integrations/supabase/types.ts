@@ -3146,10 +3146,14 @@ export type Database = {
       }
       room_daily_status: {
         Row: {
+          cleaning_confirmed_at: string | null
+          cleaning_confirmed_by: string | null
           cleaning_criteria: NonNullable<Json>
           cleaning_points: number
           cleaning_started_at: string | null
           cleaning_started_by: string | null
+          cleaning_submitted_at: string | null
+          cleaning_submitted_by: string | null
           date: string
           id: string
           room_id: string
@@ -3159,10 +3163,14 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          cleaning_confirmed_at?: string | null
+          cleaning_confirmed_by?: string | null
           cleaning_criteria?: NonNullable<Json>
           cleaning_points?: number
           cleaning_started_at?: string | null
           cleaning_started_by?: string | null
+          cleaning_submitted_at?: string | null
+          cleaning_submitted_by?: string | null
           date: string
           id?: string
           room_id: string
@@ -3171,10 +3179,14 @@ export type Database = {
           updated_by?: string | null
         }
         Update: {
+          cleaning_confirmed_at?: string | null
+          cleaning_confirmed_by?: string | null
           cleaning_criteria?: NonNullable<Json>
           cleaning_points?: number
           cleaning_started_at?: string | null
           cleaning_started_by?: string | null
+          cleaning_submitted_at?: string | null
+          cleaning_submitted_by?: string | null
           date?: string
           id?: string
           room_id?: string
@@ -4261,6 +4273,7 @@ export type Database = {
         Args: { p_criteria_ids?: string[]; p_status_id: string }
         Returns: number
       }
+      confirm_housekeeping: { Args: { p_status_id: string }; Returns: number }
       create_booking_from_request:
         | { Args: { p_request_id: string; p_user_id: string }; Returns: string }
         | {

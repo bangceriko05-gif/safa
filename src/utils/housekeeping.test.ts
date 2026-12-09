@@ -1,8 +1,32 @@
 import { describe, expect, test } from 'bun:test';
-import { housekeepingRooms, jakartaDate, type HousekeepingStatus } from './housekeeping';
+import { housekeepingRooms, jakartaDate, canConfirmCleaning, cleaningTabStage, initialCleaningCriteria, type HousekeepingStatus } from './housekeeping';
 
 const row: HousekeepingStatus = { id: 'dirty', room_id: 'room-1', date: '2026-11-23', status: 'Kotor', updated_at: '2026-11-23T01:05:00Z', updated_by: null, cleaning_started_at: null, cleaning_started_by: null };
 describe('Housekeeping room lifecycle', () => {
+  test('criteria are not selected automatically', () => {
+    expect(initialCleaningCriteria()).toEqual([]);
+  });
+  test('submitted cleaning remains dirty and awaits confirmation, not done', () => {
+    const pending = housekeepingRooms([{ ...row, cleaning_started_at: '2026-11-23T01:10:00Z', cleaning_submitted_at: '2026-11-23T02:00:00Z' }], row.date)[0];
+    expect(pending?.stage).toBe('confirmation');
+    expect(pending?.status).toBe('Kotor');
+  });
+  for (const role of ['leader', 'admin', 'akuntan']) {
+    test(`${role} may confirm cleaning`, () => {
+      expect(canConfirmCleaning([role])).toBe(true);
+    });
+  }
+  test('user cannot confirm cleaning', () => {
+    expect(canConfirmCleaning(['user'])).toBe(false);
+  });
+  test('reviewer pending work appears in confirmation', () => {
+    expect(cleaningTabStage('confirmation', true)).toBe('confirmation');
+    expect(cleaningTabStage('process', true)).toBe('dirty');
+  });
+  test('user pending work stays in process until confirmed', () => {
+    expect(cleaningTabStage('confirmation', false)).toBe('process');
+    expect(cleaningTabStage('done', false)).toBe('done');
+  });
   test('dirty rooms appear as needing cleaning', () => {
     expect(housekeepingRooms([row], '2026-11-23')[0]?.stage).toBe('dirty');
   });
