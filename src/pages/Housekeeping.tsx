@@ -1,6 +1,6 @@
 import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
 import { useRoomStatusRealtime } from '@/hooks/useRoomStatusRealtime';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, Bell, Brush, Check, ChevronRight, Clock, LogOut, RefreshCw, Search, Sparkles } from 'lucide-react';
@@ -19,6 +19,10 @@ import { type ViewedUserProfile } from '@/utils/userProfileAccess';
 import CleaningProfileView from '@/components/CleaningProfileView';
 import { profileInitials } from '@/utils/cleaningProfile';
 import { formatCleaningPoints, sumCleaningPoints, type CleaningPointCriterion, parseCleaningCriteriaSnapshot } from '@/utils/cleaningPoints';
+import HousekeepingNotificationSettings from '@/components/HousekeepingNotificationSettings';
+import { useHousekeepingSoundPreferences } from '@/hooks/useHousekeepingSoundPreferences';
+import { playHousekeepingSound } from '@/lib/housekeepingSoundPlayer';
+import { DEFAULT_HOUSEKEEPING_SOUND_PREFERENCES, housekeepingSoundForChange, isHousekeepingSoundEnabled } from '@/utils/housekeepingNotifications';
 
 const timeLabel = (value: string) => new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(value));
 
@@ -39,7 +43,18 @@ export default function Housekeeping({ viewedProfile, onBack }: { viewedProfile?
   const [confirm, setConfirm] = useState<{ id: string; name: string; approve?: boolean } | null>(null);
   const [selectedCriteriaIds, setSelectedCriteriaIds] = useState<string[]>([]);
   const [showProfile, setShowProfile] = useState(Boolean(viewedProfile));
+  const [notificationOpen, setNotificationOpen] = useState(false);
   const key = ['housekeeping', currentStore?.id, userId, today];
+  const { data: soundPreferences = DEFAULT_HOUSEKEEPING_SOUND_PREFERENCES } = useHousekeepingSoundPreferences(userId);
+  const soundPreferencesRef = useRef(soundPreferences);
+  const reviewerRef = useRef(reviewer);
+  const todayRef = useRef(today);
+  const tasksRef = useRef<HousekeepingStatus[]>([]);
+  const notificationKeysRef = useRef(new Set<string>());
+  const autoplayWarningRef = useRef(false);
+  soundPreferencesRef.current = soundPreferences;
+  reviewerRef.current = reviewer;
+  todayRef.current = today;
 
   useEffect(() => {
     setShowProfile(Boolean(viewedProfile));
@@ -135,10 +150,29 @@ export default function Housekeeping({ viewedProfile, onBack }: { viewedProfile?
     },
   });
 
+  tasksRef.current = data?.tasks ?? [];
+  const handleStatusSound = ({ next }: { next: HousekeepingStatus }) => {
+    if (viewedProfile) return;
+    const kind = housekeepingSoundForChange(tasksRef.current, next, todayRef.current, reviewerRef.current);
+    if (!kind || !isHousekeepingSoundEnabled(soundPreferencesRef.current, kind)) return;
+    const notificationKey = `${next.id}:${next.updated_at}:${kind}`;
+    if (notificationKeysRef.current.has(notificationKey)) return;
+    notificationKeysRef.current.add(notificationKey);
+    if (notificationKeysRef.current.size > 100) notificationKeysRef.current.delete(notificationKeysRef.current.values().next().value ?? '');
+    void playHousekeepingSound(kind, soundPreferencesRef.current).catch(error => {
+      console.error('Housekeeping notification sound failed', error);
+      if (!autoplayWarningRef.current) {
+        autoplayWarningRef.current = true;
+        toast.error('Browser menahan suara otomatis. Buka pengaturan notifikasi lalu klik Coba Suara untuk mengaktifkannya.');
+      }
+    });
+  };
+
   useRoomStatusRealtime(
     userId && !isStoreInactive ? currentStore?.id : undefined,
     data?.rooms.map(room => room.id) ?? [],
     () => queryClient.invalidateQueries({ queryKey: key }),
+    handleStatusSound,
   );
 
   useEffect(() => {
@@ -271,8 +305,11 @@ export default function Housekeeping({ viewedProfile, onBack }: { viewedProfile?
   if (isLoading) return <div className="min-h-screen flex items-center justify-center bg-background"><AnkaLoadingIcon className="h-7 w-7 text-primary" aria-label="Memuat" /></div>;
   if (isStoreInactive || !currentStore) return <main className="min-h-screen bg-background p-6 flex flex-col items-center justify-center gap-4"><div className="w-full max-w-4xl">{accountDetails}</div><h1 className="text-2xl font-bold">Housekeeping</h1><p>{isStoreInactive ? 'Outlet belum aktif.' : 'Belum ada outlet yang dapat diakses.'}</p><Button onClick={() => navigate('/select-store?next=%2Fprofil')}>Pilih Outlet</Button></main>;
 
+  const notificationSettings = !viewedProfile ? <HousekeepingNotificationSettings userId={userId} open={notificationOpen} onOpenChange={setNotificationOpen} /> : null;
+
   if (showProfile && targetUserId) {
     return (
+      <>
       <CleaningProfileView
         userId={targetUserId}
         profile={{ name: displayedProfile.name, email: displayedProfile.email, roleLabel: displayedRole || 'Belum ditetapkan' }}
@@ -285,8 +322,10 @@ export default function Housekeeping({ viewedProfile, onBack }: { viewedProfile?
           if (viewedProfile && onBack) onBack();
           else setShowProfile(false);
         }}
-        headerAction={viewedProfile ? <Button variant="outline" size="sm" onClick={() => setShowProfile(false)}>Tugas Hari Ini</Button> : undefined}
+        headerAction={viewedProfile ? <Button variant="outline" size="sm" onClick={() => setShowProfile(false)}>Tugas Hari Ini</Button> : <Button variant="outline" size="sm" onClick={() => setNotificationOpen(true)}><Bell className="h-4 w-4 mr-2" />Notifikasi</Button>}
       />
+      {notificationSettings}
+      </>
     );
   }
 
@@ -294,7 +333,7 @@ export default function Housekeeping({ viewedProfile, onBack }: { viewedProfile?
     <div className="mx-auto max-w-4xl px-4 sm:px-6">
       <header className="flex items-center justify-between gap-3 py-6">
         <div className="flex items-center gap-2 sm:gap-3 min-w-0"><Button variant="ghost" size="icon" aria-label={viewedProfile ? 'Kembali ke profil pengguna' : 'Kembali ke dashboard'} onClick={() => viewedProfile ? setShowProfile(true) : onBack ? onBack() : navigate('/dashboard')}><ArrowLeft className="h-6 w-6" /></Button><h1 className="text-2xl sm:text-3xl font-bold">Housekeeping</h1></div>
-        <Button variant="ghost" size="icon" aria-label="Lihat kamar perlu dibersihkan" onClick={() => { setStage('dirty'); setSearch(''); }} className="relative shrink-0"><Bell className="h-6 w-6" />{counts.dirty > 0 && <span className="absolute right-2 top-1 h-2.5 w-2.5 rounded-full bg-destructive" />}</Button>
+        <Button variant="ghost" size="icon" aria-label={viewedProfile ? 'Lihat kamar perlu dibersihkan' : 'Pengaturan notifikasi housekeeping'} onClick={() => { if (viewedProfile) { setStage('dirty'); setSearch(''); } else setNotificationOpen(true); }} className="relative shrink-0"><Bell className="h-6 w-6" />{counts.dirty > 0 && <span className="absolute right-2 top-1 h-2.5 w-2.5 rounded-full bg-destructive" />}</Button>
       </header>
       {accountDetails}
       <div className="flex items-center gap-3 mb-5"><Select disabled={Boolean(viewedProfile)} value={currentStore.id} onValueChange={id => { const store = userStores.find(store => store.id === id); if (store) { setCurrentStore(store); setSearch(''); } }}><SelectTrigger className="bg-card min-w-0 flex-1" aria-label="Outlet"><SelectValue /></SelectTrigger><SelectContent>{userStores.map(store => <SelectItem key={store.id} value={store.id}>{store.name}</SelectItem>)}</SelectContent></Select><Button variant="outline" size="icon" aria-label="Muat ulang daftar kamar" onClick={() => void refetch()}><RefreshCw className="h-4 w-4" /></Button></div>
@@ -330,6 +369,7 @@ export default function Housekeeping({ viewedProfile, onBack }: { viewedProfile?
       </section>
       <footer className="border-t border-border mt-7 pt-5 flex gap-3 items-center"><Sparkles className="h-8 w-8 text-success shrink-0" /><div className="flex-1 min-w-0"><div className="flex justify-between gap-3 text-sm font-bold mb-3"><span>Progress Hari Ini</span><span className="shrink-0">{counts.done} / {total} Kamar</span></div><Progress value={total ? counts.done / total * 100 : 0} aria-label="Progress pembersihan" className="h-2.5 [&>div]:bg-success" /><p className="text-xs text-muted-foreground mt-2">Selesai dibersihkan · {new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date())}</p></div></footer>
     </div>
+    {notificationSettings}
     <AlertDialog open={Boolean(confirm)} onOpenChange={open => { if (!open && !busy) setConfirm(null); }}>
       <AlertDialogContent>
         <AlertDialogHeader>

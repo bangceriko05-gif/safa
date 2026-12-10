@@ -2122,7 +2122,13 @@ export type Database = {
       }
       notification_preferences: {
         Row: {
+          cleaning_confirmation_sound_enabled: boolean
+          cleaning_confirmation_sound_name: string | null
+          cleaning_confirmation_sound_path: string | null
           created_at: string
+          dirty_room_sound_enabled: boolean
+          dirty_room_sound_name: string | null
+          dirty_room_sound_path: string | null
           email_booking_cancelled: boolean
           email_new_booking: boolean
           email_payment_received: boolean
@@ -2132,7 +2138,13 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          cleaning_confirmation_sound_enabled?: boolean
+          cleaning_confirmation_sound_name?: string | null
+          cleaning_confirmation_sound_path?: string | null
           created_at?: string
+          dirty_room_sound_enabled?: boolean
+          dirty_room_sound_name?: string | null
+          dirty_room_sound_path?: string | null
           email_booking_cancelled?: boolean
           email_new_booking?: boolean
           email_payment_received?: boolean
@@ -2141,7 +2153,13 @@ export type Database = {
           user_id: string
         }
         Update: {
+          cleaning_confirmation_sound_enabled?: boolean
+          cleaning_confirmation_sound_name?: string | null
+          cleaning_confirmation_sound_path?: string | null
           created_at?: string
+          dirty_room_sound_enabled?: boolean
+          dirty_room_sound_name?: string | null
+          dirty_room_sound_path?: string | null
           email_booking_cancelled?: boolean
           email_new_booking?: boolean
           email_payment_received?: boolean

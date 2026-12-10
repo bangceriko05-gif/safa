@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Tambahkan pengaturan suara di Profil untuk kamar kotor dan pengajuan konfirmasi: dua audio bawaan dari pengguna, unggahan MP3/WAV/OGG/M4A/AAC maksimal 5 MB per akun, coba suara, nonaktifkan, dan kembali ke bawaan. Unggahan tersimpan setelah reload; kejadian nyata kamar kotor dan pengajuan Admin memutar audio yang benar tanpa reload, 31 tes lulus, build OK, tampilan HP tanpa luapan. Kamar dan audio uji dihapus.
+
 - [x] Kriteria pembersihan kosong saat dibuka; User mengajukan ke Proses tanpa Ready/poin, Leader/Admin/Akuntan melihat Konfirmasi, persetujuan menjadi Selesai dan memberikan 0,5 poin uji. Penolakan RPC dan perubahan langsung User teruji; reload mempertahankan pengajuan/persetujuan, 27 tes lulus; kamar, kriteria dan akses uji dibersihkan.
 
 - [x] Perbarui kamar kotor otomatis tanpa reload: sambungan INSERT/UPDATE terbatas kamar outlet dibagi antar tampilan, pembaruan digabung dan tidak tumpang tindih, pemulihan saat tersambung/kembali ke halaman. Kamar uji nyata muncul Kotor dan hilang saat Aktif tanpa reload; 0 pembacaan saat idle, 1 saat online kembali, tanpa error. 16 tes lulus, build OK; kamar/status uji dihapus. Tidak memakai AI atau polling berkala.
