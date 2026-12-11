@@ -3,7 +3,7 @@ import { useRoomStatusRealtime } from '@/hooks/useRoomStatusRealtime';
 import { useEffect, useRef, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Bell, Brush, Check, ChevronRight, Clock, LogOut, RefreshCw, Search, Sparkles } from 'lucide-react';
+import { ArrowLeft, Bell, Brush, Check, ChevronRight, Clock, LogOut, RefreshCw, Search, Sparkles, Undo2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useStore } from '@/contexts/StoreContext';
 import { Button } from '@/components/ui/button';
@@ -209,13 +209,16 @@ export default function Housekeeping({ viewedProfile, onBack }: { viewedProfile?
     }
   };
 
-  const action = async (id: string, name: string, command: 'start' | 'complete' | 'approve') => {
+  const action = async (id: string, name: string, command: 'start' | 'complete' | 'approve' | 'reject') => {
     if (viewedProfile || !userId || !currentStore || busy) return;
     setBusy(id);
     try {
       let awardedPoints = 0;
       if (command === 'start') {
         const { error } = await supabase.rpc('housekeeping_action', { p_status_id: id, p_action: 'start' });
+        if (error) throw error;
+      } else if (command === 'reject') {
+        const { error } = await supabase.rpc('reject_housekeeping', { p_status_id: id });
         if (error) throw error;
       } else if (command === 'approve') {
         const { data: earned, error } = await supabase.rpc('confirm_housekeeping', { p_status_id: id });
@@ -233,12 +236,12 @@ export default function Housekeeping({ viewedProfile, onBack }: { viewedProfile?
       const result = await refetch();
       if (result.error) throw result.error;
       const saved = result.data?.tasks.find(task => task.id === id || (task.room_id === data?.tasks.find(task => task.id === id)?.room_id));
-      if (saved?.stage !== (command === 'start' ? 'process' : command === 'complete' ? 'confirmation' : 'done')) throw new Error('Status changed');
+      if (saved?.stage !== (command === 'start' || command === 'reject' ? 'process' : command === 'complete' ? 'confirmation' : 'done')) throw new Error('Status changed');
       void queryClient.invalidateQueries({ queryKey: ['cleaning-profile-history', currentStore.id] });
       const pointsSuffix = command === 'approve' && awardedPoints > 0 ? ` (+${formatCleaningPoints(awardedPoints)} poin)` : '';
-      void logActivity({ actionType: 'updated', entityType: 'Room', entityId: saved.room_id, storeId: currentStore.id, description: `${command === 'start' ? 'Mulai membersihkan' : command === 'complete' ? 'Mengajukan konfirmasi pembersihan' : 'Mengonfirmasi pembersihan'} kamar ${name}${pointsSuffix}` });
-      setStage(command === 'start' ? cleaningTabStage('process', reviewer) : command === 'complete' ? cleaningTabStage('confirmation', reviewer) : 'done');
-      toast.success(command === 'start' ? `Pembersihan kamar ${name} dimulai` : command === 'complete' ? `Kamar ${name} menunggu konfirmasi` : `Pembersihan kamar ${name} dikonfirmasi${pointsSuffix}`);
+      void logActivity({ actionType: 'updated', entityType: 'Room', entityId: saved.room_id, storeId: currentStore.id, description: `${command === 'reject' ? 'Memeriksa Belum Bersih dan mengembalikan proses pembersihan' : command === 'start' ? 'Mulai membersihkan' : command === 'complete' ? 'Mengajukan konfirmasi pembersihan' : 'Mengonfirmasi pembersihan'} kamar ${name}${pointsSuffix}` });
+      setStage(command === 'start' || command === 'reject' ? cleaningTabStage('process', reviewer) : command === 'complete' ? cleaningTabStage('confirmation', reviewer) : 'done');
+      toast.success(command === 'reject' ? `Kamar ${name} belum bersih dan kembali ke proses pembersihan` : command === 'start' ? `Pembersihan kamar ${name} dimulai` : command === 'complete' ? `Kamar ${name} menunggu konfirmasi` : `Pembersihan kamar ${name} dikonfirmasi${pointsSuffix}`);
       window.dispatchEvent(new CustomEvent('booking-changed'));
     } catch (error) {
       console.error('Housekeeping action failed', error);
@@ -359,6 +362,7 @@ export default function Housekeeping({ viewedProfile, onBack }: { viewedProfile?
               <h3 className="text-2xl sm:text-3xl font-bold break-words mt-1">{room?.name}</h3>
               <div className="text-xs sm:text-sm mt-2 flex items-start gap-1.5 text-muted-foreground"><Clock className="h-4 w-4 shrink-0 mt-0.5" /><span>{task.stage === 'done' ? 'Dikonfirmasi' : task.stage === 'confirmation' ? 'Diajukan' : task.stage === 'process' ? 'Mulai' : 'Ditandai kotor'} {timeLabel(task.stage === 'confirmation' ? task.cleaning_submitted_at ?? task.updated_at : task.stage === 'process' ? task.cleaning_started_at ?? task.updated_at : task.updated_at)} WIB</span></div>
               {person && <p className="text-xs text-muted-foreground mt-1 break-words">Petugas: {person}</p>}
+              {task.cleaning_rejected_at && <p className="text-xs text-destructive mt-1 break-words">Diperiksa oleh: {task.cleaning_rejected_name || 'Penanggung jawab'} · Belum Bersih · {timeLabel(task.cleaning_rejected_at)} WIB</p>}
               {task.cleaning_confirmed_by && <p className="text-xs text-muted-foreground mt-1 break-words">Dikonfirmasi oleh: {data?.names.get(task.cleaning_confirmed_by) || 'Penanggung jawab'}</p>}
               {parseCleaningCriteriaSnapshot(task.cleaning_criteria).map(item => {
                 const cleaner = cleaningCriterionCleaner(true, data?.names.get(task.cleaning_submitted_by || task.cleaning_started_by || ''));
@@ -367,9 +371,12 @@ export default function Housekeeping({ viewedProfile, onBack }: { viewedProfile?
               {task.stage === 'confirmation' && !reviewer && <p className="text-sm text-primary font-medium mt-2">Menunggu konfirmasi</p>}
               {task.stage === 'process' && task.cleaning_started_by !== userId && <p className="text-sm text-muted-foreground mt-2">Sedang dibersihkan</p>}
             </div>
+            <div className="flex flex-wrap gap-2 max-w-full shrink-0">
+            {task.stage === 'confirmation' && reviewer && !viewedProfile && <Button variant="outline" disabled={Boolean(busy)} className="h-11 text-destructive" onClick={() => void action(task.id, room?.name ?? '', 'reject')}><Undo2 className="h-4 w-4 mr-2" />Belum Bersih</Button>}
             {task.stage === 'done' ? <span className="inline-flex items-center gap-2 text-success font-semibold"><Check className="h-5 w-5" />Bersih</span> : canAct && <Button disabled={Boolean(busy)} variant={task.stage === 'dirty' ? 'destructive' : 'default'} className="h-11 max-w-full shrink-0" onClick={() => task.stage === 'dirty' ? void action(task.id, room?.name ?? '', 'start') : task.stage === 'confirmation' ? setConfirm({ id: task.id, name: room?.name ?? '', approve: true }) : openCompleteConfirm(task.id, room?.name ?? '')}>
               {busy === task.id ? <AnkaLoadingIcon className="h-4 w-4 mr-2" /> : <Brush className="h-4 w-4 mr-2" />}{task.stage === 'dirty' ? 'Mulai Bersihkan' : task.stage === 'confirmation' ? 'Konfirmasi' : 'Selesai Bersihkan'}
             </Button>}
+            </div>
           </article>;
         })}
       </section>

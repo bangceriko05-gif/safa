@@ -3168,6 +3168,9 @@ export type Database = {
           cleaning_confirmed_by: string | null
           cleaning_criteria: NonNullable<Json>
           cleaning_points: number
+          cleaning_rejected_at: string | null
+          cleaning_rejected_by: string | null
+          cleaning_rejected_name: string | null
           cleaning_started_at: string | null
           cleaning_started_by: string | null
           cleaning_submitted_at: string | null
@@ -3185,6 +3188,9 @@ export type Database = {
           cleaning_confirmed_by?: string | null
           cleaning_criteria?: NonNullable<Json>
           cleaning_points?: number
+          cleaning_rejected_at?: string | null
+          cleaning_rejected_by?: string | null
+          cleaning_rejected_name?: string | null
           cleaning_started_at?: string | null
           cleaning_started_by?: string | null
           cleaning_submitted_at?: string | null
@@ -3201,6 +3207,9 @@ export type Database = {
           cleaning_confirmed_by?: string | null
           cleaning_criteria?: NonNullable<Json>
           cleaning_points?: number
+          cleaning_rejected_at?: string | null
+          cleaning_rejected_by?: string | null
+          cleaning_rejected_name?: string | null
           cleaning_started_at?: string | null
           cleaning_started_by?: string | null
           cleaning_submitted_at?: string | null
@@ -4465,6 +4474,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      reject_housekeeping: { Args: { p_status_id: string }; Returns: undefined }
       resolve_stock_product_id: { Args: { p_id: string }; Returns: string }
       safe_promote_first_admin: {
         Args: { p_user_id: string }
