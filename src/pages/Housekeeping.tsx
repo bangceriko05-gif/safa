@@ -18,7 +18,7 @@ import { toast } from 'sonner';
 import { type ViewedUserProfile } from '@/utils/userProfileAccess';
 import CleaningProfileView from '@/components/CleaningProfileView';
 import { profileInitials } from '@/utils/cleaningProfile';
-import { formatCleaningPoints, sumCleaningPoints, type CleaningPointCriterion, parseCleaningCriteriaSnapshot } from '@/utils/cleaningPoints';
+import { cleaningCriterionCleaner, formatCleaningPoints, sumCleaningPoints, type CleaningPointCriterion, parseCleaningCriteriaSnapshot } from '@/utils/cleaningPoints';
 import HousekeepingNotificationSettings from '@/components/HousekeepingNotificationSettings';
 import { useHousekeepingSoundPreferences } from '@/hooks/useHousekeepingSoundPreferences';
 import { playHousekeepingSound } from '@/lib/housekeepingSoundPlayer';
@@ -271,7 +271,9 @@ export default function Housekeeping({ viewedProfile, onBack }: { viewedProfile?
     const room = data?.rooms.find(room => room.id === task.room_id);
     return `${room?.name} ${room?.room_categories?.name ?? ''}`.toLowerCase().includes(search.toLowerCase());
   });
-  const pendingCriteria = parseCleaningCriteriaSnapshot(data?.tasks.find(task => task.id === confirm?.id)?.cleaning_criteria);
+  const pendingTask = data?.tasks.find(task => task.id === confirm?.id);
+  const pendingCriteria = parseCleaningCriteriaSnapshot(pendingTask?.cleaning_criteria);
+  const pendingCleaner = cleaningCriterionCleaner(true, data?.names.get(pendingTask?.cleaning_submitted_by || pendingTask?.cleaning_started_by || ''));
 
   const displayedProfile = viewedProfile ?? profile;
   const displayedRole = viewedProfile?.roleLabel ?? roleLabel;
@@ -358,6 +360,10 @@ export default function Housekeeping({ viewedProfile, onBack }: { viewedProfile?
               <div className="text-xs sm:text-sm mt-2 flex items-start gap-1.5 text-muted-foreground"><Clock className="h-4 w-4 shrink-0 mt-0.5" /><span>{task.stage === 'done' ? 'Dikonfirmasi' : task.stage === 'confirmation' ? 'Diajukan' : task.stage === 'process' ? 'Mulai' : 'Ditandai kotor'} {timeLabel(task.stage === 'confirmation' ? task.cleaning_submitted_at ?? task.updated_at : task.stage === 'process' ? task.cleaning_started_at ?? task.updated_at : task.updated_at)} WIB</span></div>
               {person && <p className="text-xs text-muted-foreground mt-1 break-words">Petugas: {person}</p>}
               {task.cleaning_confirmed_by && <p className="text-xs text-muted-foreground mt-1 break-words">Dikonfirmasi oleh: {data?.names.get(task.cleaning_confirmed_by) || 'Penanggung jawab'}</p>}
+              {parseCleaningCriteriaSnapshot(task.cleaning_criteria).map(item => {
+                const cleaner = cleaningCriterionCleaner(true, data?.names.get(task.cleaning_submitted_by || task.cleaning_started_by || ''));
+                return <p key={item.id} className="text-xs text-muted-foreground mt-1 break-words">{item.name}{cleaner ? ` · Dibersihkan oleh: ${cleaner}` : ''}</p>;
+              })}
               {task.stage === 'confirmation' && !reviewer && <p className="text-sm text-primary font-medium mt-2">Menunggu konfirmasi</p>}
               {task.stage === 'process' && task.cleaning_started_by !== userId && <p className="text-sm text-muted-foreground mt-2">Sedang dibersihkan</p>}
             </div>
@@ -378,7 +384,7 @@ export default function Housekeeping({ viewedProfile, onBack }: { viewedProfile?
             {confirm?.approve ? 'Setelah dikonfirmasi, kamar menjadi Ready dan poin diberikan kepada petugas.' : 'Pembersihan akan diajukan kepada Leader, Admin atau Akuntan. Kamar tetap Kotor sampai dikonfirmasi.'}
           </AlertDialogDescription>
         </AlertDialogHeader>
-        {confirm?.approve && <div className="space-y-2">{pendingCriteria.map(item => <p key={item.id} className="flex justify-between gap-3 text-sm"><span>{item.name}</span><span>{formatCleaningPoints(item.points)} poin</span></p>)}<p className="font-semibold text-sm">Total: {formatCleaningPoints(sumCleaningPoints(pendingCriteria))} poin</p></div>}
+        {confirm?.approve && <div className="space-y-2 max-h-56 overflow-y-auto">{pendingCriteria.map(item => <div key={item.id} className="flex justify-between gap-3 text-sm"><div className="min-w-0"><p className="break-words">{item.name}</p>{pendingCleaner && <p className="text-xs text-muted-foreground break-words">Dicentang oleh: {pendingCleaner}</p>}</div><span className="shrink-0">{formatCleaningPoints(item.points)} poin</span></div>)}<p className="font-semibold text-sm">Total: {formatCleaningPoints(sumCleaningPoints(pendingCriteria))} poin</p></div>}
         {!confirm?.approve && criteria.length > 0 && (
           <div className="space-y-3 py-1">
             <p className="text-sm font-semibold">Kriteria Pembersihan</p>
@@ -389,7 +395,10 @@ export default function Housekeeping({ viewedProfile, onBack }: { viewedProfile?
                   <label key={item.id} className="flex items-center justify-between gap-3 rounded-lg border border-border p-3 cursor-pointer">
                     <span className="flex items-center gap-2.5 min-w-0">
                       <Checkbox checked={checked} onCheckedChange={() => toggleCriterion(item.id)} disabled={Boolean(busy)} />
-                      <span className="text-sm font-medium break-words">{item.name}</span>
+                      <span className="min-w-0">
+                        <span className="block text-sm font-medium break-words">{item.name}</span>
+                        {cleaningCriterionCleaner(checked, profile.name) && <span className="block text-xs text-muted-foreground break-words mt-0.5">Dicentang oleh: {cleaningCriterionCleaner(checked, profile.name)}</span>}
+                      </span>
                     </span>
                     <span className="text-xs font-semibold text-primary shrink-0 tabular-nums">+{formatCleaningPoints(item.points)} poin</span>
                   </label>

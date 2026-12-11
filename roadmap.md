@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Tampilkan nama pengguna pada kriteria yang dicentang, pengajuan konfirmasi, dan rincian kamar selesai. Centang/hapus centang, simpan, reload, dan konfirmasi pada kamar uji mempertahankan nama petugas; 23 tes lulus, build OK; kamar, kriteria, dan status uji dihapus.
+
 - [x] Tambahkan pengaturan suara di Profil untuk kamar kotor dan pengajuan konfirmasi: dua audio bawaan dari pengguna, unggahan MP3/WAV/OGG/M4A/AAC maksimal 5 MB per akun, coba suara, nonaktifkan, dan kembali ke bawaan. Unggahan tersimpan setelah reload; kejadian nyata kamar kotor dan pengajuan Admin memutar audio yang benar tanpa reload, 31 tes lulus, build OK, tampilan HP tanpa luapan. Kamar dan audio uji dihapus.
 
 - [x] Kriteria pembersihan kosong saat dibuka; User mengajukan ke Proses tanpa Ready/poin, Leader/Admin/Akuntan melihat Konfirmasi, persetujuan menjadi Selesai dan memberikan 0,5 poin uji. Penolakan RPC dan perubahan langsung User teruji; reload mempertahankan pengajuan/persetujuan, 27 tes lulus; kamar, kriteria dan akses uji dibersihkan.

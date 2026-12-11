@@ -12,6 +12,10 @@ export interface CleaningCriterionSnapshot {
   points: number;
 }
 
+export function cleaningCriterionCleaner(checked: boolean, cleanerName: string | null | undefined): string | null {
+  return checked ? cleanerName?.trim() || null : null;
+}
+
 export const MAX_CRITERION_NAME_LENGTH = 100;
 export const MAX_CRITERION_POINTS = 100000;
 
