@@ -16,6 +16,15 @@ export function cleaningCriterionCleaner(checked: boolean, cleanerName: string |
   return checked ? cleanerName?.trim() || null : null;
 }
 
+export function cleaningWorkCriteria(criteria: readonly CleaningPointCriterion[], rework: unknown): CleaningCriterionSnapshot[] {
+  const remaining = parseCleaningCriteriaSnapshot(rework);
+  return remaining.length ? remaining : [...criteria];
+}
+
+export function allReworkSelected(rework: unknown, selectedIds: readonly string[]): boolean {
+  return parseCleaningCriteriaSnapshot(rework).every(item => selectedIds.includes(item.id));
+}
+
 export const MAX_CRITERION_NAME_LENGTH = 100;
 export const MAX_CRITERION_POINTS = 100000;
 

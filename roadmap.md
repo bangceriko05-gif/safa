@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Belum Bersih memilih kriteria kotor saja; bagian bersih tetap tersimpan, petugas hanya mengulang pilihan pemeriksa. Alur nyata akun uji: pilih Kamar Mandi, reload tetap menyimpan Make Up Room, ajukan ulang hanya Kamar Mandi, konfirmasi menghasilkan dua kriteria dan 1,5 poin; 27 tes lulus, tanpa error halaman. Kamar, kriteria, status dan akses uji dibersihkan.
+
 - [x] Tambahkan Belum Bersih pada pengajuan konfirmasi; Kotor kembali ke proses petugas semula, poin nol dan nama pemeriksa tersimpan. Alur nyata kamar uji, reload, pengajuan ulang, kriteria kosong dan tampilan HP terverifikasi; User ditolak melalui RPC maupun perubahan langsung, 20 tes lulus, build OK; kamar/kriteria/status uji dihapus.
 
 - [x] Tampilkan nama pengguna pada kriteria yang dicentang, pengajuan konfirmasi, dan rincian kamar selesai. Centang/hapus centang, simpan, reload, dan konfirmasi pada kamar uji mempertahankan nama petugas; 23 tes lulus, build OK; kamar, kriteria, dan status uji dihapus.

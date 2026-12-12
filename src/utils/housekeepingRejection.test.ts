@@ -1,5 +1,25 @@
 import { expect, test } from 'bun:test';
 import { housekeepingRooms, cleaningTabStage } from './housekeeping';
+import { allReworkSelected, cleaningWorkCriteria, sumCleaningPoints } from './cleaningPoints';
+
+const criteria = [
+  { id: 'bathroom', store_id: 'outlet', name: 'Kamar mandi', points: 0.5, sort_order: 0 },
+  { id: 'room', store_id: 'outlet', name: 'Make up room', points: 1, sort_order: 1 },
+];
+
+test('only the dirty criterion selected by the inspector needs rework', () => {
+  expect(cleaningWorkCriteria(criteria, [criteria[0]]).map(item => item.name)).toEqual(['Kamar mandi']);
+});
+
+test('all requested rework must be manually selected before resubmission', () => {
+  expect(allReworkSelected([criteria[0]], [])).toBe(false);
+  expect(allReworkSelected([criteria[0]], ['room'])).toBe(false);
+  expect(allReworkSelected([criteria[0]], ['bathroom'])).toBe(true);
+});
+
+test('already clean criteria retain their original points after selected rework', () => {
+  expect(sumCleaningPoints([criteria[1], ...cleaningWorkCriteria(criteria, [criteria[0]])])).toBe(1.5);
+});
 
 test('Belum Bersih remains Kotor and returns to the original cleaners process with the inspector recorded', () => {
   const [room] = housekeepingRooms([{
