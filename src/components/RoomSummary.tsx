@@ -1,3 +1,4 @@
+import RoomReadyApprovalDialog from "@/components/RoomReadyApprovalDialog";
 import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
 import AnkaLoader from "@/components/AnkaLoader";
 import { useRoomStatusRealtime } from '@/hooks/useRoomStatusRealtime';
@@ -355,57 +356,8 @@ export default function RoomSummary({ selectedDate }: RoomSummaryProps) {
     setDialogOpen(true);
   };
 
-  const handleSetRoomReady = async (roomId: string, roomName: string, skipConfirmation = false) => {
-    if (!skipConfirmation) {
-      setConfirmReadyRoom({ roomId, roomName });
-      return;
-    }
-    
-    try {
-      const todayStr = format(selectedDate, "yyyy-MM-dd");
-      
-      // Get current user for updated_by
-      const { data: { user } } = await supabase.auth.getUser();
-
-      // Update room_daily_status to "Aktif" (this is the source of truth for dirty rooms)
-      const { error: dailyError } = await supabase
-        .from("room_daily_status")
-        .upsert({
-          room_id: roomId,
-          date: todayStr,
-          status: "Aktif",
-          updated_by: user?.id || null,
-          updated_at: new Date().toISOString(),
-        }, { onConflict: "room_id,date" });
-
-      if (dailyError) throw dailyError;
-
-      // Also ensure room base status is Aktif
-      await supabase
-        .from("rooms")
-        .update({ status: "Aktif" })
-        .eq("id", roomId);
-
-      await logActivity({
-        actionType: 'updated',
-        entityType: 'Room',
-        entityId: roomId,
-        description: `Mengubah status kamar ${roomName} menjadi Ready/Aktif`,
-      });
-
-      toast.success(`Kamar ${roomName} sudah Ready`);
-      fetchData();
-      window.dispatchEvent(new CustomEvent("booking-changed"));
-    } catch (error: any) {
-      toast.error("Gagal mengubah status kamar");
-      console.error(error);
-    }
-  };
-
-  const handleConfirmReady = async () => {
-    if (!confirmReadyRoom) return;
-    await handleSetRoomReady(confirmReadyRoom.roomId, confirmReadyRoom.roomName, true);
-    setConfirmReadyRoom(null);
+  const handleSetRoomReady = (roomId: string, roomName: string) => {
+    setConfirmReadyRoom({ roomId, roomName });
   };
 
   const getDialogTitle = () => {
@@ -748,23 +700,7 @@ export default function RoomSummary({ selectedDate }: RoomSummaryProps) {
         </DialogContent>
       </Dialog>
 
-      {/* Housekeeping Confirmation Dialog */}
-      <AlertDialog open={!!confirmReadyRoom} onOpenChange={() => setConfirmReadyRoom(null)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Konfirmasi Housekeeping</AlertDialogTitle>
-            <AlertDialogDescription>
-              Apakah Anda yakin kamar <strong>{confirmReadyRoom?.roomName}</strong> sudah selesai di-housekeeping dan siap digunakan?
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Tidak</AlertDialogCancel>
-            <AlertDialogAction onClick={handleConfirmReady} className="bg-green-600 hover:bg-green-700">
-              Ya, Sudah Ready
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <RoomReadyApprovalDialog room={confirmReadyRoom} date={format(selectedDate, "yyyy-MM-dd")} onClose={() => setConfirmReadyRoom(null)} onSaved={() => { void fetchData(); }} />
     </>
   );
 }

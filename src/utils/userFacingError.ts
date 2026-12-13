@@ -20,7 +20,7 @@ export function userFacingError(error: unknown, fallback = DEFAULT_MESSAGE): str
   }
   if (/sudah memiliki akses/.test(text)) return "Pengguna dengan email ini sudah memiliki akses ke outlet ini.";
   if (/email_exists|already.*registered|email.*sudah terdaftar|duplicate key|23505/.test(text)) return "Email atau data ini sudah terdaftar. Periksa pengguna yang sudah ada sebelum menambahkan lagi.";
-  if (/invalid login credentials/.test(text)) return "Email atau password salah. Periksa kembali keduanya.";
+  if (/invalid login credentials|email atau password salah/.test(text)) return "Email atau password salah. Periksa kembali keduanya.";
   if (/email.*not confirmed/.test(text)) return "Email belum dikonfirmasi. Buka email konfirmasi sebelum masuk.";
   if (/invalid.*email|email.*invalid/.test(text)) return "Alamat email tidak valid. Periksa penulisannya, lalu coba lagi.";
   if (/not authenticated|authorization|invalid token|jwt|session.*expired/.test(text)) return "Sesi Anda sudah berakhir. Silakan masuk kembali, lalu ulangi proses ini.";

@@ -1,3 +1,4 @@
+import RoomReadyApprovalDialog from "@/components/RoomReadyApprovalDialog";
 import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
 import AnkaLoader from "@/components/AnkaLoader";
 import { useRoomStatusRealtime } from '@/hooks/useRoomStatusRealtime';
@@ -891,9 +892,9 @@ export default function ScheduleTable({
     }
   };
 
-  const handleRoomStatusChange = async (roomId: string, newStatus: string, skipConfirmation = false) => {
+  const handleRoomStatusChange = async (roomId: string, newStatus: string) => {
     // If changing to Ready/Aktif and not skipping confirmation, show dialog
-    if (newStatus === "Aktif" && !skipConfirmation) {
+    if (newStatus === "Aktif") {
       const room = rooms.find((r) => r.id === roomId);
       setConfirmReadyRoom({ roomId, roomName: room?.name || "Unknown" });
       return;
@@ -904,22 +905,6 @@ export default function ScheduleTable({
       const dateStr = format(selectedDate, "yyyy-MM-dd");
       const { data: { user } } = await supabase.auth.getUser();
 
-      if (newStatus === "Aktif") {
-        // Instead of deleting, update with status Aktif to track who set it ready
-        const { error } = await supabase
-          .from("room_daily_status")
-          .upsert(
-            {
-              room_id: roomId,
-              date: dateStr,
-              status: "Aktif",
-              updated_by: user?.id,
-            },
-            { onConflict: "room_id,date" }
-          );
-
-        if (error) throw error;
-      } else {
         const { error } = await supabase
           .from("room_daily_status")
           .upsert(
@@ -933,7 +918,6 @@ export default function ScheduleTable({
           );
 
         if (error) throw error;
-      }
 
       await logActivity({
         actionType: 'updated',
@@ -951,11 +935,7 @@ export default function ScheduleTable({
     }
   };
 
-  const handleConfirmReady = async () => {
-    if (!confirmReadyRoom) return;
-    await handleRoomStatusChange(confirmReadyRoom.roomId, "Aktif", true);
-    setConfirmReadyRoom(null);
-  };
+
 
   // Check if a slot is the start of a booking (minute-based, supports 30-min slots)
   const isBookingStart = (roomId: string, time: string) => {
@@ -1722,23 +1702,7 @@ export default function ScheduleTable({
         </AlertDialogContent>
       </AlertDialog>
 
-      {/* Housekeeping Confirmation Dialog */}
-      <AlertDialog open={!!confirmReadyRoom} onOpenChange={() => setConfirmReadyRoom(null)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Konfirmasi Housekeeping</AlertDialogTitle>
-            <AlertDialogDescription>
-              Apakah Anda yakin kamar <strong>{confirmReadyRoom?.roomName}</strong> sudah selesai di-housekeeping dan siap digunakan?
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Tidak</AlertDialogCancel>
-            <AlertDialogAction onClick={handleConfirmReady} className="bg-green-600 hover:bg-green-700">
-              Ya, Sudah Ready
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <RoomReadyApprovalDialog room={confirmReadyRoom} date={format(selectedDate, "yyyy-MM-dd")} onClose={() => setConfirmReadyRoom(null)} onSaved={() => { void fetchRoomDailyStatus(); }} />
 
       {/* Check-In Deposit Popup */}
       <CancelBookingDialog

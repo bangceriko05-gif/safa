@@ -4267,6 +4267,17 @@ export type Database = {
         }
         Returns: undefined
       }
+      approve_room_ready_password: {
+        Args: {
+          p_actor_id: string
+          p_cleaner_id: string
+          p_criteria_ids: string[]
+          p_date: string
+          p_reviewer_id: string
+          p_room_id: string
+        }
+        Returns: number
+      }
       check_and_expire_booking_request: {
         Args: { p_request_id: string }
         Returns: boolean

@@ -1,3 +1,4 @@
+import RoomReadyApprovalDialog from "@/components/RoomReadyApprovalDialog";
 import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
 import AnkaLoader from "@/components/AnkaLoader";
 import { useRoomStatusRealtime } from '@/hooks/useRoomStatusRealtime';
@@ -532,9 +533,9 @@ export default function PMSCalendar({
     }
   };
 
-  const handleRoomStatusChange = async (roomId: string, newStatus: string, date: Date, skipConfirmation = false) => {
+  const handleRoomStatusChange = async (roomId: string, newStatus: string, date: Date) => {
     // If changing to Ready/Aktif and not skipping confirmation, show dialog
-    if (newStatus === 'Aktif' && !skipConfirmation) {
+    if (newStatus === 'Aktif') {
       const room = rooms.find(r => r.id === roomId);
       setConfirmReadyRoom({ roomId, roomName: room?.name || "Unknown", date });
       return;
@@ -545,19 +546,6 @@ export default function PMSCalendar({
       const dateStr = format(date, "yyyy-MM-dd");
       const { data: { user } } = await supabase.auth.getUser();
       
-      if (newStatus === 'Aktif') {
-        // Instead of deleting, update with status Aktif to track who set it ready
-        const { error } = await supabase
-          .from("room_daily_status")
-          .upsert({
-            room_id: roomId,
-            date: dateStr,
-            status: "Aktif",
-            updated_by: user?.id,
-          }, { onConflict: 'room_id,date' });
-
-        if (error) throw error;
-      } else {
         // Insert or update the daily status
         const { error } = await supabase
           .from("room_daily_status")
@@ -569,7 +557,6 @@ export default function PMSCalendar({
           }, { onConflict: 'room_id,date' });
 
         if (error) throw error;
-      }
 
       await logActivity({
         actionType: 'updated',
@@ -587,11 +574,7 @@ export default function PMSCalendar({
     }
   };
 
-  const handleConfirmReady = async () => {
-    if (!confirmReadyRoom) return;
-    await handleRoomStatusChange(confirmReadyRoom.roomId, "Aktif", confirmReadyRoom.date, true);
-    setConfirmReadyRoom(null);
-  };
+
 
   const handleBookingStatusChange = async (bookingId: string, newStatus: string, bookingData: BookingWithAdmin) => {
     if (newStatus === "BATAL") {
@@ -1494,23 +1477,7 @@ export default function PMSCalendar({
         </AlertDialogContent>
       </AlertDialog>
 
-      {/* Housekeeping Confirmation Dialog */}
-      <AlertDialog open={!!confirmReadyRoom} onOpenChange={() => setConfirmReadyRoom(null)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Konfirmasi Housekeeping</AlertDialogTitle>
-            <AlertDialogDescription>
-              Apakah Anda yakin kamar <strong>{confirmReadyRoom?.roomName}</strong> sudah selesai di-housekeeping dan siap digunakan?
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Tidak</AlertDialogCancel>
-            <AlertDialogAction onClick={handleConfirmReady} className="bg-green-600 hover:bg-green-700">
-              Ya, Sudah Ready
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <RoomReadyApprovalDialog room={confirmReadyRoom} date={format(confirmReadyRoom?.date ?? selectedDate, "yyyy-MM-dd")} onClose={() => setConfirmReadyRoom(null)} onSaved={() => { void fetchRoomDailyStatus(); }} />
 
       {/* Check-In Deposit Popup */}
       {checkInDepositPopup.bookingData && (

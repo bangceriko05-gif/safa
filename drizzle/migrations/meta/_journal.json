@@ -288,6 +288,13 @@
       "when": 1797039368675,
       "tag": "0040_housekeeping_selective_rework",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1797133136617,
+      "tag": "0041_password_approved_room_ready",
+      "breakpoints": true
     }
   ]
 }

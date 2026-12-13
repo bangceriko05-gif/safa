@@ -1,0 +1,67 @@
+import { useEffect, useState } from 'react';
+import { supabase } from '@/integrations/supabase/client';
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Input } from '@/components/ui/input';
+import { PasswordInput } from '@/components/PasswordInput';
+import AnkaLoadingIcon from '@/components/AnkaLoadingIcon';
+import { functionErrorMessage } from '@/utils/userFacingError';
+import { roomReadyApprovalSchema } from '@/utils/roomReadyApproval';
+import { formatCleaningPoints, sumCleaningPoints } from '@/utils/cleaningPoints';
+import { toast } from 'sonner';
+
+type Person = { id: string; name: string | null };
+type Criterion = { id: string; name: string; points: number };
+export default function RoomReadyApprovalDialog({ room, date, onClose, onSaved }: { room: { roomId: string; roomName: string } | null; date: string; onClose: () => void; onSaved: () => void }) {
+  const [people, setPeople] = useState<Person[]>([]);
+  const [criteria, setCriteria] = useState<Criterion[]>([]);
+  const [cleanerId, setCleanerId] = useState('');
+  const [criteriaIds, setCriteriaIds] = useState<string[]>([]);
+  const [reviewerEmail, setReviewerEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  useEffect(() => {
+    let active = true;
+    setCleanerId(''); setCriteriaIds([]); setPassword(''); setReviewerEmail(''); setPeople([]); setCriteria([]); setError('');
+    if (!room) return;
+    setLoading(true);
+    void (async () => {
+      try {
+        const { data, error: failure } = await supabase.functions.invoke('approve-room-ready', { body: { action: 'options', roomId: room.roomId } });
+        if (!active) return;
+        if (failure || data?.error) { setError(await functionErrorMessage(failure, data, 'Pilihan petugas belum bisa dimuat. Tutup dan coba kembali.')); return; }
+        setPeople(data.people); setCriteria(data.criteria); setReviewerEmail(data.reviewerEmail);
+      } catch { if (active) setError('Pilihan petugas belum bisa dimuat. Periksa koneksi dan coba kembali.'); }
+      finally { if (active) setLoading(false); }
+    })();
+    return () => { active = false; };
+  }, [room?.roomId]);
+  const submit = async () => {
+    if (!room || saving) return;
+    const parsed = roomReadyApprovalSchema.safeParse({ cleanerId, criteriaIds, reviewerEmail, password });
+    if (!parsed.success) { setError(parsed.error.issues[0]?.message ?? 'Lengkapi pilihan pembersihan.'); return; }
+    setSaving(true); setError('');
+    try {
+      const { data, error: failure } = await supabase.functions.invoke('approve-room-ready', { body: { action: 'approve', roomId: room.roomId, date, ...parsed.data } });
+      if (failure || !data?.success) { setError(await functionErrorMessage(failure, data, 'Persetujuan belum berhasil. Periksa data dan coba kembali.')); return; }
+      toast.success(`Kamar ${room.roomName} sudah Ready · ${formatCleaningPoints(Number(data.points ?? 0))} poin untuk petugas`);
+      setPassword(''); onSaved(); onClose(); window.dispatchEvent(new CustomEvent('booking-changed'));
+    } catch { setError('Persetujuan belum berhasil. Periksa koneksi dan coba kembali.'); }
+    finally { setPassword(''); setSaving(false); }
+  };
+  return <Dialog open={Boolean(room)} onOpenChange={open => { if (!open && !saving) onClose(); }}><DialogContent className="max-h-[90dvh] overflow-y-auto"><DialogHeader><DialogTitle>Set Ready · Kamar {room?.roomName}</DialogTitle><DialogDescription>Persetujuan Admin, Leader, atau Super Admin</DialogDescription></DialogHeader>
+    {loading ? <div className="flex justify-center py-8"><AnkaLoadingIcon /></div> : <form className="space-y-4" onSubmit={event => { event.preventDefault(); void submit(); }}>
+      <div className="space-y-2"><label className="text-sm font-medium" htmlFor="ready-cleaner">Dibersihkan oleh</label><Select value={cleanerId} onValueChange={setCleanerId} disabled={saving}><SelectTrigger id="ready-cleaner" aria-label="Dibersihkan oleh"><SelectValue placeholder="Pilih petugas" /></SelectTrigger><SelectContent>{people.map(person => <SelectItem key={person.id} value={person.id}>{person.name || 'Pengguna'}</SelectItem>)}</SelectContent></Select></div>
+      <fieldset className="space-y-2" disabled={saving}><legend className="text-sm font-medium mb-2">Kriteria pembersihan</legend><div className="max-h-48 overflow-y-auto space-y-2">{criteria.map(item => <label key={item.id} className="flex items-center gap-3 border border-border rounded-md p-3 cursor-pointer"><Checkbox checked={criteriaIds.includes(item.id)} onCheckedChange={checked => setCriteriaIds(previous => checked === true ? [...previous, item.id] : previous.filter(id => id !== item.id))} aria-label={item.name} /><span className="flex-1 min-w-0 text-sm break-words">{item.name}</span><span className="text-sm text-primary shrink-0">{formatCleaningPoints(item.points)} poin</span></label>)}</div>{!criteria.length && <p className="text-sm text-muted-foreground">Belum ada kriteria pembersihan pada outlet ini.</p>}</fieldset>
+      <p className="text-sm font-semibold">Total poin petugas: {formatCleaningPoints(sumCleaningPoints(criteria.filter(item => criteriaIds.includes(item.id))))}</p>
+      <div className="space-y-2"><label htmlFor="ready-reviewer" className="text-sm font-medium">Email pemeriksa</label><Input id="ready-reviewer" type="email" autoComplete="off" value={reviewerEmail} onChange={event => setReviewerEmail(event.target.value)} disabled={saving} maxLength={255} /></div>
+      <div className="space-y-2"><label htmlFor="ready-password" className="text-sm font-medium">Password login pemeriksa</label><PasswordInput id="ready-password" autoComplete="off" value={password} onChange={event => setPassword(event.target.value)} disabled={saving} maxLength={1024} /></div>
+      {error && <p role="alert" className="text-sm text-destructive break-words">{error}</p>}
+      <div className="flex justify-end gap-2"><Button type="button" variant="outline" disabled={saving} onClick={onClose}>Batal</Button><Button type="submit" disabled={saving || !people.length || !criteria.length}>{saving && <AnkaLoadingIcon className="h-4 w-4 mr-2" />}Setujui &amp; Ready</Button></div>
+    </form>}
+  </DialogContent></Dialog>;
+}
