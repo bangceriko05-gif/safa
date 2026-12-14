@@ -3168,6 +3168,7 @@ export type Database = {
           cleaning_confirmed_by: string | null
           cleaning_criteria: NonNullable<Json>
           cleaning_points: number
+          cleaning_ready_requested: boolean
           cleaning_rejected_at: string | null
           cleaning_rejected_by: string | null
           cleaning_rejected_name: string | null
@@ -3189,6 +3190,7 @@ export type Database = {
           cleaning_confirmed_by?: string | null
           cleaning_criteria?: NonNullable<Json>
           cleaning_points?: number
+          cleaning_ready_requested?: boolean
           cleaning_rejected_at?: string | null
           cleaning_rejected_by?: string | null
           cleaning_rejected_name?: string | null
@@ -3209,6 +3211,7 @@ export type Database = {
           cleaning_confirmed_by?: string | null
           cleaning_criteria?: NonNullable<Json>
           cleaning_points?: number
+          cleaning_ready_requested?: boolean
           cleaning_rejected_at?: string | null
           cleaning_rejected_by?: string | null
           cleaning_rejected_name?: string | null
@@ -4321,6 +4324,18 @@ export type Database = {
             Args: { p_request_id: string; p_status?: string; p_user_id: string }
             Returns: string
           }
+      dashboard_room_ready: {
+        Args: {
+          p_action: string
+          p_actor_id: string
+          p_cleaner_id: string
+          p_criteria_ids: string[]
+          p_date: string
+          p_reviewer_id: string
+          p_room_id: string
+        }
+        Returns: number
+      }
       delete_managed_user: {
         Args: {
           p_actor_id: string

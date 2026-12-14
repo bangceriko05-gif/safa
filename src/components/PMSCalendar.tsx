@@ -120,7 +120,7 @@ export default function PMSCalendar({
   });
   // Date-specific room status (from room_daily_status table)
   const [roomDailyStatus, setRoomDailyStatus] = useState<Record<string, string>>({});
-  const [roomDailyStatusData, setRoomDailyStatusData] = useState<Record<string, { status: string; updated_by_name?: string }>>({});
+  const [roomDailyStatusData, setRoomDailyStatusData] = useState<Record<string, { status: string; pending?: boolean; updated_by_name?: string }>>({});
   const [updatingStatus, setUpdatingStatus] = useState<string | null>(null);
   // Room deposits - map roomId -> true if has active deposit
   const [roomDeposits, setRoomDeposits] = useState<Set<string>>(new Set());
@@ -352,7 +352,7 @@ export default function PMSCalendar({
 
       const { data, error } = await supabase
         .from("room_daily_status")
-        .select("room_id, date, status, updated_by")
+        .select("room_id, date, status, updated_by, cleaning_submitted_at, cleaning_confirmed_at")
         .gte("date", startDate)
         .lte("date", endDate);
 
@@ -375,12 +375,13 @@ export default function PMSCalendar({
 
       // Create a map: "roomId-date" -> status
       const statusMap: Record<string, string> = {};
-      const dataMap: Record<string, { status: string; updated_by_name?: string }> = {};
+      const dataMap: Record<string, { status: string; pending?: boolean; updated_by_name?: string }> = {};
       data?.forEach((item) => {
         const key = `${item.room_id}-${item.date}`;
         statusMap[key] = item.status;
         dataMap[key] = {
           status: item.status,
+          pending: Boolean(item.cleaning_submitted_at && !item.cleaning_confirmed_at),
           updated_by_name: item.updated_by ? userNames[item.updated_by] : undefined,
         };
       });
@@ -392,7 +393,7 @@ export default function PMSCalendar({
   };
 
   // Helper to get room status data for a specific date
-  const getRoomStatusDataForDate = (roomId: string, date: Date): { status: string; updated_by_name?: string } | null => {
+  const getRoomStatusDataForDate = (roomId: string, date: Date): { status: string; pending?: boolean; updated_by_name?: string } | null => {
     const dateStr = format(date, "yyyy-MM-dd");
     return roomDailyStatusData[`${roomId}-${dateStr}`] || null;
   };
@@ -1407,7 +1408,7 @@ export default function PMSCalendar({
                                   onClick={() => handleRoomStatusChange(room.id, "Aktif", date)}
                                   title="Klik untuk set Ready"
                                 >
-                                  <span className="text-destructive font-semibold text-xs group-hover:hidden">Kotor</span>
+                                  <span className="text-destructive font-semibold text-xs group-hover:hidden">{dailyStatusData?.pending ? "Proses" : "Kotor"}</span>
                                   <span className="text-primary font-semibold text-xs hidden group-hover:inline">Set Ready</span>
                                 </Button>
                               ) : !isBlocked && hasPermission("create_bookings") ? (

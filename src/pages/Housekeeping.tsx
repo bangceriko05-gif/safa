@@ -17,6 +17,8 @@ import { logActivity } from '@/utils/activityLogger';
 import { toast } from 'sonner';
 import { type ViewedUserProfile } from '@/utils/userProfileAccess';
 import CleaningProfileView from '@/components/CleaningProfileView';
+import { isReadyApprover } from '@/utils/roomReadyApproval';
+import { functionErrorMessage } from '@/utils/userFacingError';
 import CleaningCriteriaDetails from '@/components/CleaningCriteriaDetails';
 import { profileInitials } from '@/utils/cleaningProfile';
 import { allReworkSelected, cleaningWorkCriteria, cleaningCriterionCleaner, formatCleaningPoints, sumCleaningPoints, type CleaningPointCriterion, parseCleaningCriteriaSnapshot } from '@/utils/cleaningPoints';
@@ -36,6 +38,7 @@ export default function Housekeeping({ viewedProfile, onBack }: { viewedProfile?
   const [profile, setProfile] = useState({ name: '', email: '' });
   const [roleLabel, setRoleLabel] = useState('');
   const [reviewer, setReviewer] = useState(false);
+  const [readyReviewer, setReadyReviewer] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const [stage, setStage] = useState<CleaningStage>('dirty');
   const [search, setSearch] = useState('');
@@ -73,7 +76,7 @@ export default function Housekeeping({ viewedProfile, onBack }: { viewedProfile?
       const user = error ? null : data.user;
       setProfile({ name: '', email: user?.email ?? '' });
       setRoleLabel('');
-      setReviewer(false);
+      setReviewer(false); setReadyReviewer(false);
       if (user) {
         const [accountResult, rolesResult, superAdminResult] = await Promise.all([
           supabase.from('profiles').select('name,email').eq('id', user.id).maybeSingle(),
@@ -82,6 +85,7 @@ export default function Housekeeping({ viewedProfile, onBack }: { viewedProfile?
         ]);
         if (active && request === revision) {
           const account = accountResult.data;
+          setReadyReviewer(isReadyApprover(rolesResult.error ? [] : (rolesResult.data ?? []).map(row => row.role), superAdminResult.data === true));
           setReviewer(canConfirmCleaning(rolesResult.error ? [] : (rolesResult.data ?? []).map(row => row.role), superAdminResult.data === true));
           setProfile({ name: account?.name ?? '', email: account?.email || user.email || '' });
           const labels: Record<string, string> = { admin: 'Admin', leader: 'Leader', owner: 'Owner', akuntan: 'Akuntan', user: 'User', cashier: 'Kasir', kasir: 'Kasir', staff: 'Staff', super_admin: 'Super Admin' };
@@ -95,7 +99,7 @@ export default function Housekeeping({ viewedProfile, onBack }: { viewedProfile?
         setUserId(null);
         setProfile({ name: '', email: '' });
         setRoleLabel('');
-      setReviewer(false);
+      setReviewer(false); setReadyReviewer(false);
         setAuthLoaded(true);
       } else {
         setTimeout(() => { if (active) void validateUser(); }, 0);
@@ -116,7 +120,7 @@ export default function Housekeeping({ viewedProfile, onBack }: { viewedProfile?
       const statuses: HousekeepingStatus[] = [];
       if (rooms?.length) {
         for (let offset = 0; ; offset += 1000) {
-          const result = await supabase.from('room_daily_status').select('*').in('room_id', rooms.map(room => room.id)).eq('date', today).order('date', { ascending: false }).order('id').range(offset, offset + 999);
+          const result = await supabase.from('room_daily_status').select('*').in('room_id', rooms.map(room => room.id)).or(`date.eq.${today},and(cleaning_ready_requested.eq.true,status.eq.Kotor,cleaning_confirmed_at.is.null)`).order('date', { ascending: false }).order('id').range(offset, offset + 999);
           if (result.error) throw result.error;
           statuses.push(...(result.data ?? []));
           if ((result.data?.length ?? 0) < 1000) break;
@@ -199,7 +203,7 @@ export default function Housekeeping({ viewedProfile, onBack }: { viewedProfile?
       setUserId(null);
       setProfile({ name: '', email: '' });
       setRoleLabel('');
-      setReviewer(false);
+      setReviewer(false); setReadyReviewer(false);
       navigate('/auth?next=%2Fprofil', { replace: true });
       toast.success('Berhasil logout');
     } catch (error) {
@@ -222,9 +226,16 @@ export default function Housekeeping({ viewedProfile, onBack }: { viewedProfile?
         const { error } = await supabase.rpc('reject_housekeeping_criteria', { p_status_id: id, p_criteria_ids: selectedCriteriaIds });
         if (error) throw error;
       } else if (command === 'approve') {
-        const { data: earned, error } = await supabase.rpc('confirm_housekeeping', { p_status_id: id });
-        if (error) throw error;
-        awardedPoints = Number(earned ?? 0);
+        const task = data?.tasks.find(item => item.id === id);
+        if (task?.cleaning_ready_requested) {
+          const { data: result, error } = await supabase.functions.invoke('approve-room-ready', { body: { action: 'confirm', roomId: task.room_id, date: task.date } });
+          if (error || !result?.success) throw new Error(await functionErrorMessage(error, result, 'Konfirmasi belum berhasil. Coba kembali.'));
+          awardedPoints = Number(result.points ?? 0);
+        } else {
+          const { data: earned, error } = await supabase.rpc('confirm_housekeeping', { p_status_id: id });
+          if (error) throw error;
+          awardedPoints = Number(earned ?? 0);
+        }
       } else {
         const { data: earned, error } = await supabase.rpc('complete_housekeeping_with_criteria', {
           p_status_id: id,
@@ -236,11 +247,11 @@ export default function Housekeeping({ viewedProfile, onBack }: { viewedProfile?
       await queryClient.cancelQueries({ queryKey: key });
       const result = await refetch();
       if (result.error) throw result.error;
-      const saved = result.data?.tasks.find(task => task.id === id || (task.room_id === data?.tasks.find(task => task.id === id)?.room_id));
-      if (saved?.stage !== (command === 'start' || command === 'reject' ? 'process' : command === 'complete' ? 'confirmation' : 'done')) throw new Error('Status changed');
+      const saved = result.data?.tasks.find(task => task.id === id);
+      if (!(command === 'approve' && data?.tasks.find(task => task.id === id)?.cleaning_ready_requested && !saved) && saved?.stage !== (command === 'start' || command === 'reject' ? 'process' : command === 'complete' ? 'confirmation' : 'done')) throw new Error('Status changed');
       void queryClient.invalidateQueries({ queryKey: ['cleaning-profile-history', currentStore.id] });
       const pointsSuffix = command === 'approve' && awardedPoints > 0 ? ` (+${formatCleaningPoints(awardedPoints)} poin)` : '';
-      void logActivity({ actionType: 'updated', entityType: 'Room', entityId: saved.room_id, storeId: currentStore.id, description: `${command === 'reject' ? 'Memeriksa Belum Bersih dan mengembalikan proses pembersihan' : command === 'start' ? 'Mulai membersihkan' : command === 'complete' ? 'Mengajukan konfirmasi pembersihan' : 'Mengonfirmasi pembersihan'} kamar ${name}${pointsSuffix}` });
+      void logActivity({ actionType: 'updated', entityType: 'Room', entityId: saved?.room_id ?? data?.tasks.find(task => task.id === id)?.room_id, storeId: currentStore.id, description: `${command === 'reject' ? 'Memeriksa Belum Bersih dan mengembalikan proses pembersihan' : command === 'start' ? 'Mulai membersihkan' : command === 'complete' ? 'Mengajukan konfirmasi pembersihan' : 'Mengonfirmasi pembersihan'} kamar ${name}${pointsSuffix}` });
       setStage(command === 'start' || command === 'reject' ? cleaningTabStage('process', reviewer) : command === 'complete' ? cleaningTabStage('confirmation', reviewer) : 'done');
       toast.success(command === 'reject' ? `Kamar ${name} belum bersih dan kembali ke proses pembersihan` : command === 'start' ? `Pembersihan kamar ${name} dimulai` : command === 'complete' ? `Kamar ${name} menunggu konfirmasi` : `Pembersihan kamar ${name} dikonfirmasi${pointsSuffix}`);
       window.dispatchEvent(new CustomEvent('booking-changed'));
@@ -356,7 +367,7 @@ export default function Housekeeping({ viewedProfile, onBack }: { viewedProfile?
         {visible.map(task => {
           const room = data?.rooms.find(room => room.id === task.room_id);
           const person = data?.names.get(task.stage === 'done' ? task.updated_by ?? '' : task.cleaning_started_by ?? '');
-          const canAct = !viewedProfile && (task.stage === 'dirty' || (task.stage === 'process' && task.cleaning_started_by === userId) || (task.stage === 'confirmation' && reviewer));
+          const canAct = !viewedProfile && (task.stage === 'dirty' || (task.stage === 'process' && task.cleaning_started_by === userId) || (task.stage === 'confirmation' && (task.cleaning_ready_requested ? readyReviewer : reviewer)));
           return <article key={task.id} className="bg-card border border-border rounded-lg p-4 sm:p-5 flex flex-wrap sm:flex-nowrap items-center gap-4 shadow-sm">
             <div className={`self-stretch w-1.5 shrink-0 rounded-full ${task.stage === 'done' ? 'bg-success' : task.stage !== 'dirty' ? 'bg-occupancy-low' : 'bg-destructive'}`} />
             <div className="min-w-0 flex-1">
@@ -364,6 +375,7 @@ export default function Housekeeping({ viewedProfile, onBack }: { viewedProfile?
               <h3 className="text-2xl sm:text-3xl font-bold break-words mt-1">{room?.name}</h3>
               <div className="text-xs sm:text-sm mt-2 flex items-start gap-1.5 text-muted-foreground"><Clock className="h-4 w-4 shrink-0 mt-0.5" /><span>{task.stage === 'done' ? 'Dikonfirmasi' : task.stage === 'confirmation' ? 'Diajukan' : task.stage === 'process' ? 'Mulai' : 'Ditandai kotor'} {timeLabel(task.stage === 'confirmation' ? task.cleaning_submitted_at ?? task.updated_at : task.stage === 'process' ? task.cleaning_started_at ?? task.updated_at : task.updated_at)} WIB</span></div>
               {person && <p className="text-xs text-muted-foreground mt-1 break-words">Petugas: {person}</p>}
+              {task.cleaning_ready_requested && <p className="text-xs text-primary mt-1">Set Ready · {task.date} · {task.stage === 'done' ? 'Disetujui' : 'Proses'}</p>}
               {task.cleaning_rejected_at && <p className="text-xs text-destructive mt-1 break-words">Diperiksa oleh: {task.cleaning_rejected_name || 'Penanggung jawab'} · Belum Bersih · {timeLabel(task.cleaning_rejected_at)} WIB</p>}
               {parseCleaningCriteriaSnapshot(task.cleaning_rework_criteria).map(item => <p key={`rework-${item.id}`} className="text-xs text-destructive mt-1 break-words">Perlu dibersihkan ulang: {item.name}</p>)}
               {task.cleaning_confirmed_by && <p className="text-xs text-muted-foreground mt-1 break-words">Dikonfirmasi oleh: {data?.names.get(task.cleaning_confirmed_by) || 'Penanggung jawab'}</p>}
@@ -376,7 +388,7 @@ export default function Housekeeping({ viewedProfile, onBack }: { viewedProfile?
             </div>
             <div className="flex flex-wrap gap-2 max-w-full shrink-0">
             {!canAct && task.stage !== 'dirty' && <Button variant="outline" className="h-11" onClick={() => setConfirm({ id: task.id, name: room?.name ?? '', readOnly: true })}>Rincian Pembersihan</Button>}
-            {task.stage === 'confirmation' && reviewer && !viewedProfile && <Button variant="outline" disabled={Boolean(busy)} className="h-11 text-destructive" onClick={() => { setSelectedCriteriaIds([]); setConfirm({ id: task.id, name: room?.name ?? '', reject: true }); }}><Undo2 className="h-4 w-4 mr-2" />Belum Bersih</Button>}
+            {task.stage === 'confirmation' && reviewer && task.date === today && !task.cleaning_ready_requested && !viewedProfile && <Button variant="outline" disabled={Boolean(busy)} className="h-11 text-destructive" onClick={() => { setSelectedCriteriaIds([]); setConfirm({ id: task.id, name: room?.name ?? '', reject: true }); }}><Undo2 className="h-4 w-4 mr-2" />Belum Bersih</Button>}
             {task.stage === 'done' ? <span className="inline-flex items-center gap-2 text-success font-semibold"><Check className="h-5 w-5" />Bersih</span> : canAct && <Button disabled={Boolean(busy)} variant={task.stage === 'dirty' ? 'destructive' : 'default'} className="h-11 max-w-full shrink-0" onClick={() => task.stage === 'dirty' ? void action(task.id, room?.name ?? '', 'start') : task.stage === 'confirmation' ? setConfirm({ id: task.id, name: room?.name ?? '', approve: true }) : openCompleteConfirm(task.id, room?.name ?? '')}>
               {busy === task.id ? <AnkaLoadingIcon className="h-4 w-4 mr-2" /> : <Brush className="h-4 w-4 mr-2" />}{task.stage === 'dirty' ? 'Mulai Bersihkan' : task.stage === 'confirmation' ? 'Konfirmasi' : 'Selesai Bersihkan'}
             </Button>}

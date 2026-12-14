@@ -43,7 +43,7 @@ export function housekeepingSoundForChange(
   today: string,
   reviewer: boolean,
 ): HousekeepingSoundKind | null {
-  if (next.date !== today || next.status !== 'Kotor') return null;
+  if ((next.date !== today && !next.cleaning_ready_requested) || next.status !== 'Kotor') return null;
   const previous = previousRows.find(row => row.room_id === next.room_id);
 
   if (next.cleaning_submitted_at) {

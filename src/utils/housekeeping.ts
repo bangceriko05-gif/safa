@@ -11,6 +11,7 @@ export interface HousekeepingStatus {
   cleaning_submitted_by?: string | null;
   cleaning_confirmed_at?: string | null;
   cleaning_confirmed_by?: string | null;
+  cleaning_ready_requested?: boolean;
   cleaning_criteria?: unknown;
   cleaning_rework_criteria?: unknown;
   cleaning_rejected_at?: string | null;
@@ -41,9 +42,10 @@ export function housekeepingRooms(rows: HousekeepingStatus[], today: string) {
   for (const row of rows) {
     // Match the calendar and room summary: dirtiness belongs to its saved day.
     // A historical dirty cell must not override today's Ready/default state.
-    if (row.date !== today) continue;
-    const previous = latest.get(row.room_id);
-    if (!previous || row.date > previous.date || (row.date === previous.date && row.updated_at > previous.updated_at)) latest.set(row.room_id, row);
+    if (row.date !== today && !(row.cleaning_ready_requested && row.status === 'Kotor' && row.cleaning_submitted_at && !row.cleaning_confirmed_at)) continue;
+    const key = `${row.room_id}:${row.date}`;
+    const previous = latest.get(key);
+    if (!previous || row.date > previous.date || (row.date === previous.date && row.updated_at > previous.updated_at)) latest.set(key, row);
   }
   return [...latest.values()].flatMap(row => {
     let stage: CleaningStage;

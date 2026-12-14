@@ -1,10 +1,16 @@
 import { z } from 'zod';
-export const roomReadyApprovalSchema = z.object({
+export const roomReadySelectionSchema = z.object({
   cleanerId: z.string().uuid('Pilih petugas yang membersihkan.'),
   criteriaIds: z.array(z.string().uuid()).min(1, 'Pilih minimal satu kriteria pembersihan.').max(100),
+});
+export const roomReadyApprovalSchema = roomReadySelectionSchema.extend({
   reviewerEmail: z.string().trim().email('Isi email pemeriksa yang valid.').max(255),
   password: z.string().min(1, 'Isi password login pemeriksa.').max(1024),
 });
 export function isReadyApprover(roles: readonly string[], isSuperAdmin = false): boolean {
   return isSuperAdmin || roles.includes('admin') || roles.includes('leader');
+}
+
+export function validateRoomReadySelection(values: unknown, action: 'submit' | 'approve', canApprove: boolean) {
+  return (action === 'submit' || canApprove ? roomReadySelectionSchema : roomReadyApprovalSchema).safeParse(values);
 }

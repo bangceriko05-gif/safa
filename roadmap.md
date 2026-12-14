@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Set Ready tanggal lampau dan Kirim Konfirmasi: pengajuan tanggal 12/13 Desember tampil Proses untuk User dan Konfirmasi untuk pemeriksa pada 14 Desember; Admin/Leader menyetujui tanpa password, tersimpan Ready dengan 0,5 poin. User tanpa password ditolak untuk persetujuan langsung oleh formulir dan server, tetapi berhasil Kirim Konfirmasi; RPC langsung dan pemalsuan penanda ditolak. 49 tes lulus, tampilan HP diperiksa; kamar, kriteria, status, role dan akses uji dibersihkan. Super Admin memakai jalur identitas terverifikasi yang sama, bukan akun nyata yang diambil alih.
+
 - [x] Set Ready memakai pilihan petugas/kriteria manual dan persetujuan email/password Admin, Leader atau Super Admin pada kalender/ringkasan/jadwal. Akun uji terverifikasi: password salah tetap Kotor/0 poin; password Leader benar menjadi Ready dengan petugas terpilih, pemeriksa berbeda, 0,5 poin, dan rincian tetap terbaca setelah reload. RPC tanpa password dan update langsung Kotor ke Ready ditolak; tampilan HP diperiksa, 37 tes lulus; kamar/kriteria/pemeriksa/akses uji dihapus melalui sesi akun uji.
 
 - [x] Tampilkan kriteria bersih yang dipertahankan, nama petugas dan poin per kriteria pada popup ulang serta rincian semua akun tanpa mengubah hak tindakan atau poin tersimpan. Akun uji terverifikasi setelah reload: Make Up Room, Dibersihkan oleh Abi Uji, Point Abi Uji 0,5 tetap muncul bersama Kamar Mandi yang perlu diulang; rincian selesai menampilkan kedua kriteria, total 1 poin. 27 tes lulus, tanpa error halaman; data uji dibersihkan.

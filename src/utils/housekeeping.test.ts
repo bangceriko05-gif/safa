@@ -57,3 +57,14 @@ describe('Housekeeping room lifecycle', () => {
     expect(jakartaDate(new Date('2026-11-22T17:01:00Z'))).toBe('2026-11-23');
   });
 });
+test('dashboard Ready request on December 13 stays in confirmation on December 14', () => {
+  const pending = { ...row, date: '2026-12-13', cleaning_ready_requested: true, cleaning_submitted_at: '2026-12-14T01:00:00Z' };
+  const task = housekeepingRooms([pending], '2026-12-14')[0];
+  expect(task?.date).toBe('2026-12-13'); expect(task?.stage).toBe('confirmation');
+  expect(cleaningTabStage(task?.stage ?? 'done', false)).toBe('process');
+  expect(cleaningTabStage(task?.stage ?? 'done', true)).toBe('confirmation');
+});
+test('a historical Ready request never overrides todays separate room status', () => {
+ const rows = [{ ...row, date: '2026-12-13', cleaning_ready_requested: true, cleaning_submitted_at: '2026-12-14T01:00:00Z' }, { ...row, id: 'today', date: '2026-12-14' }];
+ expect(housekeepingRooms(rows, '2026-12-14').map(task => task.date)).toEqual(['2026-12-13', '2026-12-14']);
+});

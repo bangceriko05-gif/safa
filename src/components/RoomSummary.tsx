@@ -68,6 +68,8 @@ interface RoomData {
 
 interface RoomDailyStatusData {
   room_id: string;
+  cleaning_submitted_at?: string | null;
+  cleaning_confirmed_at?: string | null;
   status: string;
 }
 
@@ -643,7 +645,7 @@ export default function RoomSummary({ selectedDate }: RoomSummaryProps) {
                           variant={room.status === "Aktif" ? "default" : "destructive"}
                           className={room.status === "Aktif" ? "bg-green-500" : "bg-red-500"}
                         >
-                          {room.status}
+                          {roomDailyStatus.some(item => item.room_id === room.id && item.status === "Kotor" && item.cleaning_submitted_at && !item.cleaning_confirmed_at) ? "Proses" : room.status}
                         </Badge>
                       </TableCell>
                       {selectedCard === "kotor" && (

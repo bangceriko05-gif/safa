@@ -53,3 +53,9 @@ describe('Notification audio validation', () => {
     expect(validateNotificationSound({ name: 'kamar.pdf', size: 1000, type: 'application/pdf' })).toContain('Format audio');
   });
 });
+
+test('past-date dashboard Ready submission notifies reviewers', () => {
+ const request = { ...dirty, cleaning_ready_requested: true, cleaning_submitted_at: '2026-12-14T01:00:00Z' };
+ expect(housekeepingSoundForChange([], request, '2026-12-14', true)).toBe('confirmation');
+ expect(housekeepingSoundForChange([], request, '2026-12-14', false)).toBeNull();
+});

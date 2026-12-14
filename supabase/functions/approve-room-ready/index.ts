@@ -2,9 +2,13 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { z } from 'npm:zod@3';
 
+const dateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(value => !Number.isNaN(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value);
+const selection = { roomId: z.string().uuid(), cleanerId: z.string().uuid(), criteriaIds: z.array(z.string().uuid()).min(1).max(100), date: dateSchema };
 const schema = z.discriminatedUnion('action', [
-  z.object({ action: z.literal('options'), roomId: z.string().uuid() }),
-  z.object({ action: z.literal('approve'), roomId: z.string().uuid(), cleanerId: z.string().uuid(), criteriaIds: z.array(z.string().uuid()).min(1).max(100), date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), reviewerEmail: z.string().trim().email().max(255), password: z.string().min(1).max(1024) }),
+  z.object({ action: z.literal('options'), roomId: z.string().uuid(), date: dateSchema.optional() }),
+  z.object({ action: z.literal('submit'), ...selection }),
+  z.object({ action: z.literal('approve'), ...selection, reviewerEmail: z.string().trim().email().max(255).optional(), password: z.string().min(1).max(1024).optional() }),
+  z.object({ action: z.literal('confirm'), roomId: z.string().uuid(), date: dateSchema }),
 ]);
 const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
 Deno.serve(async req => {
@@ -16,20 +20,22 @@ Deno.serve(async req => {
     const url = Deno.env.get('SUPABASE_URL') ?? '';
     const key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
     const anon = Deno.env.get('SUPABASE_ANON_KEY') ?? '';
-    // This privileged client never signs in; password checks use an isolated client.
     const admin = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
     const { data: identity, error: identityError } = await admin.auth.getUser(token);
     if (identityError || !identity.user) return reply({ error: 'Sesi Anda sudah berakhir. Silakan masuk kembali.' }, 401);
+    const actor = identity.user;
     const parsed = schema.safeParse(await req.json());
-    if (!parsed.success) return reply({ error: 'Data belum lengkap. Pilih petugas, kriteria, dan isi persetujuan.' }, 400);
+    if (!parsed.success) return reply({ error: 'Data belum lengkap. Periksa tanggal, petugas, dan kriteria.' }, 400);
     const body = parsed.data;
     const { data: room } = await admin.from('rooms').select('store_id').eq('id', body.roomId).maybeSingle();
-    if (!room) return reply({ error: 'Data belum lengkap. Kamar tidak ditemukan.' }, 404);
-    const [{ data: superActor }, { data: access }] = await Promise.all([
-      admin.rpc('is_super_admin', { _user_id: identity.user.id }),
-      admin.rpc('has_store_access', { _user_id: identity.user.id, _store_id: room.store_id }),
+    if (!room) return reply({ error: 'Kamar tidak ditemukan. Muat ulang daftar.' }, 404);
+    const [{ data: superActor }, { data: access }, { data: actorRoles }] = await Promise.all([
+      admin.rpc('is_super_admin', { _user_id: actor.id }),
+      admin.rpc('has_store_access', { _user_id: actor.id, _store_id: room.store_id }),
+      admin.from('user_roles').select('role').eq('user_id', actor.id),
     ]);
     if (superActor !== true && access !== true) return reply({ error: 'Anda tidak memiliki izin. Pilih outlet yang dapat Anda akses.' }, 403);
+    const actorCanApprove = superActor === true || (access === true && (actorRoles ?? []).some(row => row.role === 'admin' || row.role === 'leader'));
     const { data: store } = await admin.from('stores').select('is_active,subscription_end_date').eq('id', room.store_id).single();
     const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
     if (superActor !== true && (!store?.is_active || (store.subscription_end_date && store.subscription_end_date <= today))) return reply({ error: 'Anda tidak memiliki izin. Masa aktif outlet telah berakhir.' }, 403);
@@ -37,33 +43,37 @@ Deno.serve(async req => {
       const { data: accessRows, error: accessError } = await admin.from('user_store_access').select('user_id').eq('store_id', room.store_id);
       if (accessError) throw accessError;
       const ids = [...new Set((accessRows ?? []).map(row => row.user_id))];
-      const [people, criteria] = await Promise.all([
+      const [people, criteria, pending] = await Promise.all([
         ids.length ? admin.from('profiles').select('id,name').in('id', ids).order('name') : Promise.resolve({ data: [], error: null }),
         admin.from('cleaning_point_criteria').select('id,name,points').eq('store_id', room.store_id).order('sort_order'),
+        admin.from('room_daily_status').select('cleaning_ready_requested,cleaning_submitted_at,cleaning_confirmed_at,cleaning_submitted_by,cleaning_criteria').eq('room_id', body.roomId).eq('date', body.date ?? today).maybeSingle(),
       ]);
-      if (people.error || criteria.error) throw new Error('Options unavailable');
-      return reply({ people: people.data ?? [], criteria: criteria.data ?? [], reviewerEmail: identity.user.email ?? '' });
+      if (people.error || criteria.error || pending.error) throw new Error('Options unavailable');
+      const request = pending.data?.cleaning_ready_requested && pending.data.cleaning_submitted_at && !pending.data.cleaning_confirmed_at ? pending.data : null;
+      return reply({ people: people.data ?? [], criteria: criteria.data ?? [], reviewerEmail: actor.email ?? '', canApprove: actorCanApprove, pending: request });
     }
-    if (body.date !== today) return reply({ error: 'Data belum lengkap. Set Ready hanya untuk tanggal hari ini WIB.' }, 400);
-    const auth = createClient(url, anon, { auth: { persistSession: false, autoRefreshToken: false } });
-    const { data: login, error: loginError } = await auth.auth.signInWithPassword({ email: body.reviewerEmail, password: body.password });
-    if (loginError || !login.user) return reply({ error: loginError?.status === 429 ? 'Terlalu banyak percobaan. Tunggu beberapa saat, lalu coba lagi.' : 'Email atau password salah. Periksa kembali keduanya.' }, loginError?.status === 429 ? 429 : 401);
+    if (body.date > today) return reply({ error: 'Pilih tanggal hari ini atau tanggal lampau.' }, 400);
+    if (body.action === 'confirm' && !actorCanApprove) return reply({ error: 'Persetujuan hanya untuk Admin, Leader, atau Super Admin outlet ini.' }, 403);
+    let reviewerId: string | null = body.action === 'submit' ? null : actor.id;
+    let passwordClient: ReturnType<typeof createClient> | null = null;
     try {
-      const [{ data: superReviewer }, { data: roles }, { data: reviewerAccess }] = await Promise.all([
-        admin.rpc('is_super_admin', { _user_id: login.user.id }),
-        admin.from('user_roles').select('role').eq('user_id', login.user.id),
-        admin.rpc('has_store_access', { _user_id: login.user.id, _store_id: room.store_id }),
-      ]);
-      if (superReviewer !== true && !(reviewerAccess === true && (roles ?? []).some(row => row.role === 'admin' || row.role === 'leader'))) return reply({ error: 'Anda tidak memiliki izin. Persetujuan hanya untuk Admin, Leader, atau Super Admin outlet ini.' }, 403);
-      const { data: points, error } = await admin.rpc('approve_room_ready_password', { p_actor_id: identity.user.id, p_reviewer_id: login.user.id, p_room_id: body.roomId, p_cleaner_id: body.cleanerId, p_criteria_ids: [...new Set(body.criteriaIds)], p_date: body.date });
-      if (error) return reply({ error: 'Data belum lengkap. Status kamar mungkin berubah atau masih memiliki pengajuan pembersihan. Periksa Profil dan coba kembali.' }, 409);
-      const { data: saved, error: savedError } = await admin.from('room_daily_status').select('status,updated_by,cleaning_confirmed_by,cleaning_points').eq('room_id', body.roomId).eq('date', body.date).single();
-      if (savedError || saved?.status !== 'Aktif' || saved.updated_by !== body.cleanerId || saved.cleaning_confirmed_by !== login.user.id) throw new Error('Readback failed');
+      if (body.action === 'approve' && !actorCanApprove) {
+        if (!body.reviewerEmail || !body.password) return reply({ error: 'Isi email dan password login pemeriksa, atau pilih Kirim Konfirmasi.' }, 400);
+        passwordClient = createClient(url, anon, { auth: { persistSession: false, autoRefreshToken: false } });
+        const { data: login, error: loginError } = await passwordClient.auth.signInWithPassword({ email: body.reviewerEmail, password: body.password });
+        if (loginError || !login.user) return reply({ error: loginError?.status === 429 ? 'Terlalu banyak percobaan. Tunggu beberapa saat, lalu coba lagi.' : 'Email atau password salah. Periksa kembali keduanya.' }, loginError?.status === 429 ? 429 : 401);
+        reviewerId = login.user.id;
+      }
+      const { data: points, error } = await admin.rpc('dashboard_room_ready', {
+        p_actor_id: actor.id, p_reviewer_id: reviewerId, p_room_id: body.roomId,
+        p_cleaner_id: body.action === 'confirm' ? null : body.cleanerId,
+        p_criteria_ids: body.action === 'confirm' ? [] : [...new Set(body.criteriaIds)], p_date: body.date, p_action: body.action,
+      });
+      if (error) return reply({ error: 'Persetujuan atau pengajuan belum berhasil. Periksa akses pemeriksa dan status kamar, lalu coba kembali.' }, 409);
+      const { data: saved, error: savedError } = await admin.from('room_daily_status').select('id,status,updated_by,cleaning_confirmed_by,cleaning_points,cleaning_submitted_at,cleaning_submitted_by,cleaning_ready_requested').eq('room_id', body.roomId).eq('date', body.date).single();
+      const submitted = body.action === 'submit';
+      if (savedError || !saved || saved.status !== (submitted ? 'Kotor' : 'Aktif') || (!submitted && saved.cleaning_confirmed_by !== reviewerId) || (submitted && (!saved.cleaning_submitted_at || Number(saved.cleaning_points) !== 0)) || (body.action !== 'confirm' && saved.updated_by !== body.cleanerId)) throw new Error('Readback failed');
       return reply({ success: true, points, saved });
-    } finally {
-      await auth.auth.signOut({ scope: 'local' });
-    }
-  } catch {
-    return reply({ error: 'Proses belum berhasil. Periksa koneksi dan coba lagi.' }, 500);
-  }
+    } finally { if (passwordClient) await passwordClient.auth.signOut({ scope: 'local' }); }
+  } catch { return reply({ error: 'Proses belum berhasil. Periksa koneksi dan coba lagi.' }, 500); }
 });

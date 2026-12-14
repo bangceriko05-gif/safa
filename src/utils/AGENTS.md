@@ -1,5 +1,5 @@
 # Utility rules
 
-- Housekeeping reads and actions use only the current WIB date's room statuses, matching the calendar and room summary; historical dirty cells must neither override today's Ready state nor be changed by housekeeping actions.
+- Housekeeping reads and actions use only the current WIB date's room statuses, matching the calendar and room summary; historical dirty cells must not override today, except explicitly submitted dashboard Ready requests remain in confirmation across dates.
 - Cleaning profile statistics and history read paginated completed `room_daily_status` rows (`status = 'Aktif'`, `updated_by`) per outlet in WIB, keeping counts consistent with employee performance reports even above 1,000 rows.
 - Cleaning submissions snapshot only explicitly selected outlet criteria, remain Kotor with zero earned points, and require an outlet-authorized reviewer to confirm atomically; approved rows keep the cleaner in updated_by and the reviewer separately, so staff history and points never credit the reviewer. Pending submissions map to the user's Proses tab and reviewers' Konfirmasi tab.
