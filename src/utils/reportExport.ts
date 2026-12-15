@@ -623,7 +623,10 @@ export interface EmployeePerformanceExportData {
     user_name: string;
     rooms_cleaned: number;
     rooms_list: string[];
+    total_points?: number;
+    criteria?: { name: string; count: number; points: number }[];
   }[];
+  criteria?: { name: string; count: number; points: number }[];
   logs: {
     bid: string;
     customer_name: string;
@@ -633,8 +636,11 @@ export interface EmployeePerformanceExportData {
     cleaned_by: string;
     cleaned_at: string;
     turnaround_minutes: number | null;
+    points?: number;
+    criteria?: { name: string; points: number }[];
   }[];
   summary: {
+    total_points?: number;
     total_rooms_cleaned: number;
     total_employees: number;
     avg_turnaround_minutes: number;
@@ -666,16 +672,44 @@ export const exportEmployeePerformanceReport = (data: EmployeePerformanceExportD
     'Ringkasan': 'Karyawan Aktif',
     'Nilai': data.summary.total_employees,
   }, {
+    'Ringkasan': 'Total Nilai (poin)',
+    'Nilai': data.summary.total_points ?? 0,
+  }, {
     'Ringkasan': 'Rata-rata Waktu Turnaround',
     'Nilai': formatTurnaround(data.summary.avg_turnaround_minutes),
   }];
 
-  const performancesSheet = data.performances.map(p => ({
-    'Ranking': p.rank,
-    'Nama Karyawan': p.user_name,
-    'Jumlah Kamar': p.rooms_cleaned,
-    'Daftar Kamar': p.rooms_list.join(', '),
-  }));
+  for (const c of data.criteria ?? []) {
+    summarySheet.push({ 'Ringkasan': `Nilai ${c.name} (${c.count}x)`, 'Nilai': c.points });
+  }
+
+  // One column per criterion so each employee's score can be compared side by side.
+  const criteriaNames = (data.criteria ?? []).map(c => c.name);
+  const performancesSheet = data.performances.map(p => {
+    const row: Record<string, string | number> = {
+      'Ranking': p.rank,
+      'Nama Karyawan': p.user_name,
+      'Jumlah Kamar': p.rooms_cleaned,
+    };
+    for (const name of criteriaNames) {
+      row[`Nilai ${name}`] = p.criteria?.find(c => c.name.toLowerCase() === name.toLowerCase())?.points ?? 0;
+    }
+    row['Total Nilai'] = p.total_points ?? 0;
+    row['Daftar Kamar'] = p.rooms_list.join(', ');
+    return row;
+  });
+
+  const criteriaSheet: Record<string, string | number>[] = [];
+  for (const p of data.performances) {
+    for (const c of p.criteria ?? []) {
+      criteriaSheet.push({ 'Nama Karyawan': p.user_name, 'Kriteria': c.name, 'Jumlah Dikerjakan': c.count, 'Nilai': c.points });
+    }
+    criteriaSheet.push({ 'Nama Karyawan': p.user_name, 'Kriteria': 'TOTAL', 'Jumlah Dikerjakan': p.rooms_cleaned, 'Nilai': p.total_points ?? 0 });
+  }
+  for (const c of data.criteria ?? []) {
+    criteriaSheet.push({ 'Nama Karyawan': 'SEMUA KARYAWAN', 'Kriteria': c.name, 'Jumlah Dikerjakan': c.count, 'Nilai': c.points });
+  }
+  criteriaSheet.push({ 'Nama Karyawan': 'SEMUA KARYAWAN', 'Kriteria': 'TOTAL', 'Jumlah Dikerjakan': data.summary.total_rooms_cleaned, 'Nilai': data.summary.total_points ?? 0 });
 
   // Log/detail pembersihan (sesuai permintaan user)
   const logsSheet = data.logs.map(l => ({
@@ -686,13 +720,15 @@ export const exportEmployeePerformanceReport = (data: EmployeePerformanceExportD
     'No/Nama Kamar': l.room_name,
     'Dibersihkan Oleh': l.cleaned_by,
     'Dibersihkan Pada (tgl & jam)': l.cleaned_at,
+    'Kriteria': (l.criteria ?? []).map(c => `${c.name} (${c.points})`).join(', ') || '-',
+    'Nilai': l.points ?? 0,
     'Selisih Check-out → Ready': formatTurnaround(l.turnaround_minutes),
   }));
 
   // Pastikan sheet tetap dibuat walaupun data kosong (biar user selalu lihat tabnya)
   const performancesSheetSafe = performancesSheet.length
     ? performancesSheet
-    : [{ 'Ranking': '', 'Nama Karyawan': '', 'Jumlah Kamar': '', 'Daftar Kamar': '' }];
+    : [{ 'Ranking': '', 'Nama Karyawan': '', 'Jumlah Kamar': '', 'Total Nilai': '', 'Daftar Kamar': '' }];
   const logsSheetSafe = logsSheet.length
     ? logsSheet
     : [{
@@ -703,6 +739,8 @@ export const exportEmployeePerformanceReport = (data: EmployeePerformanceExportD
         'No/Nama Kamar': '',
         'Dibersihkan Oleh': '',
         'Dibersihkan Pada (tgl & jam)': '',
+        'Kriteria': '',
+        'Nilai': '',
         'Selisih Check-out → Ready': '',
       }];
 
@@ -710,6 +748,7 @@ export const exportEmployeePerformanceReport = (data: EmployeePerformanceExportD
     // Letakkan log sebagai sheet pertama supaya saat file dibuka, user langsung lihat detail.
     { name: 'Log Pembersihan', data: logsSheetSafe },
     { name: 'Peringkat Karyawan', data: performancesSheetSafe },
+    { name: 'Nilai per Kriteria', data: criteriaSheet },
     { name: 'Ringkasan', data: summarySheet },
   ], getExportFileName('Laporan_Kinerja', storeName, dateRange));
 };

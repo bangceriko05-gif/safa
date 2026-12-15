@@ -7,18 +7,15 @@ import { Button } from "@/components/ui/button";
 import { format, differenceInMinutes, parseISO } from "date-fns";
 import { id as localeId } from "date-fns/locale";
 import { useStore } from "@/contexts/StoreContext";
-import { Users, CheckCircle, Award, Download } from "lucide-react";
+import { Users, CheckCircle, Award, Download, Star, ListChecks } from "lucide-react";
 import ReportDateFilter, { ReportTimeRange, getDateRange, getDateRangeDisplay } from "./ReportDateFilter";
 import { DateRange } from "react-day-picker";
 import { exportEmployeePerformanceReport, EmployeePerformanceExportData } from "@/utils/reportExport";
 import { toast } from "sonner";
+import { summarizeCleaningPerformance, cleaningRowScores, type EmployeeCleaningPerformance, type CriterionScore } from "@/utils/cleaningPerformance";
+import { formatCleaningPoints } from "@/utils/cleaningPoints";
 
-interface EmployeePerformance {
-  user_id: string;
-  user_name: string;
-  rooms_cleaned: number;
-  rooms_list: string[];
-}
+type EmployeePerformance = EmployeeCleaningPerformance;
 
 interface RoomReadyLog {
   room_id: string;
@@ -33,7 +30,12 @@ interface RoomReadyLog {
   checked_in_at: string | null;
   checked_out_at: string | null;
   turnaround_minutes: number | null;
+  points: number;
+  criteria: { name: string; points: number }[];
 }
+
+const EMPTY_STATS = { totalRoomsCleaned: 0, totalEmployees: 0, avgTurnaroundMinutes: 0, totalPoints: 0 };
+const STATUS_PAGE_SIZE = 1000;
 
 export default function EmployeePerformanceReport() {
   const { currentStore } = useStore();
@@ -42,11 +44,8 @@ export default function EmployeePerformanceReport() {
   const [loading, setLoading] = useState(true);
   const [performances, setPerformances] = useState<EmployeePerformance[]>([]);
   const [logs, setLogs] = useState<RoomReadyLog[]>([]);
-  const [stats, setStats] = useState({
-    totalRoomsCleaned: 0,
-    totalEmployees: 0,
-    avgTurnaroundMinutes: 0,
-  });
+  const [criteriaTotals, setCriteriaTotals] = useState<CriterionScore[]>([]);
+  const [stats, setStats] = useState(EMPTY_STATS);
 
   useEffect(() => {
     if (!currentStore) return;
@@ -75,7 +74,8 @@ export default function EmployeePerformanceReport() {
       if (!roomsData || roomsData.length === 0) {
         setPerformances([]);
         setLogs([]);
-        setStats({ totalRoomsCleaned: 0, totalEmployees: 0, avgTurnaroundMinutes: 0 });
+        setCriteriaTotals([]);
+        setStats(EMPTY_STATS);
         setLoading(false);
         return;
       }
@@ -84,20 +84,31 @@ export default function EmployeePerformanceReport() {
       const roomNameMap = Object.fromEntries(roomsData.map((r) => [r.id, r.name]));
 
       // Get room daily status where status was set to 'Aktif' (ready/clean)
-      const { data: statusData, error: statusError } = await supabase
-        .from("room_daily_status")
-        .select("room_id, status, updated_by, date, updated_at")
-        .in("room_id", roomIds)
-        .eq("status", "Aktif")
-        .gte("date", startDateStr)
-        .lte("date", endDateStr);
+      const statusData: {
+        id: string; room_id: string; updated_by: string | null; date: string; updated_at: string;
+        cleaning_points: number | null; cleaning_criteria: unknown;
+      }[] = [];
+      for (let from = 0; ; from += STATUS_PAGE_SIZE) {
+        const { data: page, error: statusError } = await supabase
+          .from("room_daily_status")
+          .select("id, room_id, updated_by, date, updated_at, cleaning_points, cleaning_criteria")
+          .in("room_id", roomIds)
+          .eq("status", "Aktif")
+          .gte("date", startDateStr)
+          .lte("date", endDateStr)
+          .order("date", { ascending: false })
+          .order("id", { ascending: true })
+          .range(from, from + STATUS_PAGE_SIZE - 1);
+        if (statusError) throw statusError;
+        if (!page || page.length === 0) break;
+        statusData.push(...page);
+      }
 
-      if (statusError) throw statusError;
-
-      if (!statusData || statusData.length === 0) {
+      if (statusData.length === 0) {
         setPerformances([]);
         setLogs([]);
-        setStats({ totalRoomsCleaned: 0, totalEmployees: 0, avgTurnaroundMinutes: 0 });
+        setCriteriaTotals([]);
+        setStats(EMPTY_STATS);
         setLoading(false);
         return;
       }
@@ -151,6 +162,7 @@ export default function EmployeePerformanceReport() {
           }
         }
         
+        const scores = cleaningRowScores(s);
         let turnaroundMinutes: number | null = null;
         if (matchedBooking?.checked_out_at && s.updated_at) {
           turnaroundMinutes = differenceInMinutes(
@@ -172,26 +184,20 @@ export default function EmployeePerformanceReport() {
           checked_in_at: matchedBooking?.checked_in_at || null,
           checked_out_at: matchedBooking?.checked_out_at || null,
           turnaround_minutes: turnaroundMinutes,
+          points: scores.total,
+          criteria: scores.criteria,
         };
       });
 
-      // Aggregate by user
-      const userAggregates: { [id: string]: EmployeePerformance } = {};
-      mappedLogs.forEach((log) => {
-        if (!log.updated_by) return;
-        if (!userAggregates[log.updated_by]) {
-          userAggregates[log.updated_by] = {
-            user_id: log.updated_by,
-            user_name: log.user_name,
-            rooms_cleaned: 0,
-            rooms_list: [],
-          };
-        }
-        userAggregates[log.updated_by].rooms_cleaned += 1;
-        userAggregates[log.updated_by].rooms_list.push(log.room_name);
-      });
-
-      const sortedPerformances = Object.values(userAggregates).sort((a, b) => b.rooms_cleaned - a.rooms_cleaned);
+      // Aggregate by user, with the points earned per cleaning criterion
+      const summary = summarizeCleaningPerformance(statusData.map((s, i) => ({
+        user_id: s.updated_by || "",
+        user_name: mappedLogs[i].user_name,
+        room_name: mappedLogs[i].room_name,
+        cleaning_points: s.cleaning_points,
+        cleaning_criteria: s.cleaning_criteria,
+      })));
+      const sortedPerformances = summary.employees;
 
       // Calculate average turnaround time
       const validTurnarounds = mappedLogs
@@ -203,7 +209,9 @@ export default function EmployeePerformanceReport() {
 
       setPerformances(sortedPerformances);
       setLogs(mappedLogs);
+      setCriteriaTotals(summary.criteria);
       setStats({
+        totalPoints: summary.totalPoints,
         totalRoomsCleaned: mappedLogs.length,
         totalEmployees: sortedPerformances.length,
         avgTurnaroundMinutes: avgTurnaround,
@@ -232,7 +240,10 @@ export default function EmployeePerformanceReport() {
         user_name: p.user_name,
         rooms_cleaned: p.rooms_cleaned,
         rooms_list: p.rooms_list,
+        total_points: p.total_points,
+        criteria: p.criteria,
       })),
+      criteria: criteriaTotals,
       logs: logs.map(l => ({
         bid: l.bid || '-',
         customer_name: l.customer_name || '-',
@@ -248,8 +259,11 @@ export default function EmployeePerformanceReport() {
           ? format(parseISO(l.updated_at), "d MMM yyyy, HH:mm", { locale: localeId }) 
           : format(new Date(l.date), "d MMM yyyy", { locale: localeId }),
         turnaround_minutes: l.turnaround_minutes,
+        points: l.points,
+        criteria: l.criteria,
       })),
       summary: {
+        total_points: stats.totalPoints,
         total_rooms_cleaned: stats.totalRoomsCleaned,
         total_employees: stats.totalEmployees,
         avg_turnaround_minutes: stats.avgTurnaroundMinutes,
@@ -267,7 +281,7 @@ export default function EmployeePerformanceReport() {
         <div>
           <h3 className="text-lg font-semibold">Laporan Kinerja Karyawan</h3>
           <p className="text-sm text-muted-foreground">
-            Berdasarkan kamar yang di-set Ready • {getDateRangeDisplay(timeRange, customDateRange)}
+            Berdasarkan kamar yang di-set Ready dan nilai kriteria kebersihan • {getDateRangeDisplay(timeRange, customDateRange)}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -304,7 +318,17 @@ export default function EmployeePerformanceReport() {
         </div>
       ) : (
         <>
-          <div className="grid gap-4 md:grid-cols-3">
+          <div className="grid gap-4 grid-cols-2 lg:grid-cols-4">
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Total Nilai</CardTitle>
+                <Star className="h-4 w-4 text-primary" />
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold">{formatCleaningPoints(stats.totalPoints)} <span className="text-sm font-normal text-muted-foreground">poin</span></div>
+              </CardContent>
+            </Card>
+
             <Card>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">Total Kamar Dibersihkan</CardTitle>
@@ -336,6 +360,23 @@ export default function EmployeePerformanceReport() {
             </Card>
           </div>
 
+          {/* Points per criterion */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-sm font-medium flex items-center gap-2">
+                <ListChecks className="h-4 w-4 text-primary" />
+                Nilai per Kriteria
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              {criteriaTotals.length === 0 ? (
+                <p className="text-sm text-muted-foreground">Belum ada nilai kriteria pada periode ini</p>
+              ) : (
+                <CriteriaTable criteria={criteriaTotals} total={stats.totalPoints} />
+              )}
+            </CardContent>
+          </Card>
+
           {/* Employee Rankings */}
           <Card>
             <CardHeader>
@@ -350,8 +391,9 @@ export default function EmployeePerformanceReport() {
               ) : (
                 <div className="space-y-3">
                   {performances.map((emp, index) => (
-                    <div key={emp.user_id} className="flex justify-between items-center p-3 bg-muted/50 rounded">
-                      <div className="flex items-center gap-3">
+                    <div key={emp.user_id} className="p-3 bg-muted/50 rounded space-y-3">
+                    <div className="flex justify-between items-center gap-3">
+                      <div className="flex items-center gap-3 min-w-0">
                         <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${
                           index === 0 ? "bg-yellow-500 text-white" :
                           index === 1 ? "bg-gray-400 text-white" :
@@ -368,10 +410,20 @@ export default function EmployeePerformanceReport() {
                           </div>
                         </div>
                       </div>
-                      <div className="text-right">
-                        <div className="text-lg font-bold text-green-600">{emp.rooms_cleaned}</div>
-                        <div className="text-xs text-muted-foreground">kamar</div>
+                      <div className="flex items-center gap-4 flex-shrink-0 text-right">
+                        <div>
+                          <div className="text-lg font-bold text-primary">{formatCleaningPoints(emp.total_points)}</div>
+                          <div className="text-xs text-muted-foreground">poin</div>
+                        </div>
+                        <div>
+                          <div className="text-lg font-bold text-green-600">{emp.rooms_cleaned}</div>
+                          <div className="text-xs text-muted-foreground">kamar</div>
+                        </div>
                       </div>
+                    </div>
+                    {emp.criteria.length > 0 && (
+                      <CriteriaTable criteria={emp.criteria} total={emp.total_points} />
+                    )}
                     </div>
                   ))}
                 </div>
@@ -399,6 +451,11 @@ export default function EmployeePerformanceReport() {
                         {log.customer_name && (
                           <div className="text-xs text-muted-foreground">Tamu: {log.customer_name}</div>
                         )}
+                        {log.criteria.length > 0 && (
+                          <div className="text-xs text-muted-foreground">
+                            {log.criteria.map(c => `${c.name} ${formatCleaningPoints(c.points)}`).join(" · ")}
+                          </div>
+                        )}
                         {log.checked_out_at && (
                           <div className="text-xs text-muted-foreground">
                             Check-out: {format(parseISO(log.checked_out_at), "d MMM, HH:mm", { locale: localeId })}
@@ -407,6 +464,7 @@ export default function EmployeePerformanceReport() {
                       </div>
                       <div className="text-right flex-shrink-0">
                         <div className="text-sm font-medium">{log.user_name}</div>
+                        <div className="text-xs font-semibold text-primary">{formatCleaningPoints(log.points)} poin</div>
                         <div className="text-xs text-green-600">
                           Ready {log.updated_at && format(parseISO(log.updated_at), "HH:mm", { locale: localeId })} ✓
                         </div>
@@ -424,6 +482,37 @@ export default function EmployeePerformanceReport() {
           </Card>
         </>
       )}
+    </div>
+  );
+}
+
+function CriteriaTable({ criteria, total }: { criteria: CriterionScore[]; total: number }) {
+  return (
+    <div className="overflow-x-auto rounded border bg-background">
+      <table className="w-full text-sm">
+        <thead>
+          <tr className="border-b text-xs text-muted-foreground">
+            <th className="px-3 py-2 text-left font-medium">Kriteria</th>
+            <th className="px-3 py-2 text-right font-medium">Jumlah</th>
+            <th className="px-3 py-2 text-right font-medium">Nilai</th>
+          </tr>
+        </thead>
+        <tbody>
+          {criteria.map(item => (
+            <tr key={item.name} className="border-b last:border-b-0">
+              <td className="px-3 py-2">{item.name}</td>
+              <td className="px-3 py-2 text-right tabular-nums">{item.count}x</td>
+              <td className="px-3 py-2 text-right tabular-nums">{formatCleaningPoints(item.points)}</td>
+            </tr>
+          ))}
+        </tbody>
+        <tfoot>
+          <tr className="border-t font-semibold">
+            <td className="px-3 py-2" colSpan={2}>Total</td>
+            <td className="px-3 py-2 text-right tabular-nums text-primary">{formatCleaningPoints(total)} poin</td>
+          </tr>
+        </tfoot>
+      </table>
     </div>
   );
 }
