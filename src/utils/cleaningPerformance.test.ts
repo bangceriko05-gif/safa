@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test';
-import { summarizeCleaningPerformance, cleaningRowScores, UNCATEGORIZED_CRITERION } from './cleaningPerformance';
+import { summarizeCleaningPerformance, cleaningRowScores, resolveRoomStatusActor, UNCATEGORIZED_CRITERION } from './cleaningPerformance';
 
 const mandi = { id: 'a', name: 'Kamar mandi', points: 0.5 };
 const mur = { id: 'b', name: 'Make up room', points: 0.5 };
@@ -44,5 +44,21 @@ describe('laporan kinerja per kriteria', () => {
 
   it('kamar tanpa nilai tidak menambah poin', () => {
     expect(cleaningRowScores({ cleaning_points: null, cleaning_criteria: null })).toEqual({ total: 0, criteria: [] });
+  });
+});
+
+describe('nama pengguna pada log kinerja', () => {
+  it('memakai nama petugas yang membersihkan', () => {
+    expect(resolveRoomStatusActor({ updated_by: 'u1', updated_by_name: 'abi lama' }, 'abi')).toEqual({ key: 'u1', name: 'abi', isCleaner: true });
+    expect(resolveRoomStatusActor({ updated_by: 'u1', updated_by_name: 'abi' }, null).name).toBe('abi');
+  });
+
+  it('nama petugas tetap ada setelah akunnya dihapus', () => {
+    expect(resolveRoomStatusActor({ updated_by: null, updated_by_name: 'Budi' })).toEqual({ key: 'deleted:budi', name: 'Budi (akun dihapus)', isCleaner: true });
+  });
+
+  it('kamar Ready tanpa petugas menampilkan pengguna yang mengubahnya', () => {
+    expect(resolveRoomStatusActor({ updated_by: null, changed_by_name: 'Fauzan' })).toEqual({ key: '', name: 'Fauzan', isCleaner: false });
+    expect(resolveRoomStatusActor({ updated_by: null }).name).toBe('Tidak tercatat');
   });
 });

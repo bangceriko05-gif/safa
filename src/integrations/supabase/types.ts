@@ -3164,6 +3164,7 @@ export type Database = {
       }
       room_daily_status: {
         Row: {
+          changed_by_name: string | null
           cleaning_confirmed_at: string | null
           cleaning_confirmed_by: string | null
           cleaning_criteria: NonNullable<Json>
@@ -3183,9 +3184,11 @@ export type Database = {
           status: string
           updated_at: string
           updated_by: string | null
+          updated_by_name: string | null
         }
         ComputedFields: never
         Insert: {
+          changed_by_name?: string | null
           cleaning_confirmed_at?: string | null
           cleaning_confirmed_by?: string | null
           cleaning_criteria?: NonNullable<Json>
@@ -3205,8 +3208,10 @@ export type Database = {
           status?: string
           updated_at?: string
           updated_by?: string | null
+          updated_by_name?: string | null
         }
         Update: {
+          changed_by_name?: string | null
           cleaning_confirmed_at?: string | null
           cleaning_confirmed_by?: string | null
           cleaning_criteria?: NonNullable<Json>
@@ -3226,6 +3231,7 @@ export type Database = {
           status?: string
           updated_at?: string
           updated_by?: string | null
+          updated_by_name?: string | null
         }
         Relationships: [
           {

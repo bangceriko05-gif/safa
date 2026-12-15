@@ -832,7 +832,7 @@ export default function ScheduleTable({
               room_id: bookingData.room_id,
               date: dateStr,
               status: "Aktif",
-              updated_by: user.id,
+              updated_by: null,
             }, { onConflict: "room_id,date" });
           fetchRoomDailyStatus();
         }

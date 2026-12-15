@@ -10,6 +10,27 @@ export interface CleaningPerformanceRow {
   cleaning_criteria: unknown;
 }
 
+export interface RoomStatusActor {
+  /** Key used to group a cleaner's rows; empty when nobody cleaned the room. */
+  key: string;
+  name: string;
+  /** False when the room became Ready without a cleaner, e.g. a cancelled booking. */
+  isCleaner: boolean;
+}
+
+/** Who a Ready row belongs to: the cleaner's current name, else the name saved with the row (kept after the account is deleted), else whoever changed the status. */
+export function resolveRoomStatusActor(row: {
+  updated_by: string | null;
+  updated_by_name?: string | null;
+  changed_by_name?: string | null;
+}, profileName?: string | null): RoomStatusActor {
+  const saved = row.updated_by_name?.trim();
+  if (row.updated_by) return { key: row.updated_by, name: profileName?.trim() || saved || 'Tanpa nama', isCleaner: true };
+  if (saved) return { key: `deleted:${saved.toLowerCase()}`, name: `${saved} (akun dihapus)`, isCleaner: true };
+  const changer = row.changed_by_name?.trim();
+  return { key: '', name: changer || 'Tidak tercatat', isCleaner: false };
+}
+
 export interface CriterionScore {
   name: string;
   count: number;

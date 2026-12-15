@@ -12,7 +12,7 @@ import ReportDateFilter, { ReportTimeRange, getDateRange, getDateRangeDisplay } 
 import { DateRange } from "react-day-picker";
 import { exportEmployeePerformanceReport, EmployeePerformanceExportData } from "@/utils/reportExport";
 import { toast } from "sonner";
-import { summarizeCleaningPerformance, cleaningRowScores, type EmployeeCleaningPerformance, type CriterionScore } from "@/utils/cleaningPerformance";
+import { summarizeCleaningPerformance, cleaningRowScores, resolveRoomStatusActor, type EmployeeCleaningPerformance, type CriterionScore } from "@/utils/cleaningPerformance";
 import { formatCleaningPoints } from "@/utils/cleaningPoints";
 
 type EmployeePerformance = EmployeeCleaningPerformance;
@@ -22,6 +22,7 @@ interface RoomReadyLog {
   room_name: string;
   updated_by: string;
   user_name: string;
+  is_cleaner: boolean;
   date: string;
   updated_at: string;
   // Booking info
@@ -87,11 +88,12 @@ export default function EmployeePerformanceReport() {
       const statusData: {
         id: string; room_id: string; updated_by: string | null; date: string; updated_at: string;
         cleaning_points: number | null; cleaning_criteria: unknown;
+        updated_by_name: string | null; changed_by_name: string | null;
       }[] = [];
       for (let from = 0; ; from += STATUS_PAGE_SIZE) {
         const { data: page, error: statusError } = await supabase
           .from("room_daily_status")
-          .select("id, room_id, updated_by, date, updated_at, cleaning_points, cleaning_criteria")
+          .select("id, room_id, updated_by, date, updated_at, cleaning_points, cleaning_criteria, updated_by_name, changed_by_name")
           .in("room_id", roomIds)
           .eq("status", "Aktif")
           .gte("date", startDateStr)
@@ -163,6 +165,7 @@ export default function EmployeePerformanceReport() {
         }
         
         const scores = cleaningRowScores(s);
+        const actor = resolveRoomStatusActor(s, profilesById[s.updated_by || ""]);
         let turnaroundMinutes: number | null = null;
         if (matchedBooking?.checked_out_at && s.updated_at) {
           turnaroundMinutes = differenceInMinutes(
@@ -175,8 +178,9 @@ export default function EmployeePerformanceReport() {
         return {
           room_id: s.room_id,
           room_name: roomNameMap[s.room_id] || "Unknown",
-          updated_by: s.updated_by || "",
-          user_name: profilesById[s.updated_by || ""] || "Unknown",
+          updated_by: actor.key,
+          user_name: actor.name,
+          is_cleaner: actor.isCleaner,
           date: s.date,
           updated_at: s.updated_at,
           bid: matchedBooking?.bid || null,
@@ -191,7 +195,7 @@ export default function EmployeePerformanceReport() {
 
       // Aggregate by user, with the points earned per cleaning criterion
       const summary = summarizeCleaningPerformance(statusData.map((s, i) => ({
-        user_id: s.updated_by || "",
+        user_id: mappedLogs[i].updated_by,
         user_name: mappedLogs[i].user_name,
         room_name: mappedLogs[i].room_name,
         cleaning_points: s.cleaning_points,
@@ -464,6 +468,11 @@ export default function EmployeePerformanceReport() {
                       </div>
                       <div className="text-right flex-shrink-0">
                         <div className="text-sm font-medium">{log.user_name}</div>
+                        {!log.is_cleaner && (
+                          <div className="text-xs text-muted-foreground">
+                            {log.user_name === "Tidak tercatat" ? "Data lama, pengguna tidak tersimpan" : "Mengubah status, bukan pembersihan"}
+                          </div>
+                        )}
                         <div className="text-xs font-semibold text-primary">{formatCleaningPoints(log.points)} poin</div>
                         <div className="text-xs text-green-600">
                           Ready {log.updated_at && format(parseISO(log.updated_at), "HH:mm", { locale: localeId })} ✓

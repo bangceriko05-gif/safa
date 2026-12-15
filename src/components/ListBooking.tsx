@@ -449,7 +449,7 @@ export default function ListBooking({ userRole, onEditBooking, onAddBooking, tim
                 room_id: bookingForRoom.room_id,
                 date: dateStr,
                 status: "Aktif",
-                updated_by: user?.id,
+                updated_by: null,
               },
               { onConflict: "room_id,date" }
             );
