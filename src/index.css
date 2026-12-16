@@ -307,6 +307,14 @@ All colors MUST be HSL.
   .dashboard-transactions td { @apply px-3 py-2.5; }
 }
 
+/* Thermal capture uses screen styles, so receipts must be bold before printing too. */
+[data-receipt],
+[data-receipt] * {
+  font-weight: 700 !important;
+  color: #000 !important;
+  -webkit-text-fill-color: #000 !important;
+}
+
 /* ===== Print: isolate .print-area when present, otherwise print the current page normally ===== */
 @media print {
   body:has(.print-area) * {

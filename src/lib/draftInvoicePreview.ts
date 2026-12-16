@@ -11,13 +11,13 @@ const escape = (value: string) => value.replace(/[&<>"']/g, (c) => ({
 export function draftInvoicePreviewHtml(data: DraftInvoiceEscPosInput): string {
   const row = (label: string, amount: number) => `<tr><td style="padding:2px 0">${escape(label)}</td><td style="text-align:right;white-space:nowrap;padding:2px 0">${amount < 0 ? "-" : ""}Rp ${formatIDR(Math.abs(amount))}</td></tr>`;
   const divider = '<div style="border-top:1px dashed #999;margin:8px 0"></div>';
-  return `<div data-receipt style="font-family:monospace;width:300px;padding:16px;box-sizing:border-box;background:#fff;color:#000">
+  return `<div data-receipt style="font-family:monospace;font-weight:700;width:300px;padding:16px;box-sizing:border-box;background:#fff;color:#000">
     <div style="text-align:center;margin-bottom:8px"><strong>${escape(data.storeName)}</strong><br><small>${escape(data.dateLabel)}</small></div>
     ${divider}<p style="text-align:center;font-weight:bold;margin:4px 0">INVOICE</p>
     ${data.customerName ? `<p style="font-size:11px;margin:4px 0">Pelanggan: ${escape(data.customerName)}</p>` : ""}
     ${divider}<table style="width:100%;border-collapse:collapse">${data.products.map((p) => row(`${p.name} x${p.quantity}`, p.subtotal)).join("")}${data.discount ? row(data.discount.label, -data.discount.amount) : ""}</table>
     ${divider}<table style="width:100%;font-weight:bold;font-size:14px">${row("TOTAL", data.total)}</table>
-    ${divider}<p style="text-align:center;font-size:9px;color:#999;margin-top:12px">Powered by ANKA PMS</p></div>`;
+    ${divider}<p style="text-align:center;font-size:9px;color:#000;margin-top:12px">Powered by ANKA PMS</p></div>`;
 }
 
 export async function renderDraftInvoiceRaster(data: DraftInvoiceEscPosInput, config: PrinterConfig): Promise<Uint8Array> {
