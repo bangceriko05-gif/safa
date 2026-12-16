@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Semua tab dashboard menggunakan navigasi bersama seperti Pengaturan: panah pulse dan gradasi kiri/kanan, scroll halus, satu baris tanpa label terpotong. Pengaturan/Laporan diuji 1280, 932 dan 390px; Transaksi, DOKU, Profil Pengguna dan Manajemen Pengguna diuji di HP. Isi, izin dan pemuatan panel dipertahankan; build OK. Tab nested lainnya memakai komponen yang sama, tidak dibuka satu per satu.
+
 - [x] Set Ready tanggal lampau dan Kirim Konfirmasi: pengajuan tanggal 12/13 Desember tampil Proses untuk User dan Konfirmasi untuk pemeriksa pada 14 Desember; Admin/Leader menyetujui tanpa password, tersimpan Ready dengan 0,5 poin. User tanpa password ditolak untuk persetujuan langsung oleh formulir dan server, tetapi berhasil Kirim Konfirmasi; RPC langsung dan pemalsuan penanda ditolak. 49 tes lulus, tampilan HP diperiksa; kamar, kriteria, status, role dan akses uji dibersihkan. Super Admin memakai jalur identitas terverifikasi yang sama, bukan akun nyata yang diambil alih.
 
 - [x] Set Ready memakai pilihan petugas/kriteria manual dan persetujuan email/password Admin, Leader atau Super Admin pada kalender/ringkasan/jadwal. Akun uji terverifikasi: password salah tetap Kotor/0 poin; password Leader benar menjadi Ready dengan petugas terpilih, pemeriksa berbeda, 0,5 poin, dan rincian tetap terbaca setelah reload. RPC tanpa password dan update langsung Kotor ke Ready ditolak; tampilan HP diperiksa, 37 tes lulus; kamar/kriteria/pemeriksa/akses uji dihapus melalui sesi akun uji.

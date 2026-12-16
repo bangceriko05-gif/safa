@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Monitor, Bell, Bed, Store, Palette, Type, Printer, Globe, CreditCard, Receipt, ShoppingCart, ChevronLeft, ChevronRight } from "lucide-react";
+import { Monitor, Bell, Bed, Store, Palette, Type, Printer, Globe, CreditCard, Receipt, ShoppingCart } from "lucide-react";
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -60,37 +60,6 @@ export default function SettingsPage({ userRole }: SettingsPageProps) {
   ].filter(tab => canAccessTab(tab.value));
   const visibleTab = settingsTabs.some(tab => tab.value === activeTab) ? activeTab : settingsTabs[0]?.value ?? "";
   const [isRoomSettingsOpen, setIsRoomSettingsOpen] = useState(false);
-  const [tabsScrollEl, setTabsScrollEl] = useState<HTMLDivElement | null>(null);
-  const [showLeftScrollHint, setShowLeftScrollHint] = useState(false);
-  const [showRightScrollHint, setShowRightScrollHint] = useState(false);
-
-  useEffect(() => {
-    const el = tabsScrollEl;
-    if (!el) return;
-    const check = () => {
-      const overflow = el.scrollWidth > el.clientWidth + 2;
-      const notAtEnd = el.scrollLeft + el.clientWidth < el.scrollWidth - 2;
-      setShowLeftScrollHint(overflow && el.scrollLeft > 2);
-      setShowRightScrollHint(overflow && notAtEnd);
-    };
-    check();
-    const raf = requestAnimationFrame(check);
-    const t = setTimeout(check, 300);
-    el.addEventListener("scroll", check, { passive: true });
-    window.addEventListener("resize", check);
-    const ro = new ResizeObserver(check);
-    ro.observe(el);
-    if (el.firstElementChild) ro.observe(el.firstElementChild);
-    return () => {
-      cancelAnimationFrame(raf);
-      clearTimeout(t);
-      el.removeEventListener("scroll", check);
-      window.removeEventListener("resize", check);
-      ro.disconnect();
-    };
-  }, [tabsScrollEl]);
-
-  
   // Display settings state
   const [displaySize, setDisplaySize] = useState<string>(() => {
     return localStorage.getItem("schedule-display-size") || "normal";
@@ -362,64 +331,17 @@ export default function SettingsPage({ userRole }: SettingsPageProps) {
   return (
     <div className="space-y-4">
       <Tabs value={visibleTab} onValueChange={setActiveTab}>
-        {(() => {
-          const tabs = settingsTabs;
-
-          return (
-            <div className="relative rounded-xl border bg-card p-1.5 shadow-sm">
-              <div
-                ref={setTabsScrollEl}
-                className="overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-              >
-                <TabsList className="inline-flex h-auto w-max min-w-full items-center justify-start gap-1 bg-transparent p-0 pr-10">
-                  {tabs.map((t) => {
-                    const Icon = t.icon;
-                    return (
-                      <TabsTrigger
-                        key={t.value}
-                        value={t.value}
-                        className="shrink-0 whitespace-nowrap rounded-lg px-3 py-2 text-xs font-medium transition-colors data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm sm:text-sm"
-                      >
-                        <Icon className="mr-1.5 h-4 w-4 shrink-0" />
-                        <span>{t.label}</span>
-                      </TabsTrigger>
-                    );
-                  })}
-                </TabsList>
-              </div>
-              {showLeftScrollHint && (
-                <div className="absolute inset-y-1.5 left-1.5 flex w-16 items-center justify-start rounded-l-lg bg-gradient-to-r from-card via-card to-transparent">
-                  <button
-                    type="button"
-                    aria-label="Geser tab ke kiri"
-                    onClick={() =>
-                      tabsScrollEl?.scrollBy({ left: -Math.max(160, tabsScrollEl.clientWidth * 0.6), behavior: "smooth" })
-                    }
-                    className="flex h-7 w-7 animate-pulse items-center justify-center rounded-full border bg-background text-primary shadow-sm transition-transform hover:scale-110"
-                  >
-                    <ChevronLeft className="h-4 w-4" />
-                  </button>
-                </div>
-              )}
-              {showRightScrollHint && (
-                <div className="absolute inset-y-1.5 right-1.5 flex w-16 items-center justify-end rounded-r-lg bg-gradient-to-l from-card via-card to-transparent">
-                  <button
-                    type="button"
-                    aria-label="Geser tab ke kanan"
-                    onClick={() =>
-                      tabsScrollEl?.scrollBy({ left: Math.max(160, tabsScrollEl.clientWidth * 0.6), behavior: "smooth" })
-                    }
-                    className="flex h-7 w-7 animate-pulse items-center justify-center rounded-full border bg-background text-primary shadow-sm transition-transform hover:scale-110"
-                  >
-                    <ChevronRight className="h-4 w-4" />
-                  </button>
-                </div>
-              )}
-            </div>
-          );
-
-        })()}
-
+        <TabsList>
+          {settingsTabs.map(t => {
+            const Icon = t.icon;
+            return (
+              <TabsTrigger key={t.value} value={t.value}>
+                <Icon className="mr-1.5 h-4 w-4 shrink-0" />
+                <span>{t.label}</span>
+              </TabsTrigger>
+            );
+          })}
+        </TabsList>
 
         {/* Display Settings */}
         {canAccessTab("display") && (

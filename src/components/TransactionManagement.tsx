@@ -70,7 +70,6 @@ export default function TransactionManagement({ userRole, onEditBooking, onAddBo
   }
 
   const currentTab = ALL_TABS.some(t => t.key === activeSubTab) ? activeSubTab : ALL_TABS[0]?.key;
-  const currentTabData = ALL_TABS.find(t => t.key === currentTab);
 
   const handleDateFilterChange = (filter: ReportTimeRange) => {
     if (filter === "custom") {
@@ -92,35 +91,14 @@ export default function TransactionManagement({ userRole, onEditBooking, onAddBo
   return (
     <div className="dashboard-transactions space-y-3">
       <Tabs value={currentTab} onValueChange={setActiveSubTab}>
-        {isMobile ? (
-          <Select value={currentTab} onValueChange={setActiveSubTab}>
-            <SelectTrigger data-navigation="select" className="w-full">
-              <div className="flex items-center gap-2">
-                {currentTabData && <currentTabData.icon className="h-4 w-4" />}
-                <SelectValue />
-              </div>
-            </SelectTrigger>
-            <SelectContent>
-              {ALL_TABS.map(tab => (
-                <SelectItem key={tab.key} value={tab.key}>
-                  <div className="flex items-center gap-2">
-                    <tab.icon className="h-4 w-4" />
-                    {tab.label}
-                  </div>
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        ) : (
-          <TabsList className="grid h-11 w-full max-w-[630px] rounded-lg border bg-card p-1 shadow-sm" style={{ gridTemplateColumns: `repeat(${ALL_TABS.length}, 1fr)` }}>
-            {ALL_TABS.map(tab => (
-              <TabsTrigger key={tab.key} value={tab.key} className="h-9 rounded-md text-xs data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-                <tab.icon className="mr-2 h-4 w-4" />
-                {tab.label}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        )}
+        <TabsList>
+          {ALL_TABS.map(tab => (
+            <TabsTrigger key={tab.key} value={tab.key}>
+              <tab.icon className="mr-2 h-4 w-4" />
+              {tab.label}
+            </TabsTrigger>
+          ))}
+        </TabsList>
 
         {/* Shared Date Filter & Search */}
         <div className="mt-3 flex flex-wrap items-center gap-2 rounded-lg border bg-card p-2 shadow-sm">
