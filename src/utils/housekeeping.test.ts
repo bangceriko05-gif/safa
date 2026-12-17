@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { housekeepingRooms, jakartaDate, canConfirmCleaning, cleaningTabStage, initialCleaningCriteria, type HousekeepingStatus } from './housekeeping';
+import { housekeepingRooms, jakartaDate, canConfirmCleaning, canRejectCleaning, cleaningTabStage, initialCleaningCriteria, type HousekeepingStatus } from './housekeeping';
 
 const row: HousekeepingStatus = { id: 'dirty', room_id: 'room-1', date: '2026-11-23', status: 'Kotor', updated_at: '2026-11-23T01:05:00Z', updated_by: null, cleaning_started_at: null, cleaning_started_by: null };
 describe('Housekeeping room lifecycle', () => {
@@ -67,4 +67,18 @@ test('dashboard Ready request on December 13 stays in confirmation on December 1
 test('a historical Ready request never overrides todays separate room status', () => {
  const rows = [{ ...row, date: '2026-12-13', cleaning_ready_requested: true, cleaning_submitted_at: '2026-12-14T01:00:00Z' }, { ...row, id: 'today', date: '2026-12-14' }];
  expect(housekeepingRooms(rows, '2026-12-14').map(task => task.date)).toEqual(['2026-12-13', '2026-12-14']);
+});
+test('Super Admin can reject a historical dashboard Ready request, users and read-only profiles cannot', () => {
+ const task = { ...row, stage: 'confirmation' as const, cleaning_ready_requested: true };
+ expect(canRejectCleaning(task, '2026-12-18', true, true)).toBe(true);
+ expect(canRejectCleaning(task, '2026-12-18', false, false)).toBe(false);
+ expect(canRejectCleaning(task, '2026-12-18', true, true, true)).toBe(false);
+ expect(canRejectCleaning(task, '2026-12-18', true, false)).toBe(false);
+});
+test('rejected historical dashboard work stays visible for the original cleaner without changing todays row', () => {
+ const old = { ...row, cleaning_ready_requested: true, cleaning_rejected_at: '2026-12-18T00:00:00Z', cleaning_started_at: '2026-11-23T00:00:00Z', cleaning_started_by: 'cleaner' };
+ const tasks = housekeepingRooms([old, { ...row, id: 'today', date: '2026-12-18' }], '2026-12-18');
+ expect(tasks.find(task => task.id === old.id)?.stage).toBe('process');
+ expect(tasks.find(task => task.id === old.id)?.date).toBe('2026-11-23');
+ expect(tasks.find(task => task.id === 'today')?.stage).toBe('dirty');
 });

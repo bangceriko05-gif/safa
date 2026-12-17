@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Tampilkan Belum Bersih untuk pemeriksa Set Ready termasuk Super Admin dan tanggal lampau; pilih kriteria, simpan tanggal asli, dan pertahankan proses ulang historis. 24 tes lulus; browser memeriksa alur dengan respons simulasi, tanpa mengubah kamar nyata. Aturan Cloud diperbarui; penolakan nyata pada akun Fauzan belum dicoba.
+
 - [x] Semua tab dashboard menggunakan navigasi bersama seperti Pengaturan: panah pulse dan gradasi kiri/kanan, scroll halus, satu baris tanpa label terpotong. Pengaturan/Laporan diuji 1280, 932 dan 390px; Transaksi, DOKU, Profil Pengguna dan Manajemen Pengguna diuji di HP. Isi, izin dan pemuatan panel dipertahankan; build OK. Tab nested lainnya memakai komponen yang sama, tidak dibuka satu per satu.
 
 - [x] Set Ready tanggal lampau dan Kirim Konfirmasi: pengajuan tanggal 12/13 Desember tampil Proses untuk User dan Konfirmasi untuk pemeriksa pada 14 Desember; Admin/Leader menyetujui tanpa password, tersimpan Ready dengan 0,5 poin. User tanpa password ditolak untuk persetujuan langsung oleh formulir dan server, tetapi berhasil Kirim Konfirmasi; RPC langsung dan pemalsuan penanda ditolak. 49 tes lulus, tampilan HP diperiksa; kamar, kriteria, status, role dan akses uji dibersihkan. Super Admin memakai jalur identitas terverifikasi yang sama, bukan akun nyata yang diambil alih.

@@ -316,6 +316,13 @@
       "when": 1797347086196,
       "tag": "0044_room_status_actor_names",
       "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1797551220114,
+      "tag": "0045_allow_dashboard_ready_selective_rejection",
+      "breakpoints": true
     }
   ]
 }

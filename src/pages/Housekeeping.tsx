@@ -12,7 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Progress } from '@/components/ui/progress';
 import { Checkbox } from '@/components/ui/checkbox';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
-import { housekeepingRooms, jakartaDate, canConfirmCleaning, cleaningTabStage, initialCleaningCriteria, type CleaningStage, type HousekeepingStatus } from '@/utils/housekeeping';
+import { housekeepingRooms, jakartaDate, canConfirmCleaning, canRejectCleaning, cleaningTabStage, initialCleaningCriteria, type CleaningStage, type HousekeepingStatus } from '@/utils/housekeeping';
 import { logActivity } from '@/utils/activityLogger';
 import { toast } from 'sonner';
 import { type ViewedUserProfile } from '@/utils/userProfileAccess';
@@ -388,7 +388,7 @@ export default function Housekeeping({ viewedProfile, onBack }: { viewedProfile?
             </div>
             <div className="flex flex-wrap gap-2 max-w-full shrink-0">
             {!canAct && task.stage !== 'dirty' && <Button variant="outline" className="h-11" onClick={() => setConfirm({ id: task.id, name: room?.name ?? '', readOnly: true })}>Rincian Pembersihan</Button>}
-            {task.stage === 'confirmation' && reviewer && task.date === today && !task.cleaning_ready_requested && !viewedProfile && <Button variant="outline" disabled={Boolean(busy)} className="h-11 text-destructive" onClick={() => { setSelectedCriteriaIds([]); setConfirm({ id: task.id, name: room?.name ?? '', reject: true }); }}><Undo2 className="h-4 w-4 mr-2" />Belum Bersih</Button>}
+            {canRejectCleaning(task, today, reviewer, readyReviewer, Boolean(viewedProfile)) && <Button variant="outline" disabled={Boolean(busy)} className="h-11 text-destructive" onClick={() => { setSelectedCriteriaIds([]); setConfirm({ id: task.id, name: room?.name ?? '', reject: true }); }}><Undo2 className="h-4 w-4 mr-2" />Belum Bersih</Button>}
             {task.stage === 'done' ? <span className="inline-flex items-center gap-2 text-success font-semibold"><Check className="h-5 w-5" />Bersih</span> : canAct && <Button disabled={Boolean(busy)} variant={task.stage === 'dirty' ? 'destructive' : 'default'} className="h-11 max-w-full shrink-0" onClick={() => task.stage === 'dirty' ? void action(task.id, room?.name ?? '', 'start') : task.stage === 'confirmation' ? setConfirm({ id: task.id, name: room?.name ?? '', approve: true }) : openCompleteConfirm(task.id, room?.name ?? '')}>
               {busy === task.id ? <AnkaLoadingIcon className="h-4 w-4 mr-2" /> : <Brush className="h-4 w-4 mr-2" />}{task.stage === 'dirty' ? 'Mulai Bersihkan' : task.stage === 'confirmation' ? 'Konfirmasi' : 'Selesai Bersihkan'}
             </Button>}

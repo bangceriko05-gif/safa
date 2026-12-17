@@ -33,6 +33,10 @@ export function cleaningTabStage(stage: CleaningStage, reviewer: boolean): Clean
 
 export const initialCleaningCriteria = (): string[] => [];
 
+export function canRejectCleaning(task: HousekeepingStatus & { stage: CleaningStage }, today: string, reviewer: boolean, readyReviewer: boolean, readOnly = false): boolean {
+  return !readOnly && task.stage === 'confirmation' && (task.cleaning_ready_requested ? readyReviewer : reviewer && task.date === today);
+}
+
 export function jakartaDate(value = new Date()): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit' }).format(value);
 }
@@ -42,7 +46,7 @@ export function housekeepingRooms(rows: HousekeepingStatus[], today: string) {
   for (const row of rows) {
     // Match the calendar and room summary: dirtiness belongs to its saved day.
     // A historical dirty cell must not override today's Ready/default state.
-    if (row.date !== today && !(row.cleaning_ready_requested && row.status === 'Kotor' && row.cleaning_submitted_at && !row.cleaning_confirmed_at)) continue;
+    if (row.date !== today && !(row.cleaning_ready_requested && row.status === 'Kotor' && (row.cleaning_submitted_at || row.cleaning_rejected_at) && !row.cleaning_confirmed_at)) continue;
     const key = `${row.room_id}:${row.date}`;
     const previous = latest.get(key);
     if (!previous || row.date > previous.date || (row.date === previous.date && row.updated_at > previous.updated_at)) latest.set(key, row);
