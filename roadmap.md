@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Kinerja memakai pilihan bulan/tahun: bulan awal berjalan WIB, tahun berjalan sampai bulan ini, tahun lampau lengkap, tanpa tahun mendatang. Periode laporan dan Excel sama; 10 tes lulus, browser desktop/HP memverifikasi pilih Februari 2025, reload, URL dan batas tahun.
+
 - [x] Tampilkan Belum Bersih untuk pemeriksa Set Ready termasuk Super Admin dan tanggal lampau; pilih kriteria, simpan tanggal asli, dan pertahankan proses ulang historis. 24 tes lulus; browser memeriksa alur dengan respons simulasi, tanpa mengubah kamar nyata. Aturan Cloud diperbarui; penolakan nyata pada akun Fauzan belum dicoba.
 
 - [x] Semua tab dashboard menggunakan navigasi bersama seperti Pengaturan: panah pulse dan gradasi kiri/kanan, scroll halus, satu baris tanpa label terpotong. Pengaturan/Laporan diuji 1280, 932 dan 390px; Transaksi, DOKU, Profil Pengguna dan Manajemen Pengguna diuji di HP. Isi, izin dan pemuatan panel dipertahankan; build OK. Tab nested lainnya memakai komponen yang sama, tidak dibuka satu per satu.

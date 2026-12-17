@@ -1,5 +1,6 @@
 import { useReportRefresh } from "@/hooks/useReportRefresh";
 import { useState, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -7,9 +8,10 @@ import { Button } from "@/components/ui/button";
 import { format, differenceInMinutes, parseISO } from "date-fns";
 import { id as localeId } from "date-fns/locale";
 import { useStore } from "@/contexts/StoreContext";
-import { Users, CheckCircle, Award, Download, Star, ListChecks } from "lucide-react";
-import ReportDateFilter, { ReportTimeRange, getDateRange, getDateRangeDisplay } from "./ReportDateFilter";
-import { DateRange } from "react-day-picker";
+import { Users, CheckCircle, Award, Download, Star, ListChecks, CalendarIcon, ChevronLeft, ChevronRight } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Input } from "@/components/ui/input";
+import { availableReportMonths, currentReportMonth, employeeReportPeriod, REPORT_MONTHS } from "@/utils/employeeReportPeriod";
 import { exportEmployeePerformanceReport, EmployeePerformanceExportData } from "@/utils/reportExport";
 import { toast } from "sonner";
 import { summarizeCleaningPerformance, cleaningRowScores, resolveRoomStatusActor, type EmployeeCleaningPerformance, type CriterionScore } from "@/utils/cleaningPerformance";
@@ -40,8 +42,11 @@ const STATUS_PAGE_SIZE = 1000;
 
 export default function EmployeePerformanceReport() {
   const { currentStore } = useStore();
-  const [timeRange, setTimeRange] = useState<ReportTimeRange>("today");
-  const [customDateRange, setCustomDateRange] = useState<DateRange | undefined>();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const currentMonth = currentReportMonth();
+  const period = employeeReportPeriod(Number(searchParams.get('employeeYear') ?? currentMonth.year), Number(searchParams.get('employeeMonth') ?? currentMonth.month));
+  const [periodOpen, setPeriodOpen] = useState(false);
+  const [pickerYear, setPickerYear] = useState(String(period.year));
   const [loading, setLoading] = useState(true);
   const [performances, setPerformances] = useState<EmployeePerformance[]>([]);
   const [logs, setLogs] = useState<RoomReadyLog[]>([]);
@@ -51,7 +56,7 @@ export default function EmployeePerformanceReport() {
   useEffect(() => {
     if (!currentStore) return;
     fetchData();
-  }, [timeRange, customDateRange, currentStore]);
+  }, [period.year, period.month, currentStore]);
 
   useReportRefresh(currentStore?.id, ["rooms", "bookings"], () => { void fetchData(true); });
 
@@ -60,9 +65,7 @@ export default function EmployeePerformanceReport() {
     if (!silent) setLoading(true);
     
     try {
-      const { startDate, endDate } = getDateRange(timeRange, customDateRange);
-      const startDateStr = format(startDate, "yyyy-MM-dd");
-      const endDateStr = format(endDate, "yyyy-MM-dd");
+      const { startDateStr, endDateStr } = period;
 
       // Get rooms for this store
       const { data: roomsData, error: roomsError } = await supabase
@@ -274,7 +277,7 @@ export default function EmployeePerformanceReport() {
       },
     };
 
-    const dateRangeStr = getDateRangeDisplay(timeRange, customDateRange).replace(/\s/g, '_');
+    const dateRangeStr = period.label.replace(/\s/g, '_');
     exportEmployeePerformanceReport(exportData, currentStore.name, dateRangeStr);
     toast.success("Laporan berhasil di-export!");
   };
@@ -285,7 +288,7 @@ export default function EmployeePerformanceReport() {
         <div>
           <h3 className="text-lg font-semibold">Laporan Kinerja Karyawan</h3>
           <p className="text-sm text-muted-foreground">
-            Berdasarkan kamar yang di-set Ready dan nilai kriteria kebersihan • {getDateRangeDisplay(timeRange, customDateRange)}
+            Berdasarkan kamar yang di-set Ready dan nilai kriteria kebersihan • {period.label}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -298,12 +301,20 @@ export default function EmployeePerformanceReport() {
             <Download className="h-4 w-4 mr-2" />
             Export Excel
           </Button>
-          <ReportDateFilter
-            timeRange={timeRange}
-            onTimeRangeChange={setTimeRange}
-            customDateRange={customDateRange}
-            onCustomDateRangeChange={setCustomDateRange}
-          />
+          <Popover open={periodOpen} onOpenChange={open => { setPeriodOpen(open); if (open) setPickerYear(String(period.year)); }}>
+            <PopoverTrigger asChild><Button size="sm" aria-label="Pilih bulan laporan kinerja"><CalendarIcon className="h-4 w-4 mr-2" />{period.label}</Button></PopoverTrigger>
+            <PopoverContent align="end" className="w-80 max-w-[calc(100vw-2rem)] pointer-events-auto space-y-4">
+              <div className="flex items-center gap-2">
+                <Button variant="outline" size="icon" aria-label="Tahun sebelumnya" disabled={Number(pickerYear) <= 1 || !availableReportMonths(Number(pickerYear)).length} onClick={() => setPickerYear(String(Number(pickerYear) - 1))}><ChevronLeft className="h-4 w-4" /></Button>
+                <Input aria-label="Tahun laporan kinerja" type="number" min={1} max={currentMonth.year} value={pickerYear} onChange={event => setPickerYear(event.target.value)} className="text-center flex-1" />
+                <Button variant="outline" size="icon" aria-label="Tahun berikutnya" disabled={Number(pickerYear) >= currentMonth.year || !availableReportMonths(Number(pickerYear)).length} onClick={() => setPickerYear(String(Number(pickerYear) + 1))}><ChevronRight className="h-4 w-4" /></Button>
+              </div>
+              <div className="grid grid-cols-3 gap-2">
+                {availableReportMonths(Number(pickerYear)).map(month => <Button key={month} variant="secondary" data-navigation aria-pressed={period.year === Number(pickerYear) && period.month === month} className="text-xs px-1" onClick={() => { setSearchParams(prev => { const next = new URLSearchParams(prev); next.set('employeeYear', pickerYear); next.set('employeeMonth', String(month)); return next; }); setPeriodOpen(false); }}>{REPORT_MONTHS[month - 1]}</Button>)}
+              </div>
+              {!availableReportMonths(Number(pickerYear)).length && <p className="text-sm text-muted-foreground">Pilih tahun sampai {currentMonth.year}.</p>}
+            </PopoverContent>
+          </Popover>
         </div>
       </div>
 
