@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test';
-import { summarizeCleaningPerformance, cleaningRowScores, resolveRoomStatusActor, UNCATEGORIZED_CRITERION } from './cleaningPerformance';
+import { summarizeCleaningPerformance, cleaningRowScores, resolveRoomStatusActor, cleaningReviewInfo, UNCATEGORIZED_CRITERION } from './cleaningPerformance';
 
 const mandi = { id: 'a', name: 'Kamar mandi', points: 0.5 };
 const mur = { id: 'b', name: 'Make up room', points: 0.5 };
@@ -60,5 +60,20 @@ describe('nama pengguna pada log kinerja', () => {
   it('kamar Ready tanpa petugas menampilkan pengguna yang mengubahnya', () => {
     expect(resolveRoomStatusActor({ updated_by: null, changed_by_name: 'Fauzan' })).toEqual({ key: '', name: 'Fauzan', isCleaner: false });
     expect(resolveRoomStatusActor({ updated_by: null }).name).toBe('Tidak tercatat');
+  });
+});
+
+describe('pemeriksaan pembersihan per kamar', () => {
+  it('menghitung dua kali Belum Bersih sebagai ditolak 2x', () => {
+    expect(cleaningReviewInfo({ cleaning_rejected_count: 2, cleaning_confirmed_name: 'Leader' })).toEqual({ confirmedBy: 'Leader', rejectedCount: 2 });
+  });
+  it('langsung dikonfirmasi bersih berarti ditolak 0x', () => {
+    expect(cleaningReviewInfo({ cleaning_rejected_count: 0, cleaning_confirmed_name: 'Leader' }).rejectedCount).toBe(0);
+    expect(cleaningReviewInfo({ cleaning_confirmed_name: 'Leader' }).rejectedCount).toBe(0);
+  });
+  it('memakai nama tersimpan saat akun pemeriksa dihapus, lalu pengubah status untuk data lama', () => {
+    expect(cleaningReviewInfo({ cleaning_confirmed_name: 'Fauzan', changed_by_name: 'abi' }).confirmedBy).toBe('Fauzan');
+    expect(cleaningReviewInfo({ cleaning_confirmed_name: null, changed_by_name: 'abi' }).confirmedBy).toBe('abi');
+    expect(cleaningReviewInfo({}).confirmedBy).toBe('Tidak tercatat');
   });
 });

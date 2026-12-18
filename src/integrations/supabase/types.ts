@@ -3167,11 +3167,13 @@ export type Database = {
           changed_by_name: string | null
           cleaning_confirmed_at: string | null
           cleaning_confirmed_by: string | null
+          cleaning_confirmed_name: string | null
           cleaning_criteria: NonNullable<Json>
           cleaning_points: number
           cleaning_ready_requested: boolean
           cleaning_rejected_at: string | null
           cleaning_rejected_by: string | null
+          cleaning_rejected_count: number
           cleaning_rejected_name: string | null
           cleaning_rework_criteria: NonNullable<Json>
           cleaning_started_at: string | null
@@ -3191,11 +3193,13 @@ export type Database = {
           changed_by_name?: string | null
           cleaning_confirmed_at?: string | null
           cleaning_confirmed_by?: string | null
+          cleaning_confirmed_name?: string | null
           cleaning_criteria?: NonNullable<Json>
           cleaning_points?: number
           cleaning_ready_requested?: boolean
           cleaning_rejected_at?: string | null
           cleaning_rejected_by?: string | null
+          cleaning_rejected_count?: number
           cleaning_rejected_name?: string | null
           cleaning_rework_criteria?: NonNullable<Json>
           cleaning_started_at?: string | null
@@ -3214,11 +3218,13 @@ export type Database = {
           changed_by_name?: string | null
           cleaning_confirmed_at?: string | null
           cleaning_confirmed_by?: string | null
+          cleaning_confirmed_name?: string | null
           cleaning_criteria?: NonNullable<Json>
           cleaning_points?: number
           cleaning_ready_requested?: boolean
           cleaning_rejected_at?: string | null
           cleaning_rejected_by?: string | null
+          cleaning_rejected_count?: number
           cleaning_rejected_name?: string | null
           cleaning_rework_criteria?: NonNullable<Json>
           cleaning_started_at?: string | null

@@ -8,14 +8,15 @@ import { Button } from "@/components/ui/button";
 import { format, differenceInMinutes, parseISO } from "date-fns";
 import { id as localeId } from "date-fns/locale";
 import { useStore } from "@/contexts/StoreContext";
-import { Users, CheckCircle, Award, Download, Star, ListChecks, CalendarIcon, ChevronLeft, ChevronRight } from "lucide-react";
+import { Users, CheckCircle, Award, ChevronDown, Download, Star, ListChecks, CalendarIcon, ChevronLeft, ChevronRight } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Input } from "@/components/ui/input";
 import { availableReportMonths, currentReportMonth, employeeReportPeriod, REPORT_MONTHS } from "@/utils/employeeReportPeriod";
 import { exportEmployeePerformanceReport, EmployeePerformanceExportData } from "@/utils/reportExport";
 import { toast } from "sonner";
-import { summarizeCleaningPerformance, cleaningRowScores, resolveRoomStatusActor, type EmployeeCleaningPerformance, type CriterionScore } from "@/utils/cleaningPerformance";
+import { summarizeCleaningPerformance, cleaningRowScores, resolveRoomStatusActor, cleaningReviewInfo, type EmployeeCleaningPerformance, type CriterionScore } from "@/utils/cleaningPerformance";
 import { formatCleaningPoints } from "@/utils/cleaningPoints";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 type EmployeePerformance = EmployeeCleaningPerformance;
 
@@ -35,6 +36,8 @@ interface RoomReadyLog {
   turnaround_minutes: number | null;
   points: number;
   criteria: { name: string; points: number }[];
+  confirmed_by: string;
+  rejected_count: number;
 }
 
 const EMPTY_STATS = { totalRoomsCleaned: 0, totalEmployees: 0, avgTurnaroundMinutes: 0, totalPoints: 0 };
@@ -52,6 +55,7 @@ export default function EmployeePerformanceReport() {
   const [logs, setLogs] = useState<RoomReadyLog[]>([]);
   const [criteriaTotals, setCriteriaTotals] = useState<CriterionScore[]>([]);
   const [stats, setStats] = useState(EMPTY_STATS);
+  const [detailUserId, setDetailUserId] = useState<string | null>(null);
 
   useEffect(() => {
     if (!currentStore) return;
@@ -92,11 +96,12 @@ export default function EmployeePerformanceReport() {
         id: string; room_id: string; updated_by: string | null; date: string; updated_at: string;
         cleaning_points: number | null; cleaning_criteria: unknown;
         updated_by_name: string | null; changed_by_name: string | null;
+        cleaning_confirmed_by: string | null; cleaning_confirmed_name: string | null; cleaning_rejected_count: number;
       }[] = [];
       for (let from = 0; ; from += STATUS_PAGE_SIZE) {
         const { data: page, error: statusError } = await supabase
           .from("room_daily_status")
-          .select("id, room_id, updated_by, date, updated_at, cleaning_points, cleaning_criteria, updated_by_name, changed_by_name")
+          .select("id, room_id, updated_by, date, updated_at, cleaning_points, cleaning_criteria, updated_by_name, changed_by_name, cleaning_confirmed_by, cleaning_confirmed_name, cleaning_rejected_count")
           .in("room_id", roomIds)
           .eq("status", "Aktif")
           .gte("date", startDateStr)
@@ -119,7 +124,7 @@ export default function EmployeePerformanceReport() {
       }
 
       // Get unique user IDs
-      const userIds = Array.from(new Set(statusData.map((s) => s.updated_by).filter(Boolean)));
+      const userIds = Array.from(new Set(statusData.flatMap((s) => [s.updated_by, s.cleaning_confirmed_by]).filter(Boolean)));
 
       let profilesById: Record<string, string> = {};
       if (userIds.length > 0) {
@@ -169,6 +174,7 @@ export default function EmployeePerformanceReport() {
         
         const scores = cleaningRowScores(s);
         const actor = resolveRoomStatusActor(s, profilesById[s.updated_by || ""]);
+        const review = cleaningReviewInfo(s, profilesById[s.cleaning_confirmed_by || ""]);
         let turnaroundMinutes: number | null = null;
         if (matchedBooking?.checked_out_at && s.updated_at) {
           turnaroundMinutes = differenceInMinutes(
@@ -193,6 +199,8 @@ export default function EmployeePerformanceReport() {
           turnaround_minutes: turnaroundMinutes,
           points: scores.total,
           criteria: scores.criteria,
+          confirmed_by: review.confirmedBy,
+          rejected_count: review.rejectedCount,
         };
       });
 
@@ -407,7 +415,7 @@ export default function EmployeePerformanceReport() {
                 <div className="space-y-3">
                   {performances.map((emp, index) => (
                     <div key={emp.user_id} className="p-3 bg-muted/50 rounded space-y-3">
-                    <div className="flex justify-between items-center gap-3">
+                    <button type="button" onClick={() => setDetailUserId(emp.user_id)} aria-label={`Lihat data pembersihan ${emp.user_name}`} className="w-full flex justify-between items-center gap-3 text-left rounded hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                       <div className="flex items-center gap-3 min-w-0">
                         <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${
                           index === 0 ? "bg-yellow-500 text-white" :
@@ -423,6 +431,7 @@ export default function EmployeePerformanceReport() {
                             Kamar: {emp.rooms_list.slice(0, 3).join(", ")}
                             {emp.rooms_list.length > 3 && ` +${emp.rooms_list.length - 3} lainnya`}
                           </div>
+                          <div className="text-xs text-primary font-medium flex items-center gap-1 mt-0.5">Lihat data <ChevronDown className="h-3 w-3 -rotate-90" /></div>
                         </div>
                       </div>
                       <div className="flex items-center gap-4 flex-shrink-0 text-right">
@@ -435,7 +444,7 @@ export default function EmployeePerformanceReport() {
                           <div className="text-xs text-muted-foreground">kamar</div>
                         </div>
                       </div>
-                    </div>
+                    </button>
                     {emp.criteria.length > 0 && (
                       <CriteriaTable criteria={emp.criteria} total={emp.total_points} />
                     )}
@@ -448,7 +457,51 @@ export default function EmployeePerformanceReport() {
 
         </>
       )}
+      <CleaningDetailDialog
+        employee={performances.find(p => p.user_id === detailUserId) ?? null}
+        logs={logs.filter(l => l.updated_by === detailUserId)}
+        periodLabel={period.label}
+        onClose={() => setDetailUserId(null)}
+      />
     </div>
+  );
+}
+
+function CleaningDetailDialog({ employee, logs, periodLabel, onClose }: { employee: EmployeePerformance | null; logs: RoomReadyLog[]; periodLabel: string; onClose: () => void }) {
+  const rejected = logs.reduce((sum, log) => sum + log.rejected_count, 0);
+  return (
+    <Dialog open={!!employee} onOpenChange={open => { if (!open) onClose(); }}>
+      <DialogContent className="max-w-3xl max-h-[85vh] flex flex-col">
+        <DialogHeader>
+          <DialogTitle>Data Pembersihan {employee?.user_name}</DialogTitle>
+          <DialogDescription>{periodLabel} • {logs.length} kamar • ditolak {rejected}x</DialogDescription>
+        </DialogHeader>
+        <div className="overflow-auto rounded border">
+          <table className="w-full text-sm">
+            <thead className="sticky top-0 bg-background">
+              <tr className="border-b text-xs text-muted-foreground">
+                <th className="px-3 py-2 text-left font-medium whitespace-nowrap">Tanggal</th>
+                <th className="px-3 py-2 text-left font-medium whitespace-nowrap">No. Kamar</th>
+                <th className="px-3 py-2 text-left font-medium">Kriteria</th>
+                <th className="px-3 py-2 text-left font-medium whitespace-nowrap">Dikonfirmasi oleh</th>
+                <th className="px-3 py-2 text-right font-medium">Ditolak</th>
+              </tr>
+            </thead>
+            <tbody>
+              {logs.map(log => (
+                <tr key={`${log.room_id}-${log.date}`} className="border-b last:border-b-0 align-top">
+                  <td className="px-3 py-2 whitespace-nowrap">{format(parseISO(log.date), "d MMM yyyy", { locale: localeId })}</td>
+                  <td className="px-3 py-2">{log.room_name}</td>
+                  <td className="px-3 py-2 min-w-[10rem]">{log.criteria.length ? log.criteria.map(item => `${item.name} (${formatCleaningPoints(item.points)})`).join(", ") : "-"}</td>
+                  <td className="px-3 py-2">{log.confirmed_by}</td>
+                  <td className={`px-3 py-2 text-right tabular-nums ${log.rejected_count > 0 ? "text-destructive font-semibold" : ""}`}>{log.rejected_count}x</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 }
 

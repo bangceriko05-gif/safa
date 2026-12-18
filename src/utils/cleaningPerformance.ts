@@ -31,6 +31,19 @@ export function resolveRoomStatusActor(row: {
   return { key: '', name: changer || 'Tidak tercatat', isCleaner: false };
 }
 
+/** Inspection outcome of one cleaning: who confirmed it clean and how often "Belum Bersih" sent it back. A cleaning confirmed without being sent back counts 0 rejections. */
+export function cleaningReviewInfo(row: {
+  cleaning_confirmed_name?: string | null;
+  cleaning_rejected_count?: number | null;
+  changed_by_name?: string | null;
+}, profileName?: string | null): { confirmedBy: string; rejectedCount: number } {
+  const count = Number(row.cleaning_rejected_count ?? 0);
+  return {
+    confirmedBy: profileName?.trim() || row.cleaning_confirmed_name?.trim() || row.changed_by_name?.trim() || 'Tidak tercatat',
+    rejectedCount: Number.isFinite(count) && count > 0 ? Math.floor(count) : 0,
+  };
+}
+
 export interface CriterionScore {
   name: string;
   count: number;
