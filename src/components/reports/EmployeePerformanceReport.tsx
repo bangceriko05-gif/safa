@@ -483,8 +483,8 @@ function CleaningDetailDialog({ employee, logs, periodLabel, onClose }: { employ
                 <th className="px-3 py-2 text-left font-medium whitespace-nowrap">Tanggal</th>
                 <th className="px-3 py-2 text-left font-medium whitespace-nowrap">No. Kamar</th>
                 <th className="px-3 py-2 text-left font-medium">Kriteria</th>
-                <th className="px-3 py-2 text-left font-medium whitespace-nowrap">Dikonfirmasi oleh</th>
-                <th className="px-3 py-2 text-right font-medium">Ditolak</th>
+                <th className="hidden sm:table-cell px-3 py-2 text-left font-medium whitespace-nowrap">Dikonfirmasi oleh</th>
+                <th className="hidden sm:table-cell px-3 py-2 text-right font-medium">Ditolak</th>
               </tr>
             </thead>
             <tbody>
@@ -492,9 +492,11 @@ function CleaningDetailDialog({ employee, logs, periodLabel, onClose }: { employ
                 <tr key={`${log.room_id}-${log.date}`} className="border-b last:border-b-0 align-top">
                   <td className="px-3 py-2 whitespace-nowrap">{format(parseISO(log.date), "d MMM yyyy", { locale: localeId })}</td>
                   <td className="px-3 py-2">{log.room_name}</td>
-                  <td className="px-3 py-2 min-w-[10rem]">{log.criteria.length ? log.criteria.map(item => `${item.name} (${formatCleaningPoints(item.points)})`).join(", ") : "-"}</td>
-                  <td className="px-3 py-2">{log.confirmed_by}</td>
-                  <td className={`px-3 py-2 text-right tabular-nums ${log.rejected_count > 0 ? "text-destructive font-semibold" : ""}`}>{log.rejected_count}x</td>
+                  <td className="px-3 py-2">{log.criteria.length ? log.criteria.map(item => `${item.name} (${formatCleaningPoints(item.points)})`).join(", ") : "-"}
+                    <div className="sm:hidden mt-1 text-xs text-muted-foreground">Dikonfirmasi oleh: <span className="text-foreground">{log.confirmed_by}</span> • Ditolak: <span className={log.rejected_count > 0 ? "text-destructive font-semibold" : "text-foreground"}>{log.rejected_count}x</span></div>
+                  </td>
+                  <td className="hidden sm:table-cell px-3 py-2">{log.confirmed_by}</td>
+                  <td className={`hidden sm:table-cell px-3 py-2 text-right tabular-nums ${log.rejected_count > 0 ? "text-destructive font-semibold" : ""}`}>{log.rejected_count}x</td>
                 </tr>
               ))}
             </tbody>
