@@ -54,7 +54,7 @@ export default function RoomReadyApprovalDialog({ room, date, onClose, onSaved }
     try {
       const { data, error: failure } = await supabase.functions.invoke('approve-room-ready', { body: { action: pending ? 'confirm' : action, roomId: room.roomId, date, ...parsed.data } });
       if (failure || !data?.success) { setError(await functionErrorMessage(failure, data, 'Persetujuan belum berhasil. Periksa data dan coba kembali.')); return; }
-      toast.success(action === 'submit' ? `Kamar ${room.roomName} dalam Proses · menunggu konfirmasi pemeriksa` : `Kamar ${room.roomName} sudah Ready · ${formatCleaningPoints(Number(data.points ?? 0))} poin untuk petugas`);
+      toast.success(action === 'submit' ? `Kamar ${room.roomName} dalam Proses · menunggu konfirmasi pemeriksa` : data.saved?.status === 'Kotor' ? `Kriteria kamar ${room.roomName} disetujui · masih ada kriteria yang perlu dibersihkan` : `Kamar ${room.roomName} sudah Ready · ${formatCleaningPoints(Number(data.points ?? 0))} poin untuk petugas`);
       setPassword(''); onSaved(); onClose(); window.dispatchEvent(new CustomEvent('booking-changed'));
     } catch { setError('Persetujuan belum berhasil. Periksa koneksi dan coba kembali.'); }
     finally { setPassword(''); setSaving(false); }

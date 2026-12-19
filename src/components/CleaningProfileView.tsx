@@ -1,3 +1,4 @@
+import { splitCleaningCredit } from '@/utils/cleaningWork';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, Bed, Calendar, CheckCircle2, Clock, MapPin, Star, Trophy } from 'lucide-react';
@@ -79,18 +80,19 @@ export default function CleaningProfileView({
       const roomIds = rooms.map(room => room.id);
       const history: CleaningHistoryRow[] = [];
       for (let offset = 0; ; offset += 1000) {
-        const result = await supabase
-          .from('room_daily_status')
-          .select('id,room_id,date,updated_at,cleaning_started_at,cleaning_points,cleaning_criteria')
+        const historyPage = () => supabase.from('room_daily_status')
+          .select('id,room_id,date,updated_at,cleaning_started_at,cleaning_points,cleaning_criteria,cleaning_work_items,updated_by,updated_by_name')
           .in('room_id', roomIds)
-          .eq('status', 'Aktif')
-          .eq('updated_by', userId)
-          .order('updated_at', { ascending: false })
-          .order('id', { ascending: false })
+          .order('updated_at', { ascending: false }).order('id', { ascending: false })
           .range(offset, offset + 999);
-        if (result.error) throw result.error;
-        const batch = result.data ?? [];
-        for (const item of batch) {
+        const [legacy, perCriterion] = await Promise.all([
+          historyPage().eq('status', 'Aktif').eq('updated_by', userId).eq('cleaning_work_items', '[]'),
+          historyPage().contains('cleaning_work_items', JSON.stringify([{ cleaner_id: userId, state: 'confirmed' }])),
+        ]);
+        if (legacy.error) throw legacy.error;
+        if (perCriterion.error) throw perCriterion.error;
+        const batch = [...(legacy.data ?? []), ...(perCriterion.data ?? [])];
+        for (const item of batch.flatMap(splitCleaningCredit).filter(item => item.updated_by === userId)) {
           history.push({
             id: item.id,
             room_id: item.room_id,
@@ -102,7 +104,7 @@ export default function CleaningProfileView({
             cleaning_criteria: parseCleaningCriteriaSnapshot(item.cleaning_criteria),
           });
         }
-        if (batch.length < 1000) break;
+        if ((legacy.data?.length ?? 0) < 1000 && (perCriterion.data?.length ?? 0) < 1000) break;
       }
       return history;
     },

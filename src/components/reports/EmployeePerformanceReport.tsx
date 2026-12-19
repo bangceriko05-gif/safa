@@ -15,6 +15,7 @@ import { availableReportMonths, currentReportMonth, employeeReportPeriod, REPORT
 import { exportEmployeePerformanceReport, EmployeePerformanceExportData } from "@/utils/reportExport";
 import { toast } from "sonner";
 import { summarizeCleaningPerformance, cleaningRowScores, resolveRoomStatusActor, cleaningReviewInfo, type EmployeeCleaningPerformance, type CriterionScore } from "@/utils/cleaningPerformance";
+import { splitCleaningCredit } from '@/utils/cleaningWork';
 import { formatCleaningPoints } from "@/utils/cleaningPoints";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
@@ -94,16 +95,16 @@ export default function EmployeePerformanceReport() {
       // Get room daily status where status was set to 'Aktif' (ready/clean)
       const statusData: {
         id: string; room_id: string; updated_by: string | null; date: string; updated_at: string;
-        cleaning_points: number | null; cleaning_criteria: unknown;
+        cleaning_points: number | null; cleaning_criteria: unknown; cleaning_work_items?: unknown;
         updated_by_name: string | null; changed_by_name: string | null;
         cleaning_confirmed_by: string | null; cleaning_confirmed_name: string | null; cleaning_rejected_count: number;
       }[] = [];
       for (let from = 0; ; from += STATUS_PAGE_SIZE) {
         const { data: page, error: statusError } = await supabase
           .from("room_daily_status")
-          .select("id, room_id, updated_by, date, updated_at, cleaning_points, cleaning_criteria, updated_by_name, changed_by_name, cleaning_confirmed_by, cleaning_confirmed_name, cleaning_rejected_count")
+          .select("id, room_id, updated_by, date, updated_at, cleaning_points, cleaning_criteria, updated_by_name, changed_by_name, cleaning_confirmed_by, cleaning_confirmed_name, cleaning_rejected_count, cleaning_work_items")
           .in("room_id", roomIds)
-          .eq("status", "Aktif")
+          .or("status.eq.Aktif,cleaning_work_items.neq.[]")
           .gte("date", startDateStr)
           .lte("date", endDateStr)
           .order("date", { ascending: false })
@@ -123,8 +124,10 @@ export default function EmployeePerformanceReport() {
         return;
       }
 
+      const creditedStatuses = statusData.flatMap(splitCleaningCredit);
+
       // Get unique user IDs
-      const userIds = Array.from(new Set(statusData.flatMap((s) => [s.updated_by, s.cleaning_confirmed_by]).filter(Boolean)));
+      const userIds = Array.from(new Set(creditedStatuses.flatMap((s) => [s.updated_by, s.cleaning_confirmed_by]).filter(Boolean)));
 
       let profilesById: Record<string, string> = {};
       if (userIds.length > 0) {
@@ -151,7 +154,7 @@ export default function EmployeePerformanceReport() {
         .order("checked_out_at", { ascending: false });
 
       // For each room status, find the most recent checkout that happened before or around the room ready time
-      const mappedLogs: RoomReadyLog[] = statusData.map((s) => {
+      const mappedLogs: RoomReadyLog[] = creditedStatuses.map((s) => {
         let matchedBooking: typeof bookingsData[0] | null = null;
         
         if (bookingsData && s.updated_at) {
@@ -205,7 +208,7 @@ export default function EmployeePerformanceReport() {
       });
 
       // Aggregate by user, with the points earned per cleaning criterion
-      const summary = summarizeCleaningPerformance(statusData.map((s, i) => ({
+      const summary = summarizeCleaningPerformance(creditedStatuses.map((s, i) => ({
         user_id: mappedLogs[i].updated_by,
         user_name: mappedLogs[i].user_name,
         room_name: mappedLogs[i].room_name,
@@ -227,7 +230,7 @@ export default function EmployeePerformanceReport() {
       setCriteriaTotals(summary.criteria);
       setStats({
         totalPoints: summary.totalPoints,
-        totalRoomsCleaned: mappedLogs.length,
+        totalRoomsCleaned: new Set(mappedLogs.map(log => `${log.room_id}:${log.date}`)).size,
         totalEmployees: sortedPerformances.length,
         avgTurnaroundMinutes: avgTurnaround,
       });

@@ -46,11 +46,17 @@ Deno.serve(async req => {
       const [people, criteria, pending] = await Promise.all([
         ids.length ? admin.from('profiles').select('id,name').in('id', ids).order('name') : Promise.resolve({ data: [], error: null }),
         admin.from('cleaning_point_criteria').select('id,name,points').eq('store_id', room.store_id).order('sort_order'),
-        admin.from('room_daily_status').select('cleaning_ready_requested,cleaning_submitted_at,cleaning_confirmed_at,cleaning_submitted_by,cleaning_criteria').eq('room_id', body.roomId).eq('date', body.date ?? today).maybeSingle(),
+        admin.from('room_daily_status').select('cleaning_ready_requested,cleaning_submitted_at,cleaning_confirmed_at,cleaning_submitted_by,cleaning_criteria,cleaning_work_items,cleaning_required_criteria').eq('room_id', body.roomId).eq('date', body.date ?? today).maybeSingle(),
       ]);
       if (people.error || criteria.error || pending.error) throw new Error('Options unavailable');
       const request = pending.data?.cleaning_ready_requested && pending.data.cleaning_submitted_at && !pending.data.cleaning_confirmed_at ? pending.data : null;
-      return reply({ people: people.data ?? [], criteria: criteria.data ?? [], reviewerEmail: actor.email ?? '', canApprove: actorCanApprove, pending: request });
+      type Work = { id: string; name: string; points: number; state: string; cleaner_id: string; cleaner_name: string };
+      const work = Array.isArray(pending.data?.cleaning_work_items) ? pending.data.cleaning_work_items as Work[] : [];
+      const required = Array.isArray(pending.data?.cleaning_required_criteria) && pending.data.cleaning_required_criteria.length ? pending.data.cleaning_required_criteria as Work[] : criteria.data ?? [];
+      const pendingWork = work.filter(item => item.state === 'pending');
+      const available = required.filter(item => !work.some(w => w.id === item.id && w.state !== 'rejected'));
+      return reply({ people: people.data ?? [], criteria: available, reviewerEmail: actor.email ?? '', canApprove: actorCanApprove,
+        pending: request ? { ...request, cleaning_criteria: pendingWork.length ? pendingWork : request.cleaning_criteria, cleaning_submitted_by: pendingWork[0]?.cleaner_id || request.cleaning_submitted_by } : null });
     }
     if (body.date > today) return reply({ error: 'Pilih tanggal hari ini atau tanggal lampau.' }, 400);
     if (body.action === 'confirm' && !actorCanApprove) return reply({ error: 'Persetujuan hanya untuk Admin, Leader, atau Super Admin outlet ini.' }, 403);
@@ -70,9 +76,13 @@ Deno.serve(async req => {
         p_criteria_ids: body.action === 'confirm' ? [] : [...new Set(body.criteriaIds)], p_date: body.date, p_action: body.action,
       });
       if (error) return reply({ error: 'Persetujuan atau pengajuan belum berhasil. Periksa akses pemeriksa dan status kamar, lalu coba kembali.' }, 409);
-      const { data: saved, error: savedError } = await admin.from('room_daily_status').select('id,status,updated_by,cleaning_confirmed_by,cleaning_points,cleaning_submitted_at,cleaning_submitted_by,cleaning_ready_requested').eq('room_id', body.roomId).eq('date', body.date).single();
+      const { data: saved, error: savedError } = await admin.from('room_daily_status').select('id,status,updated_by,cleaning_confirmed_by,cleaning_points,cleaning_submitted_at,cleaning_submitted_by,cleaning_ready_requested,cleaning_work_items').eq('room_id', body.roomId).eq('date', body.date).single();
       const submitted = body.action === 'submit';
-      if (savedError || !saved || saved.status !== (submitted ? 'Kotor' : 'Aktif') || (!submitted && saved.cleaning_confirmed_by !== reviewerId) || (submitted && (!saved.cleaning_submitted_at || Number(saved.cleaning_points) !== 0)) || (body.action !== 'confirm' && saved.updated_by !== body.cleanerId)) throw new Error('Readback failed');
+      const items = Array.isArray(saved?.cleaning_work_items) ? saved.cleaning_work_items as { id: string; state: string; cleaner_id: string; reviewer_id?: string }[] : [];
+      const selected = body.action === 'confirm' ? [] : body.criteriaIds;
+      if (savedError || !saved || !['Kotor', 'Aktif'].includes(saved.status) || (submitted && !saved.cleaning_submitted_at)
+        || (body.action !== 'confirm' && selected.some(id => !items.some(item => item.id === id && item.cleaner_id === body.cleanerId && item.state === (submitted ? 'pending' : 'confirmed') && (submitted || item.reviewer_id === reviewerId))))
+        || (body.action === 'confirm' && items.some(item => item.state === 'pending'))) throw new Error('Readback failed');
       return reply({ success: true, points, saved });
     } finally { if (passwordClient) await passwordClient.auth.signOut({ scope: 'local' }); }
   } catch { return reply({ error: 'Proses belum berhasil. Periksa koneksi dan coba lagi.' }, 500); }

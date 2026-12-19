@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Pembersihan parsial multi-petugas: kriteria tersisa tetap di Perlu Dibersihkan, pengajuan di Konfirmasi/Proses; identitas, poin dan penolakan per kriteria. 48 tes lulus; kamar sementara diuji nyata desktop/HP: pengajuan, konfirmasi parsial, penolakan, reload, ajukan ulang, Ready akhir, profil, kueri laporan, pengajuan lama, dan Set Ready. Permintaan kosong/stale/ganda ditolak; data uji dihapus. Dua petugas berbeda diuji melalui tes perhitungan, bukan dua sesi nyata bersamaan.
+
 - [x] Kinerja memakai pilihan bulan/tahun: bulan awal berjalan WIB, tahun berjalan sampai bulan ini, tahun lampau lengkap, tanpa tahun mendatang. Periode laporan dan Excel sama; 10 tes lulus, browser desktop/HP memverifikasi pilih Februari 2025, reload, URL dan batas tahun.
 
 - [x] Tampilkan Belum Bersih untuk pemeriksa Set Ready termasuk Super Admin dan tanggal lampau; pilih kriteria, simpan tanggal asli, dan pertahankan proses ulang historis. 24 tes lulus; browser memeriksa alur dengan respons simulasi, tanpa mengubah kamar nyata. Aturan Cloud diperbarui; penolakan nyata pada akun Fauzan belum dicoba.

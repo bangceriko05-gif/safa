@@ -3175,11 +3175,13 @@ export type Database = {
           cleaning_rejected_by: string | null
           cleaning_rejected_count: number
           cleaning_rejected_name: string | null
+          cleaning_required_criteria: NonNullable<Json>
           cleaning_rework_criteria: NonNullable<Json>
           cleaning_started_at: string | null
           cleaning_started_by: string | null
           cleaning_submitted_at: string | null
           cleaning_submitted_by: string | null
+          cleaning_work_items: NonNullable<Json>
           date: string
           id: string
           room_id: string
@@ -3201,11 +3203,13 @@ export type Database = {
           cleaning_rejected_by?: string | null
           cleaning_rejected_count?: number
           cleaning_rejected_name?: string | null
+          cleaning_required_criteria?: NonNullable<Json>
           cleaning_rework_criteria?: NonNullable<Json>
           cleaning_started_at?: string | null
           cleaning_started_by?: string | null
           cleaning_submitted_at?: string | null
           cleaning_submitted_by?: string | null
+          cleaning_work_items?: NonNullable<Json>
           date: string
           id?: string
           room_id: string
@@ -3226,11 +3230,13 @@ export type Database = {
           cleaning_rejected_by?: string | null
           cleaning_rejected_count?: number
           cleaning_rejected_name?: string | null
+          cleaning_required_criteria?: NonNullable<Json>
           cleaning_rework_criteria?: NonNullable<Json>
           cleaning_started_at?: string | null
           cleaning_started_by?: string | null
           cleaning_submitted_at?: string | null
           cleaning_submitted_by?: string | null
+          cleaning_work_items?: NonNullable<Json>
           date?: string
           id?: string
           room_id?: string
@@ -4316,6 +4322,26 @@ export type Database = {
       checkout_booking_from_request: {
         Args: { p_request: Record<string, unknown>; p_user_id: string }
         Returns: undefined
+      }
+      cleaning_criteria_action: {
+        Args: {
+          p_action: string
+          p_criteria_ids: string[]
+          p_expected_updated_at: string
+          p_status_id: string
+        }
+        Returns: number
+      }
+      cleaning_criteria_action_internal: {
+        Args: {
+          p_action: string
+          p_actor_id: string
+          p_cleaner_id: string
+          p_criteria_ids: string[]
+          p_expected_updated_at: string
+          p_status_id: string
+        }
+        Returns: number
       }
       cleanup_expired_booking_requests: {
         Args: Record<PropertyKey, never>

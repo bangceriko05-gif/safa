@@ -1,0 +1,1 @@
+CREATE INDEX room_daily_status_cleaning_work_items_gin ON public.room_daily_status USING gin (cleaning_work_items jsonb_path_ops) WHERE cleaning_work_items <> '[]'::jsonb;
