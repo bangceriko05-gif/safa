@@ -11,6 +11,7 @@ export interface HousekeepingStatus {
   cleaning_submitted_by?: string | null;
   cleaning_confirmed_at?: string | null;
   cleaning_confirmed_by?: string | null;
+  cleaning_confirmed_name?: string | null;
   cleaning_ready_requested?: boolean;
   cleaning_criteria?: unknown;
   cleaning_work_items?: unknown;
