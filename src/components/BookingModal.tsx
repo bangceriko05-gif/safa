@@ -1,3 +1,5 @@
+import { useTransactionCancellation } from "@/hooks/useTransactionCancellation";
+import { validateGroupRooms } from "@/utils/groupRoomEditing";
 import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
 import { useState, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -172,6 +174,8 @@ export default function BookingModal({
   const [initialSnapshot, setInitialSnapshot] = useState<any>(null);
   const [editDataLoaded, setEditDataLoaded] = useState(false);
   const [groupRooms, setGroupRooms] = useState<BillingRoom[]>([]);
+  const [removedGroupRooms, setRemovedGroupRooms] = useState<Record<string, string>>({});
+  const { requestCancellation: requestRoomRemoval, cancellationDialog: roomRemovalDialog } = useTransactionCancellation("kamar booking grup");
   const [groupRoomVariants, setGroupRoomVariants] = useState<Record<string, RoomVariant[]>>({});
   const isGroupEdit = Boolean(editingBooking && groupRooms.length > 1);
   const [selectedProductId, setSelectedProductId] = useState("");
@@ -372,9 +376,10 @@ export default function BookingModal({
       checkOutDate: checkOutDate ? checkOutDate.toISOString() : null,
       groupRooms,
     };
+    if (Object.keys(removedGroupRooms).length) return true;
     const dirty = JSON.stringify(initialSnapshot) !== JSON.stringify(current);
     return dirty;
-  }, [editingBooking, editDataLoaded, initialSnapshot, formData, selectedProducts, paymentProofUrl, paymentProofUrl2, checkInDate, checkOutDate, groupRooms, focusedPriceInput, priceInputDraft]);
+  }, [editingBooking, editDataLoaded, initialSnapshot, formData, selectedProducts, paymentProofUrl, paymentProofUrl2, checkInDate, checkOutDate, groupRooms, removedGroupRooms, focusedPriceInput, priceInputDraft]);
 
   // Radix Select resets its value (and fires onValueChange with "") when the
   // saved method is missing from the item list, which silently dirtied the
@@ -567,7 +572,7 @@ export default function BookingModal({
 
   // Initialize form when modal opens or data changes
   useEffect(() => {
-    if (!isOpen) return; // Only run when modal is open
+    if (!isOpen || !currentStore) return; // Wait for the outlet before loading grouped billing.
     setGroupRooms([]);
     
     if (editingBooking) {
@@ -625,6 +630,7 @@ export default function BookingModal({
       let loadedProof2 = (editingBooking as any).payment_proof_url_2 || null;
       setPaymentProofUrl(loadedProof1);
       setPaymentProofUrl2(loadedProof2);
+      setRemovedGroupRooms({});
       setPrimaryRoomPrice("");
       setAdditionalRooms([]);
       setAdditionalRoomVariants({});
@@ -797,7 +803,7 @@ export default function BookingModal({
         setCheckOutDate(addDays(selectedDate, 1));
       }
     }
-  }, [isOpen, editingBooking, selectedSlot, isPMSMode, selectedDate]);
+  }, [isOpen, editingBooking, selectedSlot, isPMSMode, selectedDate, currentStore?.id]);
 
   const fetchRooms = async () => {
     try {
@@ -1305,7 +1311,8 @@ export default function BookingModal({
         ? room.variant_price_override ?? billingRoomTotal(room) / Math.max(1, room.duration)
         : formData.variant_price_override !== "" ? Number(parsePrice(formData.variant_price_override)) : room.variant_price_override,
         duration: isPMSMode && checkInDate && checkOutDate ? Math.max(1, differenceInCalendarDays(checkOutDate, checkInDate)) : room.duration }
-    : room);
+    : room).filter(room => !removedGroupRooms[room.id]);
+  const activeGroupRooms = () => currentGroupRooms().filter(room => room.status !== "BATAL");
   const groupRoomSubtotal = () => currentGroupRooms().filter(room => room.status !== "BATAL").reduce((sum, room) => sum + billingRoomTotal(room), 0);
 
   const calculateDiscount = () => {
@@ -1481,6 +1488,11 @@ export default function BookingModal({
         }
       }
 
+      if (isGroupEdit) {
+        const error = validateGroupRooms(activeGroupRooms(), formData.booking_type === "walk_in");
+        if (error) { toast.error(error); return; }
+      }
+
       // Validate OTA fields
       if (formData.booking_type === "ota") {
         if (!formData.ota_booking_id.trim()) {
@@ -1551,7 +1563,7 @@ export default function BookingModal({
       }
 
       // Check if room is active
-      const selectedRoomIds = isMultiRoom ? roomSelections.map((room) => room.room_id) : [formData.room_id];
+      const selectedRoomIds = isGroupEdit ? activeGroupRooms().map(room => room.room_id) : isMultiRoom ? roomSelections.map((room) => room.room_id) : [formData.room_id];
       const { data: roomData, error: roomError } = await supabase
         .from("rooms")
         .select("id, status")
@@ -1592,7 +1604,7 @@ export default function BookingModal({
       }
       
       // Skip overlap check for PMS mode - will implement date range overlap check later
-      if (!isPMSMode) {
+      if (!isPMSMode && !isGroupEdit) {
         // Skip overlap check if editing and only status changed (no time/room change)
         const timeOrRoomChanged = !editingBooking || 
           editingBooking.room_id !== formData.room_id ||
@@ -1816,28 +1828,20 @@ export default function BookingModal({
         console.log('Updating booking with data:', bookingData);
         
         if (isGroupEdit) {
-          const { error: sharedError } = await supabase.rpc("update_shared_booking_billing", {
+          const { error: sharedError } = await supabase.rpc("edit_group_booking_rooms", {
             p_booking_id: editingBooking.id,
             p_payment: bookingData,
-            p_room_rates: currentGroupRooms().filter(room => room.status !== "BATAL").map(room => ({ id: room.id, rate: room.variant_price_override ?? (room.ota_source || room.ota_booking_id ? billingRoomTotal(room) / Math.max(1, room.duration) : room.room_variants?.price ?? 0) })),
+            p_rooms: activeGroupRooms().map(room => ({ id: room.id, room_id: room.room_id, variant_id: room.variant_id, rate: room.variant_price_override ?? (room.ota_source || room.ota_booking_id ? billingRoomTotal(room) / Math.max(1, room.duration) : room.room_variants?.price ?? 0) })),
+            p_removed: Object.entries(removedGroupRooms).map(([id, reason]) => ({ id, reason })),
             p_products: selectedProducts.map(p => ({ product_id: p.product_id, product_name: p.name, product_price: p.price, quantity: p.quantity, subtotal: p.subtotal, unit_cost: p.unit_cost ?? null })),
           });
           if (sharedError) throw sharedError;
-          // Persist sibling room/variant changes (payment fields stay on the owner via the RPC).
-          for (const room of currentGroupRooms()) {
-            if (room.id === editingBooking.id) continue;
-            const { error: siblingError } = await supabase
-              .from("bookings")
-              .update({ room_id: room.room_id, variant_id: room.variant_id, variant_price_override: room.variant_price_override })
-              .eq("id", room.id);
-            if (siblingError) throw siblingError;
-          }
         }
         const operationalData = { ...bookingData };
         if (isGroupEdit) {
           for (const key of ["price", "price_2", "dual_payment", "payment_method", "payment_method_2", "reference_no", "reference_no_2", "payment_proof_url", "payment_proof_url_2", "discount_type", "discount_value", "discount_applies_to", "payment_status", "variant_price_override"]) delete operationalData[key];
         }
-        const { error } = await supabase
+        const { error } = removedGroupRooms[editingBooking.id] ? { error: null } : await supabase
           .from("bookings")
           .update(operationalData)
           .eq("id", editingBooking.id);
@@ -1845,7 +1849,7 @@ export default function BookingModal({
         if (error) throw error;
 
         // If checked-out, mark room as "Kotor" for TODAY (the actual checkout date)
-        if (isCheckoutTransition) {
+        if (isCheckoutTransition && !removedGroupRooms[editingBooking.id]) {
           const todayStr = format(new Date(), "yyyy-MM-dd");
           const { error: dailyError } = await supabase
             .from("room_daily_status")
@@ -2518,8 +2522,14 @@ export default function BookingModal({
 
           {isGroupEdit && (
             <div className="space-y-3 rounded-md border p-3">
-              <Label>Semua Kamar (satu BID)</Label>
-              {currentGroupRooms().map((room, index) => {
+              <div className="flex items-center justify-between gap-2">
+                <Label>Semua Kamar (satu BID)</Label>
+                <Button type="button" variant="outline" size="sm" className="gap-1" onClick={() => {
+                  const base = groupRooms.find(room => room.id === editingBooking.id) || groupRooms[0];
+                  setGroupRooms(previous => [...previous, { ...base, id: crypto.randomUUID(), room_id: "", variant_id: null, variant_price_override: null, room_variants: null, booking_duration_type: null, booking_duration_value: null, status: "BO", price: 0, price_2: null, dual_payment: false, payment_method: null, payment_method_2: null, reference_no: "-", reference_no_2: null, payment_proof_url: null, payment_proof_url_2: null, discount_value: 0 }]);
+                }}><Plus className="h-4 w-4" /> Tambah Kamar</Button>
+              </div>
+              {activeGroupRooms().map((room, index) => {
                 const isActiveRoom = room.id === editingBooking?.id;
                 const variants = filterVariantsForDate(groupRoomVariants[room.id] || []);
                 const updateRoom = (patch: Partial<BillingRoom>) => {
@@ -2535,7 +2545,14 @@ export default function BookingModal({
                 };
                 return (
                   <div key={room.id} className="space-y-3 border-t pt-3 first:border-t-0 first:pt-0">
-                    <Label>Kamar {index + 1}{isActiveRoom ? " (sedang diedit)" : ""}</Label>
+                    <div className="flex items-center justify-between gap-2">
+                      <Label>Kamar {index + 1}{isActiveRoom ? " (sedang diedit)" : ""}</Label>
+                      <Button type="button" variant="ghost" size="sm" className="text-destructive gap-1" aria-label={`Hapus kamar ${index + 1}`} disabled={activeGroupRooms().length <= 1 || room.status !== "BO"} onClick={() => {
+                        const persisted = initialSnapshot?.groupRooms?.some((item: BillingRoom) => item.id === room.id);
+                        if (!persisted) { setGroupRooms(previous => previous.filter(item => item.id !== room.id)); return; }
+                        requestRoomRemoval(editingBooking.bid, reason => setRemovedGroupRooms(previous => ({ ...previous, [room.id]: reason })));
+                      }}><Trash2 className="h-4 w-4" /> Hapus</Button>
+                    </div>
                     <div className="grid gap-3 md:grid-cols-3">
                       <Select
                         value={room.room_id}
@@ -2561,7 +2578,7 @@ export default function BookingModal({
                           value={room.variant_id || ""}
                           onValueChange={(variantId) => {
                             const variant = variants.find(item => item.id === variantId);
-                            updateRoom({ variant_id: variantId, variant_price_override: variant ? variant.price : room.variant_price_override });
+                            updateRoom({ variant_id: variantId, variant_price_override: variant ? variant.price : room.variant_price_override, room_variants: variant ? { price: variant.price, variant_name: variant.variant_name, booking_duration_type: variant.booking_duration_type ?? null, booking_duration_value: variant.booking_duration_value ?? null } : null });
                           }}
                         >
                           <SelectTrigger><SelectValue placeholder="Pilih varian" /></SelectTrigger>
@@ -2587,7 +2604,7 @@ export default function BookingModal({
                 );
               })}
               <p className="text-xs text-muted-foreground">
-                Tanggal, pelanggan, metode pembayaran, dan bukti bayar berlaku untuk semua kamar. Check-in dan check-out tiap kamar tetap terpisah.
+                Kamar yang dihapus masuk daftar batal setelah Simpan. Minimal satu kamar harus tersisa; kamar yang sudah check-in/out tidak dapat dihapus. Metode pembayaran dan bukti bayar tetap satu BID. Check-in dan check-out tiap kamar tetap terpisah.
               </p>
             </div>
           )}
@@ -3318,7 +3335,7 @@ export default function BookingModal({
                   );
                 })()}
 
-                {isGroupEdit && <div className="space-y-2">{currentGroupRooms().map((room, index) => (
+                {isGroupEdit && <div className="space-y-2">{activeGroupRooms().map((room, index) => (
                   <div key={room.id} className="flex justify-between gap-4">
                     <span className="text-muted-foreground">Kamar {index + 1} · {room.rooms?.name} · Rp {Number(room.variant_price_override ?? room.room_variants?.price ?? 0).toLocaleString("id-ID")} × {room.duration} malam</span>
                     <span className="font-medium tabular-nums">Rp {billingRoomTotal(room).toLocaleString("id-ID")}</span>
@@ -3963,6 +3980,7 @@ export default function BookingModal({
           }}
         />
       </DialogContent>
+      {roomRemovalDialog}
     </Dialog>
   );
 }

@@ -1,0 +1,1 @@
+DO $$ DECLARE v_definition text; BEGIN SELECT pg_get_functiondef('public.edit_group_booking_rooms(uuid,jsonb,jsonb,jsonb,jsonb)'::regprocedure) INTO v_definition; v_definition := replace(v_definition,'a.expires_at>now()', 'coalesce(a.transaction_at,a.created_at) + a.due_minutes * interval ''1 minute'' > now()'); EXECUTE v_definition; END $$;

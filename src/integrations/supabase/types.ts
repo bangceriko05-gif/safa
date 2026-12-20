@@ -4384,6 +4384,16 @@ export type Database = {
         Returns: string
       }
       doku_booking_balance: { Args: { p_booking_id: string }; Returns: number }
+      edit_group_booking_rooms: {
+        Args: {
+          p_booking_id: string
+          p_payment: Json
+          p_products: Json
+          p_removed: Json
+          p_rooms: Json
+        }
+        Returns: undefined
+      }
       extract_factor_from_name: { Args: { p_name: string }; Returns: number }
       generate_asset_bid: { Args: { p_store_id: string }; Returns: string }
       generate_booking_bid:
