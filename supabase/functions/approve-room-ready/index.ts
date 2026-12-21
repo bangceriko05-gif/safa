@@ -8,7 +8,7 @@ const schema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('options'), roomId: z.string().uuid(), date: dateSchema.optional() }),
   z.object({ action: z.literal('submit'), ...selection }),
   z.object({ action: z.literal('approve'), ...selection, reviewerEmail: z.string().trim().email().max(255).optional(), password: z.string().min(1).max(1024).optional() }),
-  z.object({ action: z.literal('confirm'), roomId: z.string().uuid(), date: dateSchema }),
+  z.object({ action: z.literal('confirm'), roomId: z.string().uuid(), date: dateSchema, reviewerEmail: z.string().trim().email().max(255).optional(), password: z.string().min(1).max(1024).optional() }),
 ]);
 const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
 Deno.serve(async req => {
@@ -46,25 +46,25 @@ Deno.serve(async req => {
       const [people, criteria, pending] = await Promise.all([
         ids.length ? admin.from('profiles').select('id,name').in('id', ids).order('name') : Promise.resolve({ data: [], error: null }),
         admin.from('cleaning_point_criteria').select('id,name,points').eq('store_id', room.store_id).order('sort_order'),
-        admin.from('room_daily_status').select('cleaning_ready_requested,cleaning_submitted_at,cleaning_confirmed_at,cleaning_submitted_by,cleaning_criteria,cleaning_work_items,cleaning_required_criteria').eq('room_id', body.roomId).eq('date', body.date ?? today).maybeSingle(),
+        admin.from('room_daily_status').select('status,cleaning_ready_requested,cleaning_submitted_at,cleaning_confirmed_at,cleaning_submitted_by,cleaning_criteria,cleaning_work_items,cleaning_required_criteria').eq('room_id', body.roomId).eq('date', body.date ?? today).maybeSingle(),
       ]);
       if (people.error || criteria.error || pending.error) throw new Error('Options unavailable');
-      const request = pending.data?.cleaning_ready_requested && pending.data.cleaning_submitted_at && !pending.data.cleaning_confirmed_at ? pending.data : null;
+      // Work awaiting review, whether sent from the dashboard or by the cleaner in Housekeeping.
+      const request = pending.data?.status === 'Kotor' && pending.data.cleaning_submitted_at && !pending.data.cleaning_confirmed_at ? pending.data : null;
       type Work = { id: string; name: string; points: number; state: string; cleaner_id: string; cleaner_name: string };
       const work = Array.isArray(pending.data?.cleaning_work_items) ? pending.data.cleaning_work_items as Work[] : [];
       const required = Array.isArray(pending.data?.cleaning_required_criteria) && pending.data.cleaning_required_criteria.length ? pending.data.cleaning_required_criteria as Work[] : criteria.data ?? [];
       const pendingWork = work.filter(item => item.state === 'pending');
       const available = required.filter(item => !work.some(w => w.id === item.id && w.state !== 'rejected'));
       return reply({ people: people.data ?? [], criteria: available, reviewerEmail: actor.email ?? '', canApprove: actorCanApprove,
-        pending: request ? { ...request, cleaning_criteria: pendingWork.length ? pendingWork : request.cleaning_criteria, cleaning_submitted_by: pendingWork[0]?.cleaner_id || request.cleaning_submitted_by } : null });
+        pending: request ? { ...request, cleaning_criteria: pendingWork.length ? pendingWork : request.cleaning_criteria, cleaning_submitted_by: pendingWork[0]?.cleaner_id || request.cleaning_submitted_by, remaining: work.length ? available.map(item => item.name) : [] } : null });
     }
     if (body.date > today) return reply({ error: 'Pilih tanggal hari ini atau tanggal lampau.' }, 400);
-    if (body.action === 'confirm' && !actorCanApprove) return reply({ error: 'Persetujuan hanya untuk Admin, Leader, atau Super Admin outlet ini.' }, 403);
     let reviewerId: string | null = body.action === 'submit' ? null : actor.id;
     let passwordClient: ReturnType<typeof createClient> | null = null;
     try {
-      if (body.action === 'approve' && !actorCanApprove) {
-        if (!body.reviewerEmail || !body.password) return reply({ error: 'Isi email dan password login pemeriksa, atau pilih Kirim Konfirmasi.' }, 400);
+      if (body.action !== 'submit' && !actorCanApprove) {
+        if (!body.reviewerEmail || !body.password) return reply({ error: body.action === 'confirm' ? 'Isi email dan password login pemeriksa.' : 'Isi email dan password login pemeriksa, atau pilih Kirim Konfirmasi.' }, 400);
         passwordClient = createClient(url, anon, { auth: { persistSession: false, autoRefreshToken: false } });
         const { data: login, error: loginError } = await passwordClient.auth.signInWithPassword({ email: body.reviewerEmail, password: body.password });
         if (loginError || !login.user) return reply({ error: loginError?.status === 429 ? 'Terlalu banyak percobaan. Tunggu beberapa saat, lalu coba lagi.' : 'Email atau password salah. Periksa kembali keduanya.' }, loginError?.status === 429 ? 429 : 401);

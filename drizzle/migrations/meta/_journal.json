@@ -386,6 +386,13 @@
       "when": 1797759890903,
       "tag": "0054_group_room_doku_pending_window",
       "breakpoints": true
+    },
+    {
+      "idx": 55,
+      "version": "7",
+      "when": 1797832171116,
+      "tag": "0055_dashboard_confirm_housekeeping_pending",
+      "breakpoints": true
     }
   ]
 }

@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { isReadyApprover, roomReadyApprovalSchema, validateRoomReadySelection } from './roomReadyApproval';
+import { isReadyApprover, roomReadyApprovalSchema, validateRoomReadySelection, validateRoomReadyConfirmation } from './roomReadyApproval';
 import { userFacingError } from './userFacingError';
 const valid = { cleanerId: '11111111-1111-4111-8111-111111111111', criteriaIds: ['22222222-2222-4222-8222-222222222222'], reviewerEmail: 'reviewer@example.com', password: 'valid-test-only' };
 test('Set Ready requires a selected cleaner', () => expect(roomReadyApprovalSchema.safeParse({ ...valid, cleanerId: '' }).success).toBe(false));
@@ -19,3 +19,9 @@ for (const role of ['admin', 'leader']) {
 }
 test('verified Super Admin approves without a password', () => expect(validateRoomReadySelection({ cleanerId: valid.cleanerId, criteriaIds: valid.criteriaIds }, 'approve', isReadyApprover([], true)).success).toBe(true));
 test('User immediate approval still requires reviewer password', () => expect(validateRoomReadySelection({ ...valid, password: '' }, 'approve', false).success).toBe(false));
+
+test('authorized account confirms submitted cleaning without a password', () => expect(validateRoomReadyConfirmation({}, true).success).toBe(true));
+test('User confirming submitted cleaning must enter the reviewer password', () => {
+  expect(validateRoomReadyConfirmation({ reviewerEmail: valid.reviewerEmail, password: '' }, false).success).toBe(false);
+  expect(validateRoomReadyConfirmation({ reviewerEmail: valid.reviewerEmail, password: valid.password }, false).success).toBe(true);
+});

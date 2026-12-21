@@ -8,12 +8,13 @@ import { Input } from '@/components/ui/input';
 import { PasswordInput } from '@/components/PasswordInput';
 import AnkaLoadingIcon from '@/components/AnkaLoadingIcon';
 import { functionErrorMessage } from '@/utils/userFacingError';
-import { validateRoomReadySelection } from '@/utils/roomReadyApproval';
+import { validateRoomReadySelection, validateRoomReadyConfirmation } from '@/utils/roomReadyApproval';
+import CleaningCriteriaDetails from '@/components/CleaningCriteriaDetails';
 import { formatCleaningPoints, sumCleaningPoints } from '@/utils/cleaningPoints';
 import { toast } from 'sonner';
 
 type Person = { id: string; name: string | null };
-type Criterion = { id: string; name: string; points: number };
+type Criterion = { id: string; name: string; points: number; cleaner_id?: string; cleaner_name?: string };
 export default function RoomReadyApprovalDialog({ room, date, onClose, onSaved }: { room: { roomId: string; roomName: string } | null; date: string; onClose: () => void; onSaved: () => void }) {
   const [people, setPeople] = useState<Person[]>([]);
   const [criteria, setCriteria] = useState<Criterion[]>([]);
@@ -23,12 +24,13 @@ export default function RoomReadyApprovalDialog({ room, date, onClose, onSaved }
   const [password, setPassword] = useState('');
   const [canApprove, setCanApprove] = useState(false);
   const [pending, setPending] = useState(false);
+  const [remaining, setRemaining] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   useEffect(() => {
     let active = true;
-    setCanApprove(false); setPending(false); setCleanerId(''); setCriteriaIds([]); setPassword(''); setReviewerEmail(''); setPeople([]); setCriteria([]); setError('');
+    setCanApprove(false); setPending(false); setRemaining([]); setCleanerId(''); setCriteriaIds([]); setPassword(''); setReviewerEmail(''); setPeople([]); setCriteria([]); setError('');
     if (!room) return;
     setLoading(true);
     void (async () => {
@@ -38,7 +40,7 @@ export default function RoomReadyApprovalDialog({ room, date, onClose, onSaved }
         if (failure || data?.error) { setError(await functionErrorMessage(failure, data, 'Pilihan petugas belum bisa dimuat. Tutup dan coba kembali.')); return; }
         setPeople(data.people); setCriteria(data.criteria); setReviewerEmail(data.reviewerEmail); setCanApprove(data.canApprove === true);
         if (data.pending) {
-          setPending(true); setCleanerId(data.pending.cleaning_submitted_by);
+          setPending(true); setCleanerId(data.pending.cleaning_submitted_by); setRemaining(data.pending.remaining ?? []);
           setCriteria(data.pending.cleaning_criteria); setCriteriaIds(data.pending.cleaning_criteria.map((item: Criterion) => item.id));
         }
       } catch { if (active) setError('Pilihan petugas belum bisa dimuat. Periksa koneksi dan coba kembali.'); }
@@ -48,7 +50,7 @@ export default function RoomReadyApprovalDialog({ room, date, onClose, onSaved }
   }, [room?.roomId, date]);
   const submit = async (action: 'submit' | 'approve') => {
     if (!room || saving) return;
-    const parsed = validateRoomReadySelection({ cleanerId, criteriaIds, reviewerEmail, password }, action, canApprove);
+    const parsed = pending ? validateRoomReadyConfirmation({ reviewerEmail, password }, canApprove) : validateRoomReadySelection({ cleanerId, criteriaIds, reviewerEmail, password }, action, canApprove);
     if (!parsed.success) { setError(parsed.error.issues[0]?.message ?? 'Lengkapi pilihan pembersihan.'); return; }
     setSaving(true); setError('');
     try {
@@ -59,16 +61,16 @@ export default function RoomReadyApprovalDialog({ room, date, onClose, onSaved }
     } catch { setError('Persetujuan belum berhasil. Periksa koneksi dan coba kembali.'); }
     finally { setPassword(''); setSaving(false); }
   };
-  return <Dialog open={Boolean(room)} onOpenChange={open => { if (!open && !saving) onClose(); }}><DialogContent className="max-h-[90dvh] overflow-y-auto"><DialogHeader><DialogTitle>Set Ready · Kamar {room?.roomName}</DialogTitle><DialogDescription>Persetujuan Admin, Leader, atau Super Admin</DialogDescription></DialogHeader>
+  return <Dialog open={Boolean(room)} onOpenChange={open => { if (!open && !saving) onClose(); }}><DialogContent className="max-h-[90dvh] overflow-y-auto"><DialogHeader><DialogTitle>{pending ? 'Konfirmasi pembersihan' : 'Set Ready'} · Kamar {room?.roomName}</DialogTitle><DialogDescription>{pending ? 'Kamar sudah dibersihkan dan menunggu konfirmasi Admin, Leader, atau Super Admin.' : 'Persetujuan Admin, Leader, atau Super Admin'}</DialogDescription></DialogHeader>
     {loading ? <div className="flex justify-center py-8"><AnkaLoadingIcon /></div> : <form className="space-y-4" onSubmit={event => { event.preventDefault(); void submit('approve'); }}>
-      <div className="space-y-2"><label className="text-sm font-medium" htmlFor="ready-cleaner">Dibersihkan oleh</label><Select value={cleanerId} onValueChange={setCleanerId} disabled={saving || pending}><SelectTrigger id="ready-cleaner" aria-label="Dibersihkan oleh"><SelectValue placeholder="Pilih petugas" /></SelectTrigger><SelectContent>{people.map(person => <SelectItem key={person.id} value={person.id}>{person.name || 'Pengguna'}</SelectItem>)}</SelectContent></Select></div>
-      <fieldset className="space-y-2" disabled={saving || pending}><legend className="text-sm font-medium mb-2">Kriteria pembersihan</legend><div className="max-h-48 overflow-y-auto space-y-2">{criteria.map(item => <label key={item.id} className="flex items-center gap-3 border border-border rounded-md p-3 cursor-pointer"><Checkbox checked={criteriaIds.includes(item.id)} onCheckedChange={checked => setCriteriaIds(previous => checked === true ? [...previous, item.id] : previous.filter(id => id !== item.id))} aria-label={item.name} disabled={saving || pending} /><span className="flex-1 min-w-0 text-sm break-words">{item.name}</span><span className="text-sm text-primary shrink-0">{formatCleaningPoints(item.points)} poin</span></label>)}</div>{!criteria.length && <p className="text-sm text-muted-foreground">Belum ada kriteria pembersihan pada outlet ini.</p>}</fieldset>
-      <p className="text-sm font-semibold">Total poin petugas: {formatCleaningPoints(sumCleaningPoints(criteria.filter(item => criteriaIds.includes(item.id))))}</p>
-      {!canApprove && !pending && <><div className="space-y-2"><label htmlFor="ready-reviewer" className="text-sm font-medium">Email pemeriksa</label><Input id="ready-reviewer" type="email" autoComplete="off" value={reviewerEmail} onChange={event => setReviewerEmail(event.target.value)} disabled={saving} maxLength={255} /></div>
+      {pending ? <section className="space-y-2"><h3 className="text-sm font-semibold">Kriteria Sudah Dibersihkan</h3><CleaningCriteriaDetails items={criteria.map(item => ({ ...item, cleaner_name: item.cleaner_name || people.find(person => person.id === (item.cleaner_id || cleanerId))?.name || undefined }))} cleaner={people.find(person => person.id === cleanerId)?.name ?? null} />{remaining.length > 0 && <p className="text-sm text-destructive break-words">Belum dibersihkan: {remaining.join(', ')}. Kamar tetap Kotor sampai semua kriteria dikonfirmasi.</p>}</section> : <><div className="space-y-2"><label className="text-sm font-medium" htmlFor="ready-cleaner">Dibersihkan oleh</label><Select value={cleanerId} onValueChange={setCleanerId} disabled={saving || pending}><SelectTrigger id="ready-cleaner" aria-label="Dibersihkan oleh"><SelectValue placeholder="Pilih petugas" /></SelectTrigger><SelectContent>{people.map(person => <SelectItem key={person.id} value={person.id}>{person.name || 'Pengguna'}</SelectItem>)}</SelectContent></Select></div>
+      <fieldset className="space-y-2" disabled={saving || pending}><legend className="text-sm font-medium mb-2">Kriteria pembersihan</legend><div className="max-h-48 overflow-y-auto space-y-2">{criteria.map(item => <label key={item.id} className="flex items-center gap-3 border border-border rounded-md p-3 cursor-pointer"><Checkbox checked={criteriaIds.includes(item.id)} onCheckedChange={checked => setCriteriaIds(previous => checked === true ? [...previous, item.id] : previous.filter(id => id !== item.id))} aria-label={item.name} disabled={saving || pending} /><span className="flex-1 min-w-0 text-sm break-words">{item.name}</span><span className="text-sm text-primary shrink-0">{formatCleaningPoints(item.points)} poin</span></label>)}</div>{!criteria.length && <p className="text-sm text-muted-foreground">Belum ada kriteria pembersihan pada outlet ini.</p>}</fieldset></>}
+      <p className="text-sm font-semibold">Total{pending ? '' : ' poin petugas'}: {formatCleaningPoints(sumCleaningPoints(criteria.filter(item => criteriaIds.includes(item.id))))}{pending ? ' poin' : ''}</p>
+      {!canApprove && <><div className="space-y-2"><label htmlFor="ready-reviewer" className="text-sm font-medium">Email pemeriksa</label><Input id="ready-reviewer" type="email" autoComplete="off" value={reviewerEmail} onChange={event => setReviewerEmail(event.target.value)} disabled={saving} maxLength={255} /></div>
       <div className="space-y-2"><label htmlFor="ready-password" className="text-sm font-medium">Password login pemeriksa</label><PasswordInput id="ready-password" autoComplete="off" value={password} onChange={event => setPassword(event.target.value)} disabled={saving} maxLength={1024} /></div></>}
-      {pending && <p className="text-sm text-primary">Proses · Menunggu konfirmasi Admin, Leader, atau Super Admin</p>}
+      {pending && !canApprove && <p className="text-sm text-muted-foreground">Masukkan email dan password login Admin, Leader, atau Super Admin untuk mengonfirmasi.</p>}
       {error && <p role="alert" className="text-sm text-destructive break-words">{error}</p>}
-      <div className="flex flex-wrap justify-end gap-2"><Button type="button" variant="outline" disabled={saving} onClick={onClose}>Batal</Button><Button type="button" variant="secondary" disabled={saving || pending || !people.length || !criteria.length} onClick={() => void submit('submit')}>Kirim Konfirmasi</Button>{(!pending || canApprove) && <Button type="submit" disabled={saving || !people.length || !criteria.length}>{saving && <AnkaLoadingIcon className="h-4 w-4 mr-2" />}Setujui &amp; Ready</Button>}</div>
+      <div className="flex flex-wrap justify-end gap-2"><Button type="button" variant="outline" disabled={saving} onClick={onClose}>Batal</Button>{!pending && <Button type="button" variant="secondary" disabled={saving || !people.length || !criteria.length} onClick={() => void submit('submit')}>Kirim Konfirmasi</Button>}<Button type="submit" disabled={saving || !criteria.length || (!pending && !people.length)}>{saving && <AnkaLoadingIcon className="h-4 w-4 mr-2" />}{pending ? 'Konfirmasi' : <>Setujui &amp; Ready</>}</Button></div>
     </form>}
   </DialogContent></Dialog>;
 }

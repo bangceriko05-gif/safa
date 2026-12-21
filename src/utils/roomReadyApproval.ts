@@ -7,6 +7,11 @@ export const roomReadyApprovalSchema = roomReadySelectionSchema.extend({
   reviewerEmail: z.string().trim().email('Isi email pemeriksa yang valid.').max(255),
   password: z.string().min(1, 'Isi password login pemeriksa.').max(1024),
 });
+/** Confirming work a cleaner already submitted needs no new selection, only the reviewer's login for ordinary users. */
+export const roomReadyReviewerSchema = roomReadyApprovalSchema.pick({ reviewerEmail: true, password: true });
+export function validateRoomReadyConfirmation(values: unknown, canApprove: boolean) {
+  return (canApprove ? z.object({}) : roomReadyReviewerSchema).safeParse(values);
+}
 export function isReadyApprover(roles: readonly string[], isSuperAdmin = false): boolean {
   return isSuperAdmin || roles.includes('admin') || roles.includes('leader');
 }
