@@ -2,7 +2,7 @@ import RoomReadyApprovalDialog from "@/components/RoomReadyApprovalDialog";
 import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
 import AnkaLoader from "@/components/AnkaLoader";
 import { useRoomStatusRealtime } from '@/hooks/useRoomStatusRealtime';
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -95,6 +95,9 @@ export default function RoomSummary({ selectedDate }: RoomSummaryProps) {
   const [roomDailyStatus, setRoomDailyStatus] = useState<RoomDailyStatusData[]>([]);
   const [occupiedRoomIds, setOccupiedRoomIds] = useState<Set<string>>(new Set());
   const [isLoading, setIsLoading] = useState(true);
+  // The loader shows only for an outlet's first load; later reads refresh the visible cards in place.
+  const loadedStoreId = useRef<string | null>(null);
+  const dataRequest = useRef(0);
   const [selectedCard, setSelectedCard] = useState<InfoCardType | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [confirmReadyRoom, setConfirmReadyRoom] = useState<{ roomId: string; roomName: string } | null>(null);
@@ -103,8 +106,15 @@ export default function RoomSummary({ selectedDate }: RoomSummaryProps) {
 
   useEffect(() => {
     if (!currentStore) return;
-    setIsLoading(true);
-    fetchData().finally(() => setIsLoading(false));
+    const storeId = currentStore.id;
+    if (loadedStoreId.current !== storeId) setIsLoading(true);
+    const loading = fetchData();
+    const request = dataRequest.current;
+    loading.finally(() => {
+      if (request !== dataRequest.current) return;
+      loadedStoreId.current = storeId;
+      setIsLoading(false);
+    });
 
     // Realtime subscription
     let debounceTimer: ReturnType<typeof setTimeout>;
@@ -168,6 +178,8 @@ export default function RoomSummary({ selectedDate }: RoomSummaryProps) {
   });
 
   const fetchData = async () => {
+    // Only the newest read may update the cards, so a slower earlier read cannot overwrite it.
+    const request = ++dataRequest.current;
     try {
       if (!currentStore) return;
 
@@ -291,6 +303,7 @@ export default function RoomSummary({ selectedDate }: RoomSummaryProps) {
         })
         .map((b: any) => b.room_id);
 
+      if (request !== dataRequest.current) return;
       setBookings(mappedBookings);
       setPendingCheckOutBookings(pendingCOBookings);
       const mappedRooms: RoomData[] = (roomsData || []).map((r: any) => ({

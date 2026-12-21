@@ -6,7 +6,7 @@ import { bookingPaymentCaption } from "@/utils/bookingPaymentCaption";
 import BookingWhatsAppPhone from "@/components/booking/BookingWhatsAppPhone";
 import BookingPaymentWhatsAppIcon from "@/components/booking/BookingPaymentWhatsAppIcon";
 import { Dialog, DialogContent, DialogTrigger, DialogTitle } from "@/components/ui/dialog";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -112,6 +112,10 @@ export default function ScheduleTable({
   const [paymentBookingId, setPaymentBookingId] = useState<string | null>(null);
   const [userPermissions, setUserPermissions] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  // The loader shows only for an outlet's first load; a date change keeps the table and dims it until its bookings arrive.
+  const [isSwitchingDate, setIsSwitchingDate] = useState(false);
+  const loadedStoreId = useRef<string | null>(null);
+  const bookingsRequest = useRef(0);
   const [statusColors, setStatusColors] = useState<Record<string, string>>({
     BO: "#87CEEB",
     CI: "#90EE90",
@@ -343,8 +347,17 @@ export default function ScheduleTable({
     if (!currentStore) return;
     // Clear bookings first and set loading
     setBookings([]);
-    setIsLoading(true);
-    fetchBookings().finally(() => setIsLoading(false));
+    const storeId = currentStore.id;
+    if (loadedStoreId.current !== storeId) setIsLoading(true);
+    else setIsSwitchingDate(true);
+    const loading = fetchBookings();
+    const request = bookingsRequest.current;
+    loading.finally(() => {
+      if (request !== bookingsRequest.current) return;
+      loadedStoreId.current = storeId;
+      setIsLoading(false);
+      setIsSwitchingDate(false);
+    });
 
     // **OPTIMIZED REALTIME: Debounced updates to prevent excessive fetching**
     let debounceTimer: ReturnType<typeof setTimeout>;
@@ -508,6 +521,8 @@ export default function ScheduleTable({
   useRoomStatusRealtime(currentStore?.id, rooms.map(room => room.id), () => fetchRoomDailyStatus());
 
   const fetchBookings = async () => {
+    // Only the newest read may update the table, so a slower earlier read cannot overwrite it.
+    const request = ++bookingsRequest.current;
     try {
       if (!currentStore) return;
 
@@ -527,6 +542,7 @@ export default function ScheduleTable({
       const { data: bookingsData, error } = await bookingsQuery;
 
       if (error) throw error;
+      if (request !== bookingsRequest.current) return;
       
       if (!bookingsData || bookingsData.length === 0) {
         setBookings([]);
@@ -607,6 +623,7 @@ export default function ScheduleTable({
         };
       });
       
+      if (request !== bookingsRequest.current) return;
       setBookings(bookingsWithAdmin);
     } catch (error) {
       console.error("Error fetching bookings:", error);
@@ -1082,7 +1099,7 @@ export default function ScheduleTable({
       )}
       
       {!isLoading && (
-        <div className="bg-card rounded-xl shadow-[var(--shadow-card)] overflow-hidden border-2 border-border">
+        <div aria-busy={isSwitchingDate} className={`bg-card rounded-xl shadow-[var(--shadow-card)] overflow-hidden border-2 border-border transition-opacity ${isSwitchingDate ? "pointer-events-none opacity-60" : ""}`}>
           <div className="overflow-x-auto overflow-y-auto max-h-[600px]">
             <table className="w-full border-collapse">
             <thead>

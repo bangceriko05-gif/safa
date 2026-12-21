@@ -6,7 +6,7 @@ import { bookingPaymentCaption } from "@/utils/bookingPaymentCaption";
 import { calendarRoomOccupancy } from "@/utils/calendarRoomOccupancy";
 import BookingWhatsAppPhone from "@/components/booking/BookingWhatsAppPhone";
 import BookingDokuTimer, { useBookingDokuTimers } from "@/components/booking/BookingDokuTimer";
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo, useRef } from "react";
 import BookingPopoverContent, { loadBookingPaymentDetails } from "@/components/BookingPopoverContent";
 import { Dialog, DialogContent, DialogTrigger, DialogTitle } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
@@ -109,6 +109,9 @@ export default function PMSCalendar({
   const [deleteBookingId, setDeleteBookingId] = useState<string | null>(null);
   const [userPermissions, setUserPermissions] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  // The loader shows only for an outlet's first load; later reads refresh the visible table in place.
+  const loadedStoreId = useRef<string | null>(null);
+  const bookingsRequest = useRef(0);
   const [statusColors, setStatusColors] = useState<Record<string, string>>({
     BO: "#87CEEB",
     CI: "#90EE90",
@@ -235,8 +238,19 @@ export default function PMSCalendar({
 
   useEffect(() => {
     if (!currentStore) return;
-    setIsLoading(true);
-    fetchBookings().finally(() => setIsLoading(false));
+    const storeId = currentStore.id;
+    if (loadedStoreId.current !== storeId) {
+      setBookings([]);
+      setOccupancyBookings([]);
+      setIsLoading(true);
+    }
+    const loading = fetchBookings();
+    const request = bookingsRequest.current;
+    loading.finally(() => {
+      if (request !== bookingsRequest.current) return;
+      loadedStoreId.current = storeId;
+      setIsLoading(false);
+    });
 
     // Realtime subscription
     let debounceTimer: ReturnType<typeof setTimeout>;
@@ -405,6 +419,8 @@ export default function PMSCalendar({
   };
 
   const fetchBookings = async () => {
+    // Only the newest read may update the calendar, so a slower earlier read cannot overwrite it.
+    const request = ++bookingsRequest.current;
     try {
       if (!currentStore) return;
 
@@ -446,6 +462,7 @@ export default function PMSCalendar({
         }
       }
       
+      if (request !== bookingsRequest.current) return;
       if (!bookingsData || bookingsData.length === 0) {
         setOccupancyBookings([]);
         setBookings([]);
@@ -482,6 +499,7 @@ export default function PMSCalendar({
         .select("id, name")
         .in("id", allUserIds);
 
+      if (request !== bookingsRequest.current) return;
       const profileMap = new Map((profiles || []).map(p => [p.id, p.name]));
 
       const bookingsWithAdmin: BookingWithAdmin[] = relevantBookings.map(booking => ({
