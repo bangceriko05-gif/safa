@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Popup kalender: Belum Bersih per kriteria, ganti petugas berwenang, status Koreksi hingga disetujui. Kamar sementara diuji nyata: ganti petugas, penolakan, Perlu Dibersihkan, konfirmasi parsial tetap Kotor, ajukan ulang tetap Koreksi dan konfirmasi akhir Ready; 48 tes lulus. Jalur User dengan password dan kalender per jam belum diuji langsung.
+
 - [x] Tambah/hapus kamar booking grup: tambah menjadi 3 kamar, hapus kamar utama dengan alasan, simpan/buka ulang menjadi 2 lalu 1 kamar aktif diuji nyata desktop/HP. Pembayaran Rp100.000 tetap satu kali dan status lunas sesuai total; hapus seluruh kamar ditolak server tanpa perubahan. 12 tes lulus; kamar/varian/booking/grup uji dihapus. Kamar check-in/out tidak dapat dihapus dan perubahan anggota saat invoice DOKU aktif diblokir; invoice aktif asli tidak diuji.
 
 - [x] Pembersihan parsial multi-petugas: kriteria tersisa tetap di Perlu Dibersihkan, pengajuan di Konfirmasi/Proses; identitas, poin dan penolakan per kriteria. 48 tes lulus; kamar sementara diuji nyata desktop/HP: pengajuan, konfirmasi parsial, penolakan, reload, ajukan ulang, Ready akhir, profil, kueri laporan, pengajuan lama, dan Set Ready. Permintaan kosong/stale/ganda ditolak; data uji dihapus. Dua petugas berbeda diuji melalui tes perhitungan, bukan dua sesi nyata bersamaan.

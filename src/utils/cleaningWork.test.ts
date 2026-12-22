@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { cleaningVisibleStages, remainingCleaningCriteria, splitCleaningCredit } from './cleaningWork';
+import { cleaningCalendarLabel, cleaningVisibleStages, remainingCleaningCriteria, splitCleaningCredit } from './cleaningWork';
 import { housekeepingRooms, type HousekeepingStatus } from './housekeeping';
 const criteria = [{ id: 'a', name: 'Kamar mandi', points: 0.5 }, { id: 'b', name: 'Make up room', points: 0.5 }];
 const a = { ...criteria[0], state: 'pending', cleaner_id: 'bayu', cleaner_name: 'Bayu', rejected_count: 0 };
@@ -49,4 +49,22 @@ test('historical dashboard partial approval remains available for unchecked crit
  const rows = housekeepingRooms([old], '2026-12-19');
  expect(rows).toHaveLength(1); expect(rows[0].date).toBe('2026-12-12');
  expect(remainingCleaningCriteria(rows[0], criteria).map(c => c.id)).toEqual(['b']);
+});
+
+test('rejected criteria display Koreksi and return only the rejected work to dirty', () => {
+ const row = { ...task, cleaning_work_items: [{ ...a, state: 'rejected', rejected_count: 1 }, { ...criteria[1], state: 'confirmed', cleaner_id: 'abi' }] };
+ expect(cleaningCalendarLabel(row)).toBe('Koreksi');
+ expect(remainingCleaningCriteria(row, criteria).map(c => c.id)).toEqual(['a']);
+ expect(cleaningVisibleStages(row, criteria, true)).toContain('dirty');
+});
+test('Koreksi persists after resubmission, then ends when the criterion is confirmed', () => {
+ expect(cleaningCalendarLabel({ cleaning_work_items: [{ ...a, rejected_count: 1 }], cleaning_submitted_at: 'now' })).toBe('Koreksi');
+ expect(cleaningCalendarLabel({ cleaning_work_items: [{ ...a, state: 'confirmed', rejected_count: 1 }] })).toBe('Kotor');
+ expect(cleaningCalendarLabel({ cleaning_work_items: [a], cleaning_submitted_at: 'now' })).toBe('Proses');
+});
+test('reassigned rejected work is available to its new cleaner without losing rejection count', () => {
+ const row = { ...task, cleaning_work_items: [{ ...a, state: 'rejected', cleaner_id: 'abi', cleaner_name: 'Abi', rejected_count: 2 }] };
+ expect(remainingCleaningCriteria(row, criteria, 'abi').map(c => c.id)).toEqual(['a', 'b']);
+ expect(remainingCleaningCriteria(row, criteria, 'bayu').map(c => c.id)).toEqual(['b']);
+ expect(cleaningCalendarLabel(row)).toBe('Koreksi');
 });

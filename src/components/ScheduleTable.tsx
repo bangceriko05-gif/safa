@@ -1,3 +1,4 @@
+import { cleaningCalendarLabel } from '@/utils/cleaningWork';
 import RoomReadyApprovalDialog from "@/components/RoomReadyApprovalDialog";
 import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
 import AnkaLoader from "@/components/AnkaLoader";
@@ -126,7 +127,7 @@ export default function ScheduleTable({
     return localStorage.getItem("booking-text-color") || "#1F2937";
   });
   const [roomDailyStatus, setRoomDailyStatus] = useState<Record<string, string>>({});
-  const [roomDailyStatusData, setRoomDailyStatusData] = useState<Record<string, { status: string; pending?: boolean; updated_by_name?: string }>>({});
+  const [roomDailyStatusData, setRoomDailyStatusData] = useState<Record<string, { status: string; pending?: boolean; cleaningLabel?: string; updated_by_name?: string }>>({});
   const [updatingPopupStatus, setUpdatingPopupStatus] = useState<string | null>(null);
   const [confirmReadyRoom, setConfirmReadyRoom] = useState<{ roomId: string; roomName: string } | null>(null);
   const [cancelBooking, setCancelBooking] = useState<{ bookingId: string; bookingData: BookingWithAdmin } | null>(null);
@@ -429,13 +430,13 @@ export default function ScheduleTable({
       const dateStr = format(selectedDate, "yyyy-MM-dd");
       const { data, error } = await supabase
         .from("room_daily_status")
-        .select("room_id, status, updated_by, cleaning_submitted_at, cleaning_confirmed_at")
+        .select("room_id, status, updated_by, cleaning_submitted_at, cleaning_confirmed_at, cleaning_work_items, cleaning_rework_criteria")
         .eq("date", dateStr);
 
       if (error) throw error;
 
       const map: Record<string, string> = {};
-      const dataMap: Record<string, { status: string; pending?: boolean; updated_by_name?: string }> = {};
+      const dataMap: Record<string, { status: string; pending?: boolean; cleaningLabel?: string; updated_by_name?: string }> = {};
       
       // Get user names for updated_by
       const userIds = data?.map(r => r.updated_by).filter(Boolean) || [];
@@ -456,6 +457,7 @@ export default function ScheduleTable({
         map[row.room_id] = row.status;
         dataMap[row.room_id] = {
           status: row.status,
+          cleaningLabel: cleaningCalendarLabel(row),
           pending: Boolean(row.cleaning_submitted_at && !row.cleaning_confirmed_at),
           updated_by_name: row.updated_by ? userNames[row.updated_by] : undefined,
         };
@@ -1154,7 +1156,7 @@ export default function ScheduleTable({
                                 className={`${size.fontSize} text-muted-foreground cursor-pointer hover:text-primary transition-colors`}
                                 title="Klik untuk set Ready"
                               >
-                                ({roomDailyStatusData[room.id]?.pending ? "Proses" : "Kotor"})
+                                ({roomDailyStatusData[room.id]?.cleaningLabel || "Kotor"})
                               </span>
                             </PopoverTrigger>
                             <PopoverContent className="w-56 p-2" side="bottom" align="start">

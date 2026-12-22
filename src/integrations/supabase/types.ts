@@ -4362,6 +4362,19 @@ export type Database = {
             Args: { p_request_id: string; p_status?: string; p_user_id: string }
             Returns: string
           }
+      dashboard_cleaning_review: {
+        Args: {
+          p_action: string
+          p_actor_id: string
+          p_cleaner_id: string
+          p_criterion_id: string
+          p_date: string
+          p_expected_updated_at: string
+          p_reviewer_id: string
+          p_room_id: string
+        }
+        Returns: undefined
+      }
       dashboard_room_ready: {
         Args: {
           p_action: string

@@ -8,6 +8,8 @@ const schema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('options'), roomId: z.string().uuid(), date: dateSchema.optional() }),
   z.object({ action: z.literal('submit'), ...selection }),
   z.object({ action: z.literal('approve'), ...selection, reviewerEmail: z.string().trim().email().max(255).optional(), password: z.string().min(1).max(1024).optional() }),
+  z.object({ action: z.literal('reject'), roomId: z.string().uuid(), date: dateSchema, criterionId: z.string().uuid(), expectedUpdatedAt: z.string().datetime({ offset: true }), reviewerEmail: z.string().trim().email().max(255).optional(), password: z.string().min(1).max(1024).optional() }),
+  z.object({ action: z.literal('reassign'), roomId: z.string().uuid(), date: dateSchema, criterionId: z.string().uuid(), cleanerId: z.string().uuid(), expectedUpdatedAt: z.string().datetime({ offset: true }), reviewerEmail: z.string().trim().email().max(255).optional(), password: z.string().min(1).max(1024).optional() }),
   z.object({ action: z.literal('confirm'), roomId: z.string().uuid(), date: dateSchema, reviewerEmail: z.string().trim().email().max(255).optional(), password: z.string().min(1).max(1024).optional() }),
 ]);
 const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
@@ -46,7 +48,7 @@ Deno.serve(async req => {
       const [people, criteria, pending] = await Promise.all([
         ids.length ? admin.from('profiles').select('id,name').in('id', ids).order('name') : Promise.resolve({ data: [], error: null }),
         admin.from('cleaning_point_criteria').select('id,name,points').eq('store_id', room.store_id).order('sort_order'),
-        admin.from('room_daily_status').select('status,cleaning_ready_requested,cleaning_submitted_at,cleaning_confirmed_at,cleaning_submitted_by,cleaning_criteria,cleaning_work_items,cleaning_required_criteria').eq('room_id', body.roomId).eq('date', body.date ?? today).maybeSingle(),
+        admin.from('room_daily_status').select('updated_at,status,cleaning_ready_requested,cleaning_submitted_at,cleaning_confirmed_at,cleaning_submitted_by,cleaning_criteria,cleaning_work_items,cleaning_required_criteria').eq('room_id', body.roomId).eq('date', body.date ?? today).maybeSingle(),
       ]);
       if (people.error || criteria.error || pending.error) throw new Error('Options unavailable');
       // Work awaiting review, whether sent from the dashboard or by the cleaner in Housekeeping.
@@ -59,6 +61,7 @@ Deno.serve(async req => {
       return reply({ people: people.data ?? [], criteria: available, reviewerEmail: actor.email ?? '', canApprove: actorCanApprove,
         pending: request ? { ...request, cleaning_criteria: pendingWork.length ? pendingWork : request.cleaning_criteria, cleaning_submitted_by: pendingWork[0]?.cleaner_id || request.cleaning_submitted_by, remaining: work.length ? available.map(item => item.name) : [] } : null });
     }
+    if (body.action === 'reassign' && !actorCanApprove) return reply({ error: 'Hanya akun pemeriksa berwenang dapat mengganti petugas.' }, 403);
     if (body.date > today) return reply({ error: 'Pilih tanggal hari ini atau tanggal lampau.' }, 400);
     let reviewerId: string | null = body.action === 'submit' ? null : actor.id;
     let passwordClient: ReturnType<typeof createClient> | null = null;
@@ -69,6 +72,14 @@ Deno.serve(async req => {
         const { data: login, error: loginError } = await passwordClient.auth.signInWithPassword({ email: body.reviewerEmail, password: body.password });
         if (loginError || !login.user) return reply({ error: loginError?.status === 429 ? 'Terlalu banyak percobaan. Tunggu beberapa saat, lalu coba lagi.' : 'Email atau password salah. Periksa kembali keduanya.' }, loginError?.status === 429 ? 429 : 401);
         reviewerId = login.user.id;
+      }
+      if (body.action === 'reject' || body.action === 'reassign') {
+        const { error } = await admin.rpc('dashboard_cleaning_review', { p_actor_id: actor.id, p_reviewer_id: reviewerId, p_room_id: body.roomId, p_date: body.date, p_action: body.action, p_criterion_id: body.criterionId, p_cleaner_id: body.action === 'reassign' ? body.cleanerId : null, p_expected_updated_at: body.expectedUpdatedAt });
+        if (error) return reply({ error: 'Perubahan belum tersimpan. Data mungkin sudah berubah; tutup dan buka kembali, lalu periksa akses pemeriksa.' }, 409);
+        const { data: saved, error: readError } = await admin.from('room_daily_status').select('status,cleaning_work_items').eq('room_id', body.roomId).eq('date', body.date).single();
+        const item = (Array.isArray(saved?.cleaning_work_items) ? saved.cleaning_work_items : []).find((item: { id: string }) => item.id === body.criterionId);
+        if (readError || !item || (body.action === 'reject' ? item.state !== 'rejected' : item.cleaner_id !== body.cleanerId)) throw new Error('Review readback failed');
+        return reply({ success: true, saved });
       }
       const { data: points, error } = await admin.rpc('dashboard_room_ready', {
         p_actor_id: actor.id, p_reviewer_id: reviewerId, p_room_id: body.roomId,

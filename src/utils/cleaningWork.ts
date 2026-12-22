@@ -62,3 +62,10 @@ export function splitCleaningCredit<T extends { cleaning_work_items?: unknown; u
     cleaning_rejected_count: new Set(items.flatMap(i => i.rejection_history || []).map(event => event.at)).size || Math.max(...items.map(i => i.rejected_count)),
   }));
 }
+
+/** Correction lasts through resubmission until the rejected criterion is confirmed. */
+export function cleaningCalendarLabel(row: { cleaning_work_items?: unknown; cleaning_rework_criteria?: unknown; cleaning_submitted_at?: unknown; cleaning_confirmed_at?: unknown }): 'Koreksi' | 'Proses' | 'Kotor' {
+  const work = parseCleaningWork(row.cleaning_work_items);
+  if (work.some(item => item.state !== 'confirmed' && (item.state === 'rejected' || item.rejected_count > 0)) || parseCleaningCriteriaSnapshot(row.cleaning_rework_criteria).length > 0) return 'Koreksi';
+  return row.cleaning_submitted_at && !row.cleaning_confirmed_at ? 'Proses' : 'Kotor';
+}
