@@ -3,7 +3,7 @@ import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { z } from 'npm:zod@3';
 
 const dateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(value => !Number.isNaN(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value);
-const selection = { roomId: z.string().uuid(), cleanerId: z.string().uuid(), criteriaIds: z.array(z.string().uuid()).min(1).max(100), date: dateSchema };
+const selection = { roomId: z.string().uuid(), cleanerId: z.string().uuid().optional(), criteriaIds: z.array(z.string().uuid()).min(1).max(100).optional(), assignments: z.array(z.object({ criterionId: z.string().uuid(), cleanerId: z.string().uuid() })).min(1).max(100).optional(), date: dateSchema };
 const schema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('options'), roomId: z.string().uuid(), date: dateSchema.optional() }),
   z.object({ action: z.literal('submit'), ...selection }),
@@ -29,6 +29,9 @@ Deno.serve(async req => {
     const parsed = schema.safeParse(await req.json());
     if (!parsed.success) return reply({ error: 'Data belum lengkap. Periksa tanggal, petugas, dan kriteria.' }, 400);
     const body = parsed.data;
+    const assignments = body.action === 'submit' || body.action === 'approve'
+      ? body.assignments ?? (body.cleanerId && body.criteriaIds ? body.criteriaIds.map(criterionId => ({ criterionId, cleanerId: body.cleanerId! })) : []) : [];
+    if ((body.action === 'submit' || body.action === 'approve') && (!assignments.length || new Set(assignments.map(item => item.criterionId)).size !== assignments.length)) return reply({ error: 'Pilih kriteria dan petugas masing-masing, tanpa kriteria berulang.' }, 400);
     const { data: room } = await admin.from('rooms').select('store_id').eq('id', body.roomId).maybeSingle();
     if (!room) return reply({ error: 'Kamar tidak ditemukan. Muat ulang daftar.' }, 404);
     const [{ data: superActor }, { data: access }, { data: actorRoles }] = await Promise.all([
@@ -81,18 +84,15 @@ Deno.serve(async req => {
         if (readError || !item || (body.action === 'reject' ? item.state !== 'rejected' : item.cleaner_id !== body.cleanerId)) throw new Error('Review readback failed');
         return reply({ success: true, saved });
       }
-      const { data: points, error } = await admin.rpc('dashboard_room_ready', {
-        p_actor_id: actor.id, p_reviewer_id: reviewerId, p_room_id: body.roomId,
-        p_cleaner_id: body.action === 'confirm' ? null : body.cleanerId,
-        p_criteria_ids: body.action === 'confirm' ? [] : [...new Set(body.criteriaIds)], p_date: body.date, p_action: body.action,
-      });
+      const { data: points, error } = body.action === 'confirm'
+        ? await admin.rpc('dashboard_room_ready', { p_actor_id: actor.id, p_reviewer_id: reviewerId, p_room_id: body.roomId, p_cleaner_id: null, p_criteria_ids: [], p_date: body.date, p_action: 'confirm' })
+        : await admin.rpc('dashboard_room_ready_assignments', { p_actor_id: actor.id, p_reviewer_id: reviewerId, p_room_id: body.roomId, p_assignments: assignments, p_date: body.date, p_action: body.action });
       if (error) return reply({ error: 'Persetujuan atau pengajuan belum berhasil. Periksa akses pemeriksa dan status kamar, lalu coba kembali.' }, 409);
       const { data: saved, error: savedError } = await admin.from('room_daily_status').select('id,status,updated_by,cleaning_confirmed_by,cleaning_points,cleaning_submitted_at,cleaning_submitted_by,cleaning_ready_requested,cleaning_work_items').eq('room_id', body.roomId).eq('date', body.date).single();
       const submitted = body.action === 'submit';
       const items = Array.isArray(saved?.cleaning_work_items) ? saved.cleaning_work_items as { id: string; state: string; cleaner_id: string; reviewer_id?: string }[] : [];
-      const selected = body.action === 'confirm' ? [] : body.criteriaIds;
       if (savedError || !saved || !['Kotor', 'Aktif'].includes(saved.status) || (submitted && !saved.cleaning_submitted_at)
-        || (body.action !== 'confirm' && selected.some(id => !items.some(item => item.id === id && item.cleaner_id === body.cleanerId && item.state === (submitted ? 'pending' : 'confirmed') && (submitted || item.reviewer_id === reviewerId))))
+        || (body.action !== 'confirm' && assignments.some(assignment => !items.some(item => item.id === assignment.criterionId && item.cleaner_id === assignment.cleanerId && item.state === (submitted ? 'pending' : 'confirmed') && (submitted || item.reviewer_id === reviewerId))))
         || (body.action === 'confirm' && items.some(item => item.state === 'pending'))) throw new Error('Readback failed');
       return reply({ success: true, points, saved });
     } finally { if (passwordClient) await passwordClient.auth.signOut({ scope: 'local' }); }

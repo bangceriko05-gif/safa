@@ -4387,6 +4387,17 @@ export type Database = {
         }
         Returns: number
       }
+      dashboard_room_ready_assignments: {
+        Args: {
+          p_action: string
+          p_actor_id: string
+          p_assignments: Json
+          p_date: string
+          p_reviewer_id: string
+          p_room_id: string
+        }
+        Returns: number
+      }
       delete_managed_user: {
         Args: {
           p_actor_id: string

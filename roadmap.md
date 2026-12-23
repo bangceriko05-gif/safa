@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Pilihan petugas Set Ready per kriteria tanpa pilihan umum: desktop/HP diuji pada kamar sementara, petugas wajib untuk semua centang, dua petugas tersimpan terpisah; Setujui menjadi Ready dan Kirim Konfirmasi tetap Kotor/pending. 53 tes lulus; data uji dihapus. Jalur User dengan password pemeriksa tidak diuji langsung.
+
 - [x] Popup kalender: Belum Bersih per kriteria, ganti petugas berwenang, status Koreksi hingga disetujui. Kamar sementara diuji nyata: ganti petugas, penolakan, Perlu Dibersihkan, konfirmasi parsial tetap Kotor, ajukan ulang tetap Koreksi dan konfirmasi akhir Ready; 48 tes lulus. Jalur User dengan password dan kalender per jam belum diuji langsung.
 
 - [x] Tambah/hapus kamar booking grup: tambah menjadi 3 kamar, hapus kamar utama dengan alasan, simpan/buka ulang menjadi 2 lalu 1 kamar aktif diuji nyata desktop/HP. Pembayaran Rp100.000 tetap satu kali dan status lunas sesuai total; hapus seluruh kamar ditolak server tanpa perubahan. 12 tes lulus; kamar/varian/booking/grup uji dihapus. Kamar check-in/out tidak dapat dihapus dan perubahan anggota saat invoice DOKU aktif diblokir; invoice aktif asli tidak diuji.

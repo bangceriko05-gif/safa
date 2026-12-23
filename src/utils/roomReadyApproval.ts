@@ -19,3 +19,14 @@ export function isReadyApprover(roles: readonly string[], isSuperAdmin = false):
 export function validateRoomReadySelection(values: unknown, action: 'submit' | 'approve', canApprove: boolean) {
   return (action === 'submit' || canApprove ? roomReadySelectionSchema : roomReadyApprovalSchema).safeParse(values);
 }
+
+export const roomReadyAssignmentsSchema = z.object({
+  assignments: z.array(z.object({
+    criterionId: z.string().uuid(),
+    cleanerId: z.string().uuid('Pilih petugas untuk setiap kriteria yang dicentang.'),
+  })).min(1, 'Pilih minimal satu kriteria pembersihan.').max(100)
+    .refine(items => new Set(items.map(item => item.criterionId)).size === items.length, 'Kriteria tidak boleh berulang.'),
+});
+export function validateRoomReadyAssignments(values: unknown, action: 'submit' | 'approve', canApprove: boolean) {
+  return (action === 'submit' || canApprove ? roomReadyAssignmentsSchema : roomReadyAssignmentsSchema.extend(roomReadyReviewerSchema.shape)).safeParse(values);
+}

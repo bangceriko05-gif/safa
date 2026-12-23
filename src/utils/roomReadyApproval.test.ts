@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { isReadyApprover, roomReadyApprovalSchema, validateRoomReadySelection, validateRoomReadyConfirmation } from './roomReadyApproval';
+import { isReadyApprover, roomReadyApprovalSchema, validateRoomReadySelection, validateRoomReadyConfirmation, validateRoomReadyAssignments } from './roomReadyApproval';
 import { userFacingError } from './userFacingError';
 const valid = { cleanerId: '11111111-1111-4111-8111-111111111111', criteriaIds: ['22222222-2222-4222-8222-222222222222'], reviewerEmail: 'reviewer@example.com', password: 'valid-test-only' };
 test('Set Ready requires a selected cleaner', () => expect(roomReadyApprovalSchema.safeParse({ ...valid, cleanerId: '' }).success).toBe(false));
@@ -24,4 +24,22 @@ test('authorized account confirms submitted cleaning without a password', () => 
 test('User confirming submitted cleaning must enter the reviewer password', () => {
   expect(validateRoomReadyConfirmation({ reviewerEmail: valid.reviewerEmail, password: '' }, false).success).toBe(false);
   expect(validateRoomReadyConfirmation({ reviewerEmail: valid.reviewerEmail, password: valid.password }, false).success).toBe(true);
+});
+
+const assignments = [
+  { criterionId: valid.criteriaIds[0], cleanerId: valid.cleanerId },
+  { criterionId: '33333333-3333-4333-8333-333333333333', cleanerId: '44444444-4444-4444-8444-444444444444' },
+];
+test('each criterion retains its own selected cleaner', () => {
+  const parsed = validateRoomReadyAssignments({ assignments }, 'approve', true);
+  expect(parsed.success).toBe(true);
+  if (parsed.success) expect(parsed.data.assignments).toEqual(assignments);
+});
+test('every checked criterion requires a cleaner', () => expect(validateRoomReadyAssignments({ assignments: [assignments[0], { ...assignments[1], cleanerId: '' }] }, 'submit', true).success).toBe(false));
+test('no criteria are selected automatically', () => expect(validateRoomReadyAssignments({ assignments: [] }, 'submit', true).success).toBe(false));
+test('duplicate criteria are rejected', () => expect(validateRoomReadyAssignments({ assignments: [assignments[0], assignments[0]] }, 'submit', true).success).toBe(false));
+test('User per-criterion approval still needs reviewer credentials', () => {
+  expect(validateRoomReadyAssignments({ assignments }, 'approve', false).success).toBe(false);
+  expect(validateRoomReadyAssignments({ assignments, reviewerEmail: valid.reviewerEmail, password: valid.password }, 'approve', false).success).toBe(true);
+  expect(validateRoomReadyAssignments({ assignments }, 'submit', false).success).toBe(true);
 });
