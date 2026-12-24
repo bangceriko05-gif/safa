@@ -30,3 +30,8 @@ export const roomReadyAssignmentsSchema = z.object({
 export function validateRoomReadyAssignments(values: unknown, action: 'submit' | 'approve', canApprove: boolean) {
   return (action === 'submit' || canApprove ? roomReadyAssignmentsSchema : roomReadyAssignmentsSchema.extend(roomReadyReviewerSchema.shape)).safeParse(values);
 }
+
+/** Only changed assignments need the prior-cleaner warning; selecting the same person is not a transfer. */
+export function changedCleanerAssignments<T extends { id: string; cleaner_id?: string }>(criteria: readonly T[], selected: Record<string, string>, fallbackCleanerId: string) {
+  return criteria.filter(item => selected[item.id] && selected[item.id] !== (item.cleaner_id || fallbackCleanerId));
+}

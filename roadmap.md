@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Peringatan petugas lama/pengganti dan persetujuan atomik dashboard tanggal dipilih: tampilan Admin/User desktop dan HP diuji; 36 tes lulus. Akun Fauzan menyetujui kamar sementara tanggal 23 lewat tampilan nyata tanpa password: petugas pengganti, pemeriksa, riwayat pengaju dan 0,5 poin tersimpan; tanggal 24 tetap Aktif. Pemeriksa tidak berwenang dan data stale ditolak dalam uji transaksi. User dengan password pemeriksa diuji tampilan simulasi dan delegasi penyimpanan, bukan login password nyata; data kamar uji dihapus.
+
 - [x] Pilihan petugas Set Ready per kriteria tanpa pilihan umum: desktop/HP diuji pada kamar sementara, petugas wajib untuk semua centang, dua petugas tersimpan terpisah; Setujui menjadi Ready dan Kirim Konfirmasi tetap Kotor/pending. 53 tes lulus; data uji dihapus. Jalur User dengan password pemeriksa tidak diuji langsung.
 
 - [x] Popup kalender: Belum Bersih per kriteria, ganti petugas berwenang, status Koreksi hingga disetujui. Kamar sementara diuji nyata: ganti petugas, penolakan, Perlu Dibersihkan, konfirmasi parsial tetap Kotor, ajukan ulang tetap Koreksi dan konfirmasi akhir Ready; 48 tes lulus. Jalur User dengan password dan kalender per jam belum diuji langsung.

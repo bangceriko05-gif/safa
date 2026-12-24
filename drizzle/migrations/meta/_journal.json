@@ -407,6 +407,13 @@
       "when": 1798007963645,
       "tag": "0057_dashboard_ready_per_criterion_assignments",
       "breakpoints": true
+    },
+    {
+      "idx": 58,
+      "version": "7",
+      "when": 1798082588108,
+      "tag": "0058_confirm_dashboard_cleaner_replacement",
+      "breakpoints": true
     }
   ]
 }

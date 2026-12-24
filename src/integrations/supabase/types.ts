@@ -4375,6 +4375,17 @@ export type Database = {
         }
         Returns: undefined
       }
+      dashboard_confirm_assignments: {
+        Args: {
+          p_actor_id: string
+          p_assignments: Json
+          p_date: string
+          p_expected_updated_at: string
+          p_reviewer_id: string
+          p_room_id: string
+        }
+        Returns: number
+      }
       dashboard_room_ready: {
         Args: {
           p_action: string

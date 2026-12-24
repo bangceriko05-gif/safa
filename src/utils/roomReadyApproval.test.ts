@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { isReadyApprover, roomReadyApprovalSchema, validateRoomReadySelection, validateRoomReadyConfirmation, validateRoomReadyAssignments } from './roomReadyApproval';
+import { changedCleanerAssignments, isReadyApprover, roomReadyApprovalSchema, validateRoomReadySelection, validateRoomReadyConfirmation, validateRoomReadyAssignments } from './roomReadyApproval';
 import { userFacingError } from './userFacingError';
 const valid = { cleanerId: '11111111-1111-4111-8111-111111111111', criteriaIds: ['22222222-2222-4222-8222-222222222222'], reviewerEmail: 'reviewer@example.com', password: 'valid-test-only' };
 test('Set Ready requires a selected cleaner', () => expect(roomReadyApprovalSchema.safeParse({ ...valid, cleanerId: '' }).success).toBe(false));
@@ -43,3 +43,10 @@ test('User per-criterion approval still needs reviewer credentials', () => {
   expect(validateRoomReadyAssignments({ assignments, reviewerEmail: valid.reviewerEmail, password: valid.password }, 'approve', false).success).toBe(true);
   expect(validateRoomReadyAssignments({ assignments }, 'submit', false).success).toBe(true);
 });
+
+ test('warning identifies only the criterion transferred to a different cleaner', () => {
+  const criteria = [{ id: 'mur', cleaner_id: 'old' }, { id: 'vc', cleaner_id: 'other' }];
+  expect(changedCleanerAssignments(criteria, { mur: 'new', vc: 'other' }, '')).toEqual([criteria[0]]);
+});
+test('keeping the original cleaner produces no transfer warning', () => expect(changedCleanerAssignments([{ id: 'mur', cleaner_id: 'old' }], { mur: 'old' }, '')).toEqual([]));
+test('legacy submitted cleaner is the previous cleaner in a transfer', () => expect(changedCleanerAssignments([{ id: 'mur' }], { mur: 'new' }, 'old')).toEqual([{ id: 'mur' }]));

@@ -10,7 +10,7 @@ const schema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('approve'), ...selection, reviewerEmail: z.string().trim().email().max(255).optional(), password: z.string().min(1).max(1024).optional() }),
   z.object({ action: z.literal('reject'), roomId: z.string().uuid(), date: dateSchema, criterionId: z.string().uuid(), expectedUpdatedAt: z.string().datetime({ offset: true }), reviewerEmail: z.string().trim().email().max(255).optional(), password: z.string().min(1).max(1024).optional() }),
   z.object({ action: z.literal('reassign'), roomId: z.string().uuid(), date: dateSchema, criterionId: z.string().uuid(), cleanerId: z.string().uuid(), expectedUpdatedAt: z.string().datetime({ offset: true }), reviewerEmail: z.string().trim().email().max(255).optional(), password: z.string().min(1).max(1024).optional() }),
-  z.object({ action: z.literal('confirm'), roomId: z.string().uuid(), date: dateSchema, reviewerEmail: z.string().trim().email().max(255).optional(), password: z.string().min(1).max(1024).optional() }),
+  z.object({ action: z.literal('confirm'), roomId: z.string().uuid(), date: dateSchema, assignments: selection.assignments, expectedUpdatedAt: z.string().datetime({ offset: true }).optional(), reviewerEmail: z.string().trim().email().max(255).optional(), password: z.string().min(1).max(1024).optional() }),
 ]);
 const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
 Deno.serve(async req => {
@@ -55,7 +55,7 @@ Deno.serve(async req => {
       ]);
       if (people.error || criteria.error || pending.error) throw new Error('Options unavailable');
       // Work awaiting review, whether sent from the dashboard or by the cleaner in Housekeeping.
-      const request = pending.data?.status === 'Kotor' && pending.data.cleaning_submitted_at && !pending.data.cleaning_confirmed_at ? pending.data : null;
+      const request = pending.data?.status === 'Kotor' && (pending.data.cleaning_submitted_at || (Array.isArray(pending.data.cleaning_work_items) && pending.data.cleaning_work_items.some((item: { state: string }) => item.state === 'pending'))) ? pending.data : null;
       type Work = { id: string; name: string; points: number; state: string; cleaner_id: string; cleaner_name: string };
       const work = Array.isArray(pending.data?.cleaning_work_items) ? pending.data.cleaning_work_items as Work[] : [];
       const required = Array.isArray(pending.data?.cleaning_required_criteria) && pending.data.cleaning_required_criteria.length ? pending.data.cleaning_required_criteria as Work[] : criteria.data ?? [];
@@ -85,9 +85,9 @@ Deno.serve(async req => {
         return reply({ success: true, saved });
       }
       const { data: points, error } = body.action === 'confirm'
-        ? await admin.rpc('dashboard_room_ready', { p_actor_id: actor.id, p_reviewer_id: reviewerId, p_room_id: body.roomId, p_cleaner_id: null, p_criteria_ids: [], p_date: body.date, p_action: 'confirm' })
+        ? body.assignments ? await admin.rpc('dashboard_confirm_assignments', { p_actor_id: actor.id, p_reviewer_id: reviewerId, p_room_id: body.roomId, p_date: body.date, p_assignments: body.assignments, p_expected_updated_at: body.expectedUpdatedAt }) : await admin.rpc('dashboard_room_ready', { p_actor_id: actor.id, p_reviewer_id: reviewerId, p_room_id: body.roomId, p_cleaner_id: null, p_criteria_ids: [], p_date: body.date, p_action: 'confirm' })
         : await admin.rpc('dashboard_room_ready_assignments', { p_actor_id: actor.id, p_reviewer_id: reviewerId, p_room_id: body.roomId, p_assignments: assignments, p_date: body.date, p_action: body.action });
-      if (error) return reply({ error: 'Persetujuan atau pengajuan belum berhasil. Periksa akses pemeriksa dan status kamar, lalu coba kembali.' }, 409);
+      if (error) { console.error('Room ready approval failed', { code: error.code, message: error.message, action: body.action, date: body.date }); return reply({ error: 'Persetujuan atau pengajuan belum berhasil. Periksa akses pemeriksa dan status kamar, lalu coba kembali.' }, 409); }
       const { data: saved, error: savedError } = await admin.from('room_daily_status').select('id,status,updated_by,cleaning_confirmed_by,cleaning_points,cleaning_submitted_at,cleaning_submitted_by,cleaning_ready_requested,cleaning_work_items').eq('room_id', body.roomId).eq('date', body.date).single();
       const submitted = body.action === 'submit';
       const items = Array.isArray(saved?.cleaning_work_items) ? saved.cleaning_work_items as { id: string; state: string; cleaner_id: string; reviewer_id?: string }[] : [];
