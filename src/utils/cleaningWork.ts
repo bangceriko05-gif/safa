@@ -36,8 +36,15 @@ export function remainingCleaningCriteria(task: HousekeepingStatus, criteria: re
   const all = [...required, ...rework.filter(item => !required.some(r => r.id === item.id))];
   return all.filter(item => {
     const existing = work.find(w => w.id === item.id);
-    return !existing || existing.state === 'rejected' && (!userId || existing.cleaner_id === userId);
+    return !existing || existing.state === 'rejected';
   });
+}
+/** Only selected rejected criteria belonging to another cleaner require confirmation. */
+export function cleaningTakeovers(task: HousekeepingStatus, criterionIds: readonly string[], userId: string): CleaningWorkItem[] {
+  const work = roomCleaningWork(task);
+  const rework = parseCleaningWork(task.cleaning_rework_criteria);
+  return [...work, ...rework.filter(item => !work.some(existing => existing.id === item.id))]
+    .filter(item => criterionIds.includes(item.id) && item.state === 'rejected' && item.cleaner_id !== userId);
 }
 export function cleaningVisibleStages(task: HousekeepingStatus & { stage: CleaningStage }, criteria: readonly CleaningCriterionSnapshot[], reviewer: boolean): CleaningStage[] {
   if (task.stage === 'done') return ['done'];

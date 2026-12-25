@@ -4623,6 +4623,15 @@ export type Database = {
         Args: { p_minutes?: number; p_request_id: string }
         Returns: string
       }
+      submit_cleaning_criteria: {
+        Args: {
+          p_confirm_replacement?: boolean
+          p_criteria_ids: string[]
+          p_expected_updated_at: string
+          p_status_id: string
+        }
+        Returns: number
+      }
       transaction_product_cost: { Args: { p_id: string }; Returns: number }
       update_booking_status_from_request: {
         Args: { p_new_status: string; p_request_id: string; p_user_id: string }

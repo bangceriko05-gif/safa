@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Bersihkan ulang oleh petugas berbeda: peringatan nama petugas sebelumnya dengan Ya/Tidak diuji desktop/HP menggunakan respons simulasi; Tidak tanpa penyimpanan, Ya satu pengajuan pending. Uji transaksi kamar sementara memastikan tanpa konfirmasi ditolak, Ya menyimpan petugas baru, riwayat penolakan 2x dan tanggal lampau tetap, poin 0; seluruh data uji dibatalkan. 31 tes lulus; akses anonim dan fungsi internal ditolak. Persetujuan nyata dari tampilan ke data operasional tidak dilakukan.
+
 - [x] Peringatan petugas lama/pengganti dan persetujuan atomik dashboard tanggal dipilih: tampilan Admin/User desktop dan HP diuji; 36 tes lulus. Akun Fauzan menyetujui kamar sementara tanggal 23 lewat tampilan nyata tanpa password: petugas pengganti, pemeriksa, riwayat pengaju dan 0,5 poin tersimpan; tanggal 24 tetap Aktif. Pemeriksa tidak berwenang dan data stale ditolak dalam uji transaksi. User dengan password pemeriksa diuji tampilan simulasi dan delegasi penyimpanan, bukan login password nyata; data kamar uji dihapus.
 
 - [x] Pilihan petugas Set Ready per kriteria tanpa pilihan umum: desktop/HP diuji pada kamar sementara, petugas wajib untuk semua centang, dua petugas tersimpan terpisah; Setujui menjadi Ready dan Kirim Konfirmasi tetap Kotor/pending. 53 tes lulus; data uji dihapus. Jalur User dengan password pemeriksa tidak diuji langsung.

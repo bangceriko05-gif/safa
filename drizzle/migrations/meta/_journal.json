@@ -414,6 +414,13 @@
       "when": 1798082588108,
       "tag": "0058_confirm_dashboard_cleaner_replacement",
       "breakpoints": true
+    },
+    {
+      "idx": 59,
+      "version": "7",
+      "when": 1798164788678,
+      "tag": "0059_confirm_housekeeping_cleaner_takeover",
+      "breakpoints": true
     }
   ]
 }

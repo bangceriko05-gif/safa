@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { cleaningCalendarLabel, cleaningVisibleStages, remainingCleaningCriteria, splitCleaningCredit } from './cleaningWork';
+import { cleaningTakeovers, cleaningCalendarLabel, cleaningVisibleStages, remainingCleaningCriteria, splitCleaningCredit } from './cleaningWork';
 import { housekeepingRooms, type HousekeepingStatus } from './housekeeping';
 const criteria = [{ id: 'a', name: 'Kamar mandi', points: 0.5 }, { id: 'b', name: 'Make up room', points: 0.5 }];
 const a = { ...criteria[0], state: 'pending', cleaner_id: 'bayu', cleaner_name: 'Bayu', rejected_count: 0 };
@@ -14,10 +14,14 @@ test('two different cleaners pending have no unchecked work but still await conf
  expect(remainingCleaningCriteria(both, criteria)).toEqual([]);
  expect(cleaningVisibleStages(both, criteria, true)).toEqual(['confirmation']);
 });
-test('a rejected criterion returns only to its original cleaner, other unchecked work stays available', () => {
+test('a rejected criterion can be cleaned by another outlet user with takeover confirmation', () => {
  const rejected = { ...task, cleaning_work_items: [{ ...a, state: 'rejected', rejected_count: 2 }] };
  expect(remainingCleaningCriteria(rejected, criteria, 'bayu').map(c => c.id)).toEqual(['a', 'b']);
- expect(remainingCleaningCriteria(rejected, criteria, 'abi').map(c => c.id)).toEqual(['b']);
+ expect(remainingCleaningCriteria(rejected, criteria, 'abi').map(c => c.id)).toEqual(['a', 'b']);
+ expect(cleaningTakeovers(rejected, ['a'], 'abi').map(c => c.cleaner_name)).toEqual(['Bayu']);
+ expect(cleaningTakeovers(rejected, ['a'], 'bayu')).toEqual([]);
+ expect(cleaningTakeovers(rejected, ['b'], 'abi')).toEqual([]);
+ expect(cleaningTakeovers(task, ['a'], 'abi')).toEqual([]);
 });
 test('confirmed points belong to each actual cleaner, not the final room updater', () => {
  const credits = splitCleaningCredit({ updated_by: 'abi', cleaning_points: 1, cleaning_criteria: criteria, cleaning_work_items: [
@@ -65,6 +69,7 @@ test('Koreksi persists after resubmission, then ends when the criterion is confi
 test('reassigned rejected work is available to its new cleaner without losing rejection count', () => {
  const row = { ...task, cleaning_work_items: [{ ...a, state: 'rejected', cleaner_id: 'abi', cleaner_name: 'Abi', rejected_count: 2 }] };
  expect(remainingCleaningCriteria(row, criteria, 'abi').map(c => c.id)).toEqual(['a', 'b']);
- expect(remainingCleaningCriteria(row, criteria, 'bayu').map(c => c.id)).toEqual(['b']);
+ expect(remainingCleaningCriteria(row, criteria, 'bayu').map(c => c.id)).toEqual(['a', 'b']);
+ expect(cleaningTakeovers(row, ['a'], 'bayu').map(c => c.cleaner_name)).toEqual(['Abi']);
  expect(cleaningCalendarLabel(row)).toBe('Koreksi');
 });

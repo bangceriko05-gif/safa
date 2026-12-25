@@ -20,7 +20,7 @@ import CleaningProfileView from '@/components/CleaningProfileView';
 import { isReadyApprover } from '@/utils/roomReadyApproval';
 import CleaningCriteriaDetails from '@/components/CleaningCriteriaDetails';
 import { profileInitials } from '@/utils/cleaningProfile';
-import { cleaningVisibleStages, remainingCleaningCriteria, roomCleaningWork, parseCleaningWork } from '@/utils/cleaningWork';
+import { cleaningTakeovers, cleaningVisibleStages, remainingCleaningCriteria, roomCleaningWork, parseCleaningWork } from '@/utils/cleaningWork';
 import { cleaningCriterionCleaner, formatCleaningPoints, sumCleaningPoints, type CleaningPointCriterion, parseCleaningCriteriaSnapshot } from '@/utils/cleaningPoints';
 import HousekeepingNotificationSettings from '@/components/HousekeepingNotificationSettings';
 import { useHousekeepingSoundPreferences } from '@/hooks/useHousekeepingSoundPreferences';
@@ -46,6 +46,7 @@ export default function Housekeeping({ viewedProfile, onBack }: { viewedProfile?
   const [busy, setBusy] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<{ id: string; name: string; approve?: boolean; reject?: boolean; readOnly?: boolean } | null>(null);
   const [selectedCriteriaIds, setSelectedCriteriaIds] = useState<string[]>([]);
+  const [takeoverWarning, setTakeoverWarning] = useState(false);
   const [showProfile, setShowProfile] = useState(Boolean(viewedProfile));
   const [notificationOpen, setNotificationOpen] = useState(false);
   const key = ['housekeeping', currentStore?.id, userId, today];
@@ -226,8 +227,11 @@ export default function Housekeeping({ viewedProfile, onBack }: { viewedProfile?
         if (error) throw error;
       } else if (task) {
         const ids = command === 'approve' ? roomCleaningWork(task).filter(item => item.state === 'pending').map(item => item.id) : selectedCriteriaIds;
-        const { data: earned, error } = await supabase.rpc('cleaning_criteria_action', {
-          p_status_id: id, p_action: command === 'complete' ? 'submit' : command,
+        const { data: earned, error } = command === 'complete' ? await supabase.rpc('submit_cleaning_criteria', {
+          p_status_id: id, p_criteria_ids: selectedCriteriaIds,
+          p_expected_updated_at: task.updated_at, p_confirm_replacement: takeoverWarning,
+        }) : await supabase.rpc('cleaning_criteria_action', {
+          p_status_id: id, p_action: command,
           p_criteria_ids: ids, p_expected_updated_at: task.updated_at,
         });
         if (error) throw error;
@@ -249,7 +253,7 @@ export default function Housekeeping({ viewedProfile, onBack }: { viewedProfile?
       console.error('Housekeeping action failed', error);
       toast.error('Status kamar belum berhasil diperbarui. Muat ulang daftar dan coba kembali.');
       void refetch();
-    } finally { setBusy(null); setConfirm(null); }
+    } finally { setBusy(null); setConfirm(null); setTakeoverWarning(false); }
   };
 
   const openCompleteConfirm = (id: string, name: string) => {
@@ -275,6 +279,7 @@ export default function Housekeeping({ viewedProfile, onBack }: { viewedProfile?
     return `${room?.name} ${room?.room_categories?.name ?? ''}`.toLowerCase().includes(search.toLowerCase());
   });
   const pendingTask = data?.tasks.find(task => task.id === confirm?.id);
+  const takeovers = pendingTask && userId ? cleaningTakeovers(pendingTask, selectedCriteriaIds, userId) : [];
   const pendingCriteria = pendingTask ? roomCleaningWork(pendingTask).filter(item => confirm?.readOnly || item.state === 'pending') : [];
   const reworkCriteria = parseCleaningCriteriaSnapshot(pendingTask?.cleaning_rework_criteria);
   const workCriteria = confirm?.reject ? pendingCriteria : pendingTask ? remainingCleaningCriteria(pendingTask, criteria, userId || undefined) : [];
@@ -393,17 +398,21 @@ export default function Housekeeping({ viewedProfile, onBack }: { viewedProfile?
       <footer className="border-t border-border mt-7 pt-5 flex gap-3 items-center"><Sparkles className="h-8 w-8 text-success shrink-0" /><div className="flex-1 min-w-0"><div className="flex justify-between gap-3 text-sm font-bold mb-3"><span>Progress Hari Ini</span><span className="shrink-0">{counts.done} / {total} Kamar</span></div><Progress value={total ? counts.done / total * 100 : 0} aria-label="Progress pembersihan" className="h-2.5 [&>div]:bg-success" /><p className="text-xs text-muted-foreground mt-2">Selesai dibersihkan · {new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date())}</p></div></footer>
     </div>
     {notificationSettings}
-    <AlertDialog open={Boolean(confirm)} onOpenChange={open => { if (!open && !busy) setConfirm(null); }}>
+    <AlertDialog open={Boolean(confirm)} onOpenChange={open => { if (!open && !busy) { setConfirm(null); setTakeoverWarning(false); } }}>
       <AlertDialogContent className="max-h-[90dvh] overflow-y-auto">
         <AlertDialogHeader>
-          <AlertDialogTitle>{confirm?.readOnly ? 'Rincian Pembersihan · Kamar' : confirm?.reject ? 'Belum Bersih · Kamar' : confirm?.approve ? 'Konfirmasi pembersihan' : 'Kamar'} {confirm?.name}{confirm?.approve || confirm?.reject || confirm?.readOnly ? '' : ' sudah bersih?'}</AlertDialogTitle>
+          <AlertDialogTitle>{takeoverWarning ? 'Konfirmasi petugas · Kamar' : confirm?.readOnly ? 'Rincian Pembersihan · Kamar' : confirm?.reject ? 'Belum Bersih · Kamar' : confirm?.approve ? 'Konfirmasi pembersihan' : 'Kamar'} {confirm?.name}{takeoverWarning || confirm?.approve || confirm?.reject || confirm?.readOnly ? '' : ' sudah bersih?'}</AlertDialogTitle>
           <AlertDialogDescription>
-            {confirm?.readOnly ? 'Rincian kriteria dan petugas pembersihan kamar.' : confirm?.reject ? 'Pilih kriteria yang masih kotor. Hanya bagian yang dipilih perlu dibersihkan ulang oleh petugas.' : confirm?.approve ? 'Kriteria yang diajukan akan disetujui dan poin diberikan kepada petugas masing-masing. Kamar Ready setelah seluruh kriteria disetujui.' : 'Pembersihan akan diajukan kepada Leader, Admin atau Akuntan. Kamar tetap Kotor sampai dikonfirmasi.'}
+            {takeoverWarning ? 'Apakah Anda yang membersihkan ruangan ini? Bukannya petugas sebelumnya? Pilih Ya hanya jika Anda benar-benar membersihkan kriteria berikut.' : confirm?.readOnly ? 'Rincian kriteria dan petugas pembersihan kamar.' : confirm?.reject ? 'Pilih kriteria yang masih kotor. Hanya bagian yang dipilih perlu dibersihkan ulang oleh petugas.' : confirm?.approve ? 'Kriteria yang diajukan akan disetujui dan poin diberikan kepada petugas masing-masing. Kamar Ready setelah seluruh kriteria disetujui.' : 'Pembersihan akan diajukan kepada Leader, Admin atau Akuntan. Kamar tetap Kotor sampai dikonfirmasi.'}
           </AlertDialogDescription>
         </AlertDialogHeader>
+        {takeoverWarning && <section role="alert" className="space-y-3 rounded-lg border border-destructive/30 bg-destructive/5 p-3">
+          {takeovers.map(item => <p key={item.id} className="text-sm break-words"><strong>{item.name}</strong>: Bukannya {item.cleaner_name || data?.names.get(item.cleaner_id) || 'petugas sebelumnya'} yang membersihkan? Petugas pengganti: <strong>{profile.name || profile.email}</strong>.</p>)}
+          <p className="text-sm">Ya: pengajuan dicatat atas nama Anda. Riwayat petugas sebelumnya tetap tersimpan dan poin baru diberikan setelah diperiksa.</p>
+        </section>}
         {(confirm?.approve || confirm?.readOnly || (!confirm?.reject && reworkCriteria.length > 0)) && pendingCriteria.length > 0 && <section className="space-y-2"><h3 className="text-sm font-semibold">Kriteria Sudah Dibersihkan</h3><CleaningCriteriaDetails items={pendingCriteria} cleaner={pendingCleaner} /><p className="font-semibold text-sm">Total: {formatCleaningPoints(sumCleaningPoints(pendingCriteria))} poin</p></section>}
         {confirm?.readOnly && reworkCriteria.length > 0 && <section className="space-y-2"><h3 className="text-sm font-semibold">Perlu Dibersihkan Ulang</h3>{reworkCriteria.map(item => <p key={item.id} className="text-sm text-destructive break-words">{item.name}</p>)}</section>}
-        {!confirm?.approve && !confirm?.readOnly && workCriteria.length > 0 && (
+        {!takeoverWarning && !confirm?.approve && !confirm?.readOnly && workCriteria.length > 0 && (
           <div className="space-y-3 py-1">
             <p className="text-sm font-semibold">{confirm?.reject ? 'Kriteria yang Masih Kotor' : reworkCriteria.length ? 'Kriteria Dibersihkan Ulang' : 'Kriteria Pembersihan'}</p>
             <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
@@ -430,9 +439,9 @@ export default function Housekeeping({ viewedProfile, onBack }: { viewedProfile?
           </div>
         )}
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={Boolean(busy)}>{confirm?.readOnly ? 'Tutup' : 'Batal'}</AlertDialogCancel>
-          {!confirm?.readOnly && <AlertDialogAction disabled={Boolean(busy) || (confirm?.reject ? !selectedCriteriaIds.length : !confirm?.approve && !selectedCriteriaIds.length)} onClick={event => { event.preventDefault(); if (confirm) void action(confirm.id, confirm.name, confirm.reject ? 'reject' : confirm.approve ? 'approve' : 'complete'); }}>
-            {confirm?.reject ? 'Kembalikan ke Proses' : confirm?.approve ? 'Ya, Konfirmasi' : 'Ya, Selesai'}
+          <AlertDialogCancel disabled={Boolean(busy)}>{takeoverWarning ? 'Tidak' : confirm?.readOnly ? 'Tutup' : 'Batal'}</AlertDialogCancel>
+          {!confirm?.readOnly && <AlertDialogAction disabled={Boolean(busy) || (confirm?.reject ? !selectedCriteriaIds.length : !confirm?.approve && !selectedCriteriaIds.length)} onClick={event => { event.preventDefault(); if (!confirm) return; if (!confirm.reject && !confirm.approve && takeovers.length && !takeoverWarning) { setTakeoverWarning(true); return; } void action(confirm.id, confirm.name, confirm.reject ? 'reject' : confirm.approve ? 'approve' : 'complete'); }}>
+            {takeoverWarning ? 'Ya' : confirm?.reject ? 'Kembalikan ke Proses' : confirm?.approve ? 'Ya, Konfirmasi' : 'Ya, Selesai'}
           </AlertDialogAction>}
         </AlertDialogFooter>
       </AlertDialogContent>
