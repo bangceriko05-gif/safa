@@ -421,6 +421,13 @@
       "when": 1798164788678,
       "tag": "0059_confirm_housekeeping_cleaner_takeover",
       "breakpoints": true
+    },
+    {
+      "idx": 60,
+      "version": "7",
+      "when": 1798245983180,
+      "tag": "0060_anka_care_push_notifications",
+      "breakpoints": true
     }
   ]
 }

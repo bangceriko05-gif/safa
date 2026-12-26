@@ -3087,6 +3087,67 @@ export type Database = {
           },
         ]
       }
+      push_dispatch_config: {
+        Row: {
+          function_url: string
+          id: boolean
+          token: string
+        }
+        ComputedFields: never
+        Insert: {
+          function_url: string
+          id?: boolean
+          token?: string
+        }
+        Update: {
+          function_url?: string
+          id?: boolean
+          token?: string
+        }
+        Relationships: []
+      }
+      push_subscriptions: {
+        Row: {
+          auth_key: string
+          created_at: string
+          endpoint: string
+          id: string
+          p256dh: string
+          updated_at: string
+          user_agent: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          auth_key: string
+          created_at?: string
+          endpoint: string
+          id?: string
+          p256dh: string
+          updated_at?: string
+          user_agent?: string | null
+          user_id: string
+        }
+        Update: {
+          auth_key?: string
+          created_at?: string
+          endpoint?: string
+          id?: string
+          p256dh?: string
+          updated_at?: string
+          user_agent?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "push_subscriptions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       role_permissions: {
         Row: {
           created_at: string | null
@@ -4567,6 +4628,10 @@ export type Database = {
         Args: { p_action: string; p_status_id: string }
         Returns: undefined
       }
+      is_allowed_push_endpoint: {
+        Args: { p_endpoint: string }
+        Returns: boolean
+      }
       is_store_admin: {
         Args: { _store_id: string; _user_id: string }
         Returns: boolean
@@ -4608,6 +4673,15 @@ export type Database = {
           p_enabled: boolean
           p_environment: string
           p_store_id: string
+        }
+        Returns: undefined
+      }
+      save_push_subscription: {
+        Args: {
+          p_auth: string
+          p_endpoint: string
+          p_p256dh: string
+          p_user_agent?: string
         }
         Returns: undefined
       }
