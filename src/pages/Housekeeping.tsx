@@ -25,6 +25,8 @@ import { cleaningCriterionCleaner, formatCleaningPoints, sumCleaningPoints, type
 import HousekeepingNotificationSettings from '@/components/HousekeepingNotificationSettings';
 import { useHousekeepingSoundPreferences } from '@/hooks/useHousekeepingSoundPreferences';
 import { playHousekeepingSound } from '@/lib/housekeepingSoundPlayer';
+import { disablePush } from '@/lib/pushNotifications';
+import { AnkaCareCard } from '@/components/AnkaCareCard';
 import { DEFAULT_HOUSEKEEPING_SOUND_PREFERENCES, housekeepingSoundForChange, isHousekeepingSoundEnabled } from '@/utils/housekeepingNotifications';
 
 const timeLabel = (value: string) => new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(value));
@@ -198,6 +200,7 @@ export default function Housekeeping({ viewedProfile, onBack }: { viewedProfile?
     if (loggingOut) return;
     setLoggingOut(true);
     try {
+      await disablePush().catch(() => undefined);
       const { error } = await supabase.auth.signOut();
       if (error) throw error;
       queryClient.clear();
@@ -349,6 +352,7 @@ export default function Housekeeping({ viewedProfile, onBack }: { viewedProfile?
         <Button variant="ghost" size="icon" aria-label={viewedProfile ? 'Lihat kamar perlu dibersihkan' : 'Pengaturan notifikasi housekeeping'} onClick={() => { if (viewedProfile) { setStage('dirty'); setSearch(''); } else setNotificationOpen(true); }} className="relative shrink-0"><Bell className="h-6 w-6" />{counts.dirty > 0 && <span className="absolute right-2 top-1 h-2.5 w-2.5 rounded-full bg-destructive" />}</Button>
       </header>
       {accountDetails}
+      {!viewedProfile && <div className="mb-5"><AnkaCareCard /></div>}
       <div className="flex items-center gap-3 mb-5"><Select disabled={Boolean(viewedProfile)} value={currentStore.id} onValueChange={id => { const store = userStores.find(store => store.id === id); if (store) { setCurrentStore(store); setSearch(''); } }}><SelectTrigger className="bg-card min-w-0 flex-1" aria-label="Outlet"><SelectValue /></SelectTrigger><SelectContent>{userStores.map(store => <SelectItem key={store.id} value={store.id}>{store.name}</SelectItem>)}</SelectContent></Select><Button variant="outline" size="icon" aria-label="Muat ulang daftar kamar" onClick={() => void refetch()}><RefreshCw className="h-4 w-4" /></Button></div>
       <section className="flex items-center gap-3 sm:gap-5 bg-destructive text-destructive-foreground rounded-lg px-4 py-5 sm:p-6">
         <Brush className="h-10 w-10 sm:h-12 sm:w-12 shrink-0" /><div className="min-w-0 flex-1"><h2 className="text-lg sm:text-2xl font-bold leading-snug">Kamar Perlu Dibersihkan</h2><p className="text-sm mt-1">{counts.process} kamar sedang dibersihkan</p></div><span className="shrink-0 rounded-lg bg-card text-destructive px-3 py-3 font-bold text-sm sm:text-lg">{counts.dirty} Kamar</span>

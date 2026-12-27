@@ -1,0 +1,1 @@
+- Anka Care is the web app installed from `/profil`; a push-only worker (no caching) shows Web Push sent by the token-checked `push-notify` function from room-status triggers.
