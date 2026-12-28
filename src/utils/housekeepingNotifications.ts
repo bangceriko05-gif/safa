@@ -75,3 +75,21 @@ export function validateNotificationSound(file: { name: string; size: number; ty
   }
   return null;
 }
+
+/**
+ * Sounds for changes found by a refresh (for example after the app returns to the screen and
+ * realtime events were missed). Only rows that are new or changed since the previous read count.
+ */
+export function housekeepingSoundsForRefresh(
+  previousRows: readonly HousekeepingStatus[],
+  nextRows: readonly HousekeepingStatus[],
+  today: string,
+  reviewer: boolean,
+): { row: HousekeepingStatus; kind: HousekeepingSoundKind }[] {
+  const seen = new Map(previousRows.map(row => [row.id, row.updated_at]));
+  return nextRows.flatMap(row => {
+    if (seen.get(row.id) === row.updated_at) return [];
+    const kind = housekeepingSoundForChange(previousRows, row, today, reviewer);
+    return kind ? [{ row, kind }] : [];
+  });
+}

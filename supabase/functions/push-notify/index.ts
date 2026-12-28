@@ -71,7 +71,9 @@ Deno.serve(async req => {
       admin.from('stores').select('name').eq('id', room.store_id).maybeSingle(),
       admin.from('push_subscriptions').select('id, user_id, endpoint, p256dh, auth_key').limit(1000),
     ]);
-    const userIds = [...new Set((subscriptions ?? []).map(item => item.user_id as string))].filter(id => id !== actor_id);
+    const userIds = [...new Set((subscriptions ?? []).map(item => item.user_id as string))]
+      // A dirty room alerts everyone at the outlet, including whoever marked it; a submission never alerts its own sender.
+      .filter(id => kind === 'dirty' || id !== actor_id);
     if (!userIds.length) return reply({ sent: 0 });
     const [{ data: roles }, { data: storeRoles }] = await Promise.all([
       admin.from('user_roles').select('user_id, role').in('user_id', userIds),

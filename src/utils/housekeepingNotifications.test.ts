@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { housekeepingSoundForChange, isHousekeepingSoundEnabled, validateNotificationSound, DEFAULT_HOUSEKEEPING_SOUND_PREFERENCES } from './housekeepingNotifications';
+import { housekeepingSoundForChange, housekeepingSoundsForRefresh, isHousekeepingSoundEnabled, validateNotificationSound, DEFAULT_HOUSEKEEPING_SOUND_PREFERENCES } from './housekeepingNotifications';
 import type { HousekeepingStatus } from './housekeeping';
 
 const dirty: HousekeepingStatus = {
@@ -58,4 +58,22 @@ test('past-date dashboard Ready submission notifies reviewers', () => {
  const request = { ...dirty, cleaning_ready_requested: true, cleaning_submitted_at: '2026-12-14T01:00:00Z' };
  expect(housekeepingSoundForChange([], request, '2026-12-14', true)).toBe('confirmation');
  expect(housekeepingSoundForChange([], request, '2026-12-14', false)).toBeNull();
+});
+
+describe('Sounds for changes found by a refresh', () => {
+  const clean = { ...dirty, status: 'Aktif' };
+  test('a room that became dirty while the app was in the background sounds once', () => {
+    const next = { ...dirty, updated_at: '2026-12-10T02:00:00Z' };
+    expect(housekeepingSoundsForRefresh([clean], [next], dirty.date, false).map(item => item.kind)).toEqual(['dirty']);
+    expect(housekeepingSoundsForRefresh([], [next], dirty.date, false).map(item => item.kind)).toEqual(['dirty']);
+  });
+  test('rooms unchanged since the previous read stay silent', () => {
+    const submitted = { ...dirty, cleaning_started_at: '2026-12-10T01:02:00Z', cleaning_submitted_at: '2026-12-10T01:10:00Z' };
+    expect(housekeepingSoundsForRefresh([dirty, { ...submitted, id: 'status-2', room_id: 'room-2' }], [dirty, { ...submitted, id: 'status-2', room_id: 'room-2' }], dirty.date, true)).toEqual([]);
+  });
+  test('a missed submission sounds for a reviewer only', () => {
+    const submitted = { ...dirty, updated_at: '2026-12-10T01:10:00Z', cleaning_submitted_at: '2026-12-10T01:10:00Z' };
+    expect(housekeepingSoundsForRefresh([dirty], [submitted], dirty.date, true).map(item => item.kind)).toEqual(['confirmation']);
+    expect(housekeepingSoundsForRefresh([dirty], [submitted], dirty.date, false)).toEqual([]);
+  });
 });

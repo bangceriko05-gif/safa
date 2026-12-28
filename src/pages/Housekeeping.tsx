@@ -24,10 +24,10 @@ import { cleaningTakeovers, cleaningVisibleStages, remainingCleaningCriteria, ro
 import { cleaningCriterionCleaner, formatCleaningPoints, sumCleaningPoints, type CleaningPointCriterion, parseCleaningCriteriaSnapshot } from '@/utils/cleaningPoints';
 import HousekeepingNotificationSettings from '@/components/HousekeepingNotificationSettings';
 import { useHousekeepingSoundPreferences } from '@/hooks/useHousekeepingSoundPreferences';
-import { playHousekeepingSound } from '@/lib/housekeepingSoundPlayer';
+import { useHousekeepingSoundAlerts } from '@/hooks/useHousekeepingSoundAlerts';
 import { disablePush } from '@/lib/pushNotifications';
 import { AnkaCareCard } from '@/components/AnkaCareCard';
-import { DEFAULT_HOUSEKEEPING_SOUND_PREFERENCES, housekeepingSoundForChange, isHousekeepingSoundEnabled } from '@/utils/housekeepingNotifications';
+import { DEFAULT_HOUSEKEEPING_SOUND_PREFERENCES } from '@/utils/housekeepingNotifications';
 
 const timeLabel = (value: string) => new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(value));
 
@@ -53,15 +53,6 @@ export default function Housekeeping({ viewedProfile, onBack }: { viewedProfile?
   const [notificationOpen, setNotificationOpen] = useState(false);
   const key = ['housekeeping', currentStore?.id, userId, today];
   const { data: soundPreferences = DEFAULT_HOUSEKEEPING_SOUND_PREFERENCES } = useHousekeepingSoundPreferences(userId);
-  const soundPreferencesRef = useRef(soundPreferences);
-  const reviewerRef = useRef(reviewer);
-  const todayRef = useRef(today);
-  const tasksRef = useRef<HousekeepingStatus[]>([]);
-  const notificationKeysRef = useRef(new Set<string>());
-  const autoplayWarningRef = useRef(false);
-  soundPreferencesRef.current = soundPreferences;
-  reviewerRef.current = reviewer;
-  todayRef.current = today;
 
   useEffect(() => {
     setShowProfile(Boolean(viewedProfile));
@@ -158,23 +149,14 @@ export default function Housekeeping({ viewedProfile, onBack }: { viewedProfile?
     },
   });
 
-  tasksRef.current = data?.tasks ?? [];
-  const handleStatusSound = ({ next }: { next: HousekeepingStatus }) => {
-    if (viewedProfile) return;
-    const kind = housekeepingSoundForChange(tasksRef.current, next, todayRef.current, reviewerRef.current);
-    if (!kind || !isHousekeepingSoundEnabled(soundPreferencesRef.current, kind)) return;
-    const notificationKey = `${next.id}:${next.updated_at}:${kind}`;
-    if (notificationKeysRef.current.has(notificationKey)) return;
-    notificationKeysRef.current.add(notificationKey);
-    if (notificationKeysRef.current.size > 100) notificationKeysRef.current.delete(notificationKeysRef.current.values().next().value ?? '');
-    void playHousekeepingSound(kind, soundPreferencesRef.current).catch(error => {
-      console.error('Housekeeping notification sound failed', error);
-      if (!autoplayWarningRef.current) {
-        autoplayWarningRef.current = true;
-        toast.error('Browser menahan suara otomatis. Buka pengaturan notifikasi lalu klik Coba Suara untuk mengaktifkannya.');
-      }
-    });
-  };
+  // Live changes and changes found after the app returns to the screen; viewing someone else's profile is silent.
+  const handleStatusSound = useHousekeepingSoundAlerts({
+    rows: viewedProfile ? undefined : data?.tasks,
+    scope: key.join(':'),
+    today,
+    reviewer,
+    preferences: soundPreferences,
+  });
 
   useRoomStatusRealtime(
     userId && !isStoreInactive ? currentStore?.id : undefined,

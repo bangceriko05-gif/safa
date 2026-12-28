@@ -1,4 +1,5 @@
 import { lazyWithRetry } from "@/utils/lazyWithRetry";
+import DashboardHousekeepingSound from "@/components/DashboardHousekeepingSound";
 import { useEffect, useRef, useState, lazy, Suspense } from "react";
 import { readCachedUser } from "@/utils/fastSession";
 import { supabase } from "@/integrations/supabase/client";
@@ -726,6 +727,7 @@ export default function Dashboard() {
         } as React.CSSProperties
       }
     >
+      <DashboardHousekeepingSound />
       <div className="dashboard-shell min-h-screen flex w-full">
         {/* Left Sidebar - Desktop only */}
         <Sidebar collapsible="icon" className="hidden lg:flex border-r border-border/60 bg-card">
