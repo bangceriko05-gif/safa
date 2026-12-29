@@ -182,7 +182,7 @@ export default function AddPurchaseModal({ open, onClose, onSuccess }: AddPurcha
                   </div>
                 </PopoverTrigger>
                 <PopoverContent
-                  className="p-0 w-[--radix-popover-trigger-width] max-h-64 overflow-y-auto"
+                  className="p-0 w-[var(--radix-popover-trigger-width)] max-h-64 overflow-y-auto"
                   align="start"
                   onOpenAutoFocus={(e) => e.preventDefault()}
                 >

@@ -48,7 +48,7 @@ import DuplicatePrediction from "@/components/crm/DuplicatePrediction";
 import NoAccessMessage from "./NoAccessMessage";
 import AnkaLoader from "./AnkaLoader";
 import { exportToExcel, getExportFileName } from "@/utils/reportExport";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate, useLocation } from "@/lib/router-compat";
 
 import CustomerTypeManager, { fetchCustomerTypes, DEFAULT_CUSTOMER_TYPES } from "@/components/crm/CustomerTypeManager";
 

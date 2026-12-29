@@ -1,7 +1,7 @@
 import AnkaLoadingIcon from "@/components/AnkaLoadingIcon";
 import { useRoomStatusRealtime } from '@/hooks/useRoomStatusRealtime';
 import { useEffect, useRef, useState } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate } from '@/lib/router-compat';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, Bell, Brush, Check, ChevronRight, Clock, LogOut, RefreshCw, Search, Sparkles, Undo2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';

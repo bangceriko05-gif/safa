@@ -884,7 +884,7 @@ export default function StockOutForm({ stockOutId, onBack }: Props) {
                   </div>
                 </PopoverTrigger>
                 <PopoverContent
-                  className="p-0 w-[--radix-popover-trigger-width]"
+                  className="p-0 w-[var(--radix-popover-trigger-width)]"
                   align="start"
                   side="bottom"
                   onOpenAutoFocus={(e) => e.preventDefault()}

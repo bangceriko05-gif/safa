@@ -18,7 +18,7 @@ import ReportPagination, { usePagination } from "./ReportPagination";
 import { DateRange } from "react-day-picker";
 import { toast } from "sonner";
 import { getReportCache, setReportCache } from "@/utils/reportCache";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import BookingDetailPopup from "@/components/BookingDetailPopup";
 import {
   ResponsiveContainer,

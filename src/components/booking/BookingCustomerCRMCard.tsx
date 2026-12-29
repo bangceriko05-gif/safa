@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { format } from "date-fns";
 import { IdCard, ExternalLink, UserRound } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import IdentityUploadCard from "@/components/booking/IdentityUploadCard";
 
 interface Props {

@@ -14,7 +14,7 @@ import {
 import { Pencil, Trash2, Tag, Save, X, } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import BookingModal from "@/components/BookingModal";
 
 

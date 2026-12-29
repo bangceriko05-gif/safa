@@ -1,7 +1,7 @@
 import { useReportRefresh } from "@/hooks/useReportRefresh";
 import RetainedReportPanel from "./RetainedReportPanel";
 import { useState, useEffect } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "@/lib/router-compat";
 import ReportPagination, { usePagination } from "./ReportPagination";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
