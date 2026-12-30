@@ -1,0 +1,82 @@
+{
+ "functions": [
+  {
+   "name": "approve-room-ready",
+   "classification": "internal-only",
+   "signal": "called from src; not yet translated",
+   "outcome": "left"
+  },
+  {
+   "name": "create-master-admin",
+   "classification": "unknown",
+   "signal": "no src callers, no trigger refs; privileged account creation",
+   "outcome": "left"
+  },
+  {
+   "name": "doku-booking-checkout",
+   "classification": "internal-only",
+   "signal": "called from src; shares _shared/doku.ts with webhook",
+   "outcome": "left"
+  },
+  {
+   "name": "doku-checkout",
+   "classification": "internal-only",
+   "signal": "called from src; shares _shared/doku.ts with webhook",
+   "outcome": "left"
+  },
+  {
+   "name": "doku-connection",
+   "classification": "internal-only",
+   "signal": "called from src; not yet translated",
+   "outcome": "left"
+  },
+  {
+   "name": "doku-status",
+   "classification": "internal-only",
+   "signal": "called from src; not yet translated",
+   "outcome": "left"
+  },
+  {
+   "name": "doku-webhook",
+   "classification": "webhook receiver",
+   "signal": "verifies DOKU signature; fixed URL registered in DOKU dashboard",
+   "outcome": "left"
+  },
+  {
+   "name": "manage-users",
+   "classification": "internal-only",
+   "signal": "called from src; not yet translated",
+   "outcome": "left"
+  },
+  {
+   "name": "push-notify",
+   "classification": "database-triggered",
+   "signal": "called by Postgres trigger zzz_notify_housekeeping_push via x-push-token; Deno npm:web-push",
+   "outcome": "left"
+  },
+  {
+   "name": "reset-user-password",
+   "classification": "internal-only",
+   "signal": "called from src; not yet translated",
+   "outcome": "left"
+  },
+  {
+   "name": "send-booking-notification",
+   "classification": "internal-only",
+   "signal": "called from src; not yet translated",
+   "outcome": "left"
+  },
+  {
+   "name": "send-demo-notification",
+   "classification": "internal-only",
+   "signal": "called from src (public demo form); not yet translated",
+   "outcome": "left"
+  },
+  {
+   "name": "setup-admin",
+   "classification": "internal-only",
+   "signal": "called from src; not yet translated",
+   "outcome": "left"
+  }
+ ]
+}
