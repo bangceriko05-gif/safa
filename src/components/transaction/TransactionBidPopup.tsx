@@ -46,9 +46,9 @@ export default function TransactionBidPopup({ open, onClose, onEdit, type, data 
   useEffect(() => {
     let active = true;
     setShared(null);
-    if (open && type === "booking" && data?.id) {
+    if (open && type === "booking" && data?.["id"]) {
       void (async () => {
-        const { data: booking, error } = await supabase.from("bookings").select("id, store_id, booking_group_id").eq("id", data.id).single();
+        const { data: booking, error } = await supabase.from("bookings").select("id, store_id, booking_group_id").eq("id", data["id"]).single();
         if (error) throw error;
         if (booking.booking_group_id) {
           const billing = await fetchGroupBilling(booking);
@@ -57,40 +57,40 @@ export default function TransactionBidPopup({ open, onClose, onEdit, type, data 
       })().catch(error => console.error("Unable to load shared billing", error));
     }
     return () => { active = false; };
-  }, [open, type, data?.id]);
+  }, [open, type, data?.["id"]]);
   if (!data) return null;
 
   const rows: Array<[string, string]> = [];
-  rows.push(["Tanggal", fmtDate(data.date)]);
+  rows.push(["Tanggal", fmtDate(data["date"])]);
 
   if (type === "purchase") {
-    rows.push(["Supplier", data.supplier_name || "-"]);
-    rows.push(["Pembayaran", data.payment_method || "-"]);
-    rows.push(["Penerimaan", data.receipt_status || "-"]);
-    rows.push(["Verifikasi", data.verification_status || "-"]);
-    rows.push(["Status", data.status || "-"]);
-    rows.push(["Total", fmtMoney(Number(data.amount) || 0)]);
+    rows.push(["Supplier", data["supplier_name"] || "-"]);
+    rows.push(["Pembayaran", data["payment_method"] || "-"]);
+    rows.push(["Penerimaan", data["receipt_status"] || "-"]);
+    rows.push(["Verifikasi", data["verification_status"] || "-"]);
+    rows.push(["Status", data["status"] || "-"]);
+    rows.push(["Total", fmtMoney(Number(data["amount"]) || 0)]);
   } else if (type === "expense") {
-    rows.push(["Kategori", data.category || "-"]);
-    rows.push(["Pembayaran", data.payment_method || "-"]);
-    rows.push(["Verifikasi", data.verification_status || "-"]);
-    rows.push(["Status", data.status || "-"]);
-    rows.push(["Deskripsi", data.description || "-"]);
-    rows.push(["Total", fmtMoney(Number(data.amount) || 0)]);
+    rows.push(["Kategori", data["category"] || "-"]);
+    rows.push(["Pembayaran", data["payment_method"] || "-"]);
+    rows.push(["Verifikasi", data["verification_status"] || "-"]);
+    rows.push(["Status", data["status"] || "-"]);
+    rows.push(["Deskripsi", data["description"] || "-"]);
+    rows.push(["Total", fmtMoney(Number(data["amount"]) || 0)]);
   } else if (type === "income") {
-    rows.push(["Kategori", data.category || "-"]);
-    rows.push(["Pembayaran", data.payment_method || "-"]);
-    rows.push(["Verifikasi", data.verification_status || "-"]);
-    rows.push(["Status", data.status || "-"]);
-    rows.push(["Deskripsi", data.description || "-"]);
-    rows.push(["Total", fmtMoney(Number(data.amount) || 0)]);
+    rows.push(["Kategori", data["category"] || "-"]);
+    rows.push(["Pembayaran", data["payment_method"] || "-"]);
+    rows.push(["Verifikasi", data["verification_status"] || "-"]);
+    rows.push(["Status", data["status"] || "-"]);
+    rows.push(["Deskripsi", data["description"] || "-"]);
+    rows.push(["Total", fmtMoney(Number(data["amount"]) || 0)]);
   } else if (type === "booking") {
-    rows.push(["Pelanggan", data.customer_name || "-"]);
-    rows.push(["Kamar", data.room_name || data.rooms?.name || "-"]);
-    rows.push(["Status", data.status || "-"]);
-    rows.push(["Pembayaran", (shared ? shared.totals.paid >= shared.totals.total && shared.totals.total > 0 : data.payment_status === "lunas") ? "LUNAS" : "BELUM LUNAS"]);
+    rows.push(["Pelanggan", data["customer_name"] || "-"]);
+    rows.push(["Kamar", data["room_name"] || data["rooms"]?.name || "-"]);
+    rows.push(["Status", data["status"] || "-"]);
+    rows.push(["Pembayaran", (shared ? shared.totals.paid >= shared.totals.total && shared.totals.total > 0 : data["payment_status"] === "lunas") ? "LUNAS" : "BELUM LUNAS"]);
     if (shared) rows.push(["Total Tagihan", fmtMoney(shared.totals.total)]);
-    rows.push([shared ? "Jumlah Bayar" : "Total", fmtMoney(shared?.totals.paid ?? (Number(data.price) || 0))]);
+    rows.push([shared ? "Jumlah Bayar" : "Total", fmtMoney(shared?.totals.paid ?? (Number(data["price"]) || 0))]);
   }
 
   return (
@@ -101,7 +101,7 @@ export default function TransactionBidPopup({ open, onClose, onEdit, type, data 
             <span className="text-xs text-muted-foreground font-normal">{TYPE_LABEL[type]}</span>
             <div className="flex items-center gap-2">
               <Badge variant="outline" className="font-mono text-sm bg-blue-50 text-blue-700 border-blue-200">
-                {data.bid || "-"}
+                {data["bid"] || "-"}
               </Badge>
             </div>
           </DialogTitle>

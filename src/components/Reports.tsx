@@ -1289,8 +1289,8 @@ export default function Reports() {
       <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as ReportTab)}>
         <TabsList className="flex w-full" onPointerOver={(event) => {
           const tab = (event.target as HTMLElement).closest<HTMLElement>('[role="tab"]');
-          if (tab) warmReport(tab.dataset.report);
-        }} onFocusCapture={(event) => { warmReport((event.target as HTMLElement).dataset.report); }}>
+          if (tab) warmReport(tab.dataset["report"]);
+        }} onFocusCapture={(event) => { warmReport((event.target as HTMLElement).dataset["report"]); }}>
           {hasAnyPermission(["report_overview_view", "report_overview_detail"]) && (
             <TabsTrigger data-report="overview" value="overview" className="flex items-center gap-1.5 flex-1">
               <LayoutGrid className="h-4 w-4" />

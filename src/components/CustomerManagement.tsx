@@ -799,7 +799,7 @@ export default function CustomerManagement() {
                           )}
                         </TableCell>
                         <TableCell>
-                          <Badge variant="outline" className={CUSTOMER_TYPE_CLASS[customer.customer_type || "Reguler"] || CUSTOMER_TYPE_CLASS.Reguler}>
+                          <Badge variant="outline" className={CUSTOMER_TYPE_CLASS[customer.customer_type || "Reguler"] || CUSTOMER_TYPE_CLASS["Reguler"]}>
                             {customer.customer_type || "Reguler"}
                           </Badge>
                         </TableCell>
@@ -897,10 +897,10 @@ export default function CustomerManagement() {
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 maxLength={100}
-                className={formErrors.name ? "border-red-500" : ""}
+                className={formErrors["name"] ? "border-red-500" : ""}
               />
-              {formErrors.name && (
-                <p className="text-sm text-red-500">{formErrors.name}</p>
+              {formErrors["name"] && (
+                <p className="text-sm text-red-500">{formErrors["name"]}</p>
               )}
             </div>
 
@@ -911,10 +911,10 @@ export default function CustomerManagement() {
                 value={formData.phone}
                 onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                 maxLength={20}
-                className={formErrors.phone ? "border-red-500" : ""}
+                className={formErrors["phone"] ? "border-red-500" : ""}
               />
-              {formErrors.phone && (
-                <p className="text-sm text-red-500">{formErrors.phone}</p>
+              {formErrors["phone"] && (
+                <p className="text-sm text-red-500">{formErrors["phone"]}</p>
               )}
             </div>
 
@@ -926,10 +926,10 @@ export default function CustomerManagement() {
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                 maxLength={255}
-                className={formErrors.email ? "border-red-500" : ""}
+                className={formErrors["email"] ? "border-red-500" : ""}
               />
-              {formErrors.email && (
-                <p className="text-sm text-red-500">{formErrors.email}</p>
+              {formErrors["email"] && (
+                <p className="text-sm text-red-500">{formErrors["email"]}</p>
               )}
             </div>
 
@@ -985,10 +985,10 @@ export default function CustomerManagement() {
                 onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
                 rows={3}
                 maxLength={500}
-                className={formErrors.notes ? "border-red-500" : ""}
+                className={formErrors["notes"] ? "border-red-500" : ""}
               />
-              {formErrors.notes && (
-                <p className="text-sm text-red-500">{formErrors.notes}</p>
+              {formErrors["notes"] && (
+                <p className="text-sm text-red-500">{formErrors["notes"]}</p>
               )}
             </div>
 
@@ -1006,7 +1006,7 @@ export default function CustomerManagement() {
                     value={formData.identity_type}
                     onValueChange={(value) => setFormData({ ...formData, identity_type: value })}
                   >
-                    <SelectTrigger className={formErrors.identity_type ? "border-red-500" : ""}>
+                    <SelectTrigger className={formErrors["identity_type"] ? "border-red-500" : ""}>
                       <SelectValue placeholder="Pilih jenis" />
                     </SelectTrigger>
                     <SelectContent>
@@ -1015,8 +1015,8 @@ export default function CustomerManagement() {
                       <SelectItem value="PASSPORT">Passport</SelectItem>
                     </SelectContent>
                   </Select>
-                  {formErrors.identity_type && (
-                    <p className="text-sm text-red-500">{formErrors.identity_type}</p>
+                  {formErrors["identity_type"] && (
+                    <p className="text-sm text-red-500">{formErrors["identity_type"]}</p>
                   )}
                 </div>
 
@@ -1027,10 +1027,10 @@ export default function CustomerManagement() {
                     value={formData.identity_number}
                     onChange={(e) => setFormData({ ...formData, identity_number: e.target.value })}
                     placeholder="Masukkan nomor identitas"
-                    className={formErrors.identity_number ? "border-red-500" : ""}
+                    className={formErrors["identity_number"] ? "border-red-500" : ""}
                   />
-                  {formErrors.identity_number && (
-                    <p className="text-sm text-red-500">{formErrors.identity_number}</p>
+                  {formErrors["identity_number"] && (
+                    <p className="text-sm text-red-500">{formErrors["identity_number"]}</p>
                   )}
                 </div>
               </div>

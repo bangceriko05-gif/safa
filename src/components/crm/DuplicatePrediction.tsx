@@ -185,15 +185,15 @@ export default function DuplicatePrediction({ open, onOpenChange, customers, sto
       }
 
       const patch: Record<string, any> = {};
-      if (!to.email && from.email) patch.email = from.email;
-      if (!to.birth_date && from.birth_date) patch.birth_date = from.birth_date;
-      if (!to.domicile && from.domicile) patch.domicile = from.domicile;
+      if (!to.email && from.email) patch["email"] = from.email;
+      if (!to.birth_date && from.birth_date) patch["birth_date"] = from.birth_date;
+      if (!to.domicile && from.domicile) patch["domicile"] = from.domicile;
       if (!to.identity_number && from.identity_number) {
-        patch.identity_number = from.identity_number;
-        patch.identity_type = from.identity_type;
+        patch["identity_number"] = from.identity_number;
+        patch["identity_type"] = from.identity_type;
       }
-      if (!to.phone && from.phone) patch.phone = from.phone;
-      if (from.notes) patch.notes = [to.notes, from.notes].filter(Boolean).join(" | ");
+      if (!to.phone && from.phone) patch["phone"] = from.phone;
+      if (from.notes) patch["notes"] = [to.notes, from.notes].filter(Boolean).join(" | ");
       if (Object.keys(patch).length) {
         const { error } = await supabase.from("customers").update(patch).eq("id", to.id).eq("store_id", storeId || "");
         if (error) throw error;

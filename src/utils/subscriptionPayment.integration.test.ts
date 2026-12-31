@@ -1,8 +1,8 @@
 import { expect, test } from "bun:test";
 
-const url = process.env.VITE_SUPABASE_URL;
-const apiKey = process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
-const session = JSON.parse(process.env.LOVABLE_BROWSER_SUPABASE_SESSION_JSON || "{}");
+const url = process.env["VITE_SUPABASE_URL"];
+const apiKey = process.env["VITE_SUPABASE_PUBLISHABLE_KEY"];
+const session = JSON.parse(process.env["LOVABLE_BROWSER_SUPABASE_SESSION_JSON"] || "{}");
 const authenticatedTest = url && apiKey && session.access_token ? test : test.skip;
 
 async function request(path: string, authenticated: boolean, method = "GET", body?: object) {

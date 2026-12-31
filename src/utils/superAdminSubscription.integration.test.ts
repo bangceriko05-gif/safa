@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 
-const url = process.env.VITE_SUPABASE_URL;
-const key = process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+const url = process.env["VITE_SUPABASE_URL"];
+const key = process.env["VITE_SUPABASE_PUBLISHABLE_KEY"];
 const liveTest = url && key ? test : test.skip;
 
 async function isSuperAdmin(userId: string) {

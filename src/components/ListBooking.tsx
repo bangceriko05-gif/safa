@@ -861,7 +861,7 @@ export default function ListBooking({ userRole, onEditBooking, onAddBooking, tim
                                     <DropdownMenuItem onClick={() => handleStatusChange(booking.id, "BO", booking.status)}>
                                       <Badge 
                                         className="mr-2"
-                                        style={{ backgroundColor: statusColors.BO, color: "#1F2937" }}
+                                        style={{ backgroundColor: statusColors["BO"], color: "#1F2937" }}
                                       >
                                         BO
                                       </Badge>
@@ -873,7 +873,7 @@ export default function ListBooking({ userRole, onEditBooking, onAddBooking, tim
                                     <DropdownMenuItem onClick={() => handleStatusChange(booking.id, "CI", booking.status)}>
                                       <Badge 
                                         className="mr-2"
-                                        style={{ backgroundColor: statusColors.CI, color: "#1F2937" }}
+                                        style={{ backgroundColor: statusColors["CI"], color: "#1F2937" }}
                                       >
                                         CI
                                       </Badge>
@@ -885,7 +885,7 @@ export default function ListBooking({ userRole, onEditBooking, onAddBooking, tim
                                     <DropdownMenuItem onClick={() => handleStatusChange(booking.id, "CO", booking.status)}>
                                       <Badge 
                                         className="mr-2"
-                                        style={{ backgroundColor: statusColors.CO, color: "#fff" }}
+                                        style={{ backgroundColor: statusColors["CO"], color: "#fff" }}
                                       >
                                         CO
                                       </Badge>

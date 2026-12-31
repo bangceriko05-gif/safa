@@ -113,7 +113,7 @@ export default function DepositReceipt() {
       return;
     }
     void printFromReceiptPage({
-      storeId: deposit.store_id,
+      storeId: deposit["store_id"],
       buildBytes: (config) =>
         buildDepositReceiptEscPos(
           {
@@ -126,14 +126,14 @@ export default function DepositReceipt() {
               footerText: printSettings?.footer_text,
             },
             isReprint,
-            createdAt: deposit.created_at,
+            createdAt: deposit["created_at"],
             roomName,
-            isUang: deposit.deposit_type === "uang",
-            amount: deposit.amount,
-            identityType: deposit.identity_type,
-            identityOwnerName: deposit.identity_owner_name,
-            notes: deposit.notes,
-            statusLabel: deposit.status === "active" ? "Aktif" : "Dikembalikan",
+            isUang: deposit["deposit_type"] === "uang",
+            amount: deposit["amount"],
+            identityType: deposit["identity_type"],
+            identityOwnerName: deposit["identity_owner_name"],
+            notes: deposit["notes"],
+            statusLabel: deposit["status"] === "active" ? "Aktif" : "Dikembalikan",
             creatorName,
           },
           config
@@ -169,7 +169,7 @@ export default function DepositReceipt() {
     );
   }
 
-  const isUang = deposit.deposit_type === "uang";
+  const isUang = deposit["deposit_type"] === "uang";
 
   return (
     <div className="min-h-screen bg-gray-100 p-4 print:p-0 print:bg-white">
@@ -247,7 +247,7 @@ export default function DepositReceipt() {
             NOTA DEPOSIT
           </p>
           <p className="text-gray-600" style={{ fontSize: isSmall ? "9px" : "10px" }}>
-            {format(new Date(deposit.created_at), "dd/MM/yyyy HH:mm", { locale: idLocale })}
+            {format(new Date(deposit["created_at"]), "dd/MM/yyyy HH:mm", { locale: idLocale })}
           </p>
         </div>
 
@@ -264,10 +264,10 @@ export default function DepositReceipt() {
             <span className="font-semibold">{isUang ? "Uang" : "Identitas"}</span>
           </div>
 
-          {isUang && deposit.amount && (
+          {isUang && deposit["amount"] && (
             <div className="flex justify-between">
               <span>Nominal:</span>
-              <span className="font-semibold">{formatCurrency(deposit.amount)}</span>
+              <span className="font-semibold">{formatCurrency(deposit["amount"])}</span>
             </div>
           )}
 
@@ -275,26 +275,26 @@ export default function DepositReceipt() {
             <>
               <div className="flex justify-between">
                 <span>Jenis Identitas:</span>
-                <span className="font-semibold">{deposit.identity_type || "-"}</span>
+                <span className="font-semibold">{deposit["identity_type"] || "-"}</span>
               </div>
               <div className="flex justify-between">
                 <span>Nama Pemilik:</span>
-                <span className="font-semibold">{deposit.identity_owner_name || "-"}</span>
+                <span className="font-semibold">{deposit["identity_owner_name"] || "-"}</span>
               </div>
             </>
           )}
 
-          {deposit.notes && (
+          {deposit["notes"] && (
             <div className="flex justify-between">
               <span>Catatan:</span>
-              <span className="text-right">{deposit.notes}</span>
+              <span className="text-right">{deposit["notes"]}</span>
             </div>
           )}
 
           <div className="flex justify-between">
             <span>Status:</span>
             <span className="font-semibold">
-              {deposit.status === "active" ? "Aktif" : "Dikembalikan"}
+              {deposit["status"] === "active" ? "Aktif" : "Dikembalikan"}
             </span>
           </div>
           <div className="flex justify-between">
@@ -303,13 +303,13 @@ export default function DepositReceipt() {
           </div>
         </div>
 
-        {isUang && deposit.amount && (
+        {isUang && deposit["amount"] && (
           <>
             <div className="border-t border-dashed border-gray-400 my-2" style={{ borderTopWidth: "1px" }} />
             <div className="mb-2 font-bold" style={{ fontSize: isSmall ? "11px" : "13px" }}>
               <div className="flex justify-between">
                 <span>TOTAL DEPOSIT</span>
-                <span>{formatCurrency(deposit.amount)}</span>
+                <span>{formatCurrency(deposit["amount"])}</span>
               </div>
             </div>
           </>

@@ -77,7 +77,7 @@ export async function enablePush(): Promise<PushState> {
     ?? await worker.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: decodeKey(data.publicKey) });
   const json = subscription.toJSON();
   const { error: saveError } = await supabase.rpc('save_push_subscription', {
-    p_endpoint: subscription.endpoint, p_p256dh: json.keys?.p256dh ?? '', p_auth: json.keys?.auth ?? '', p_user_agent: navigator.userAgent,
+    p_endpoint: subscription.endpoint, p_p256dh: json.keys?.["p256dh"] ?? '', p_auth: json.keys?.["auth"] ?? '', p_user_agent: navigator.userAgent,
   });
   if (saveError) { await subscription.unsubscribe().catch(() => undefined); throw saveError; }
   return 'on';

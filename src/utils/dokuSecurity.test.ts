@@ -1,9 +1,9 @@
 /// <reference types="bun" />
 import { describe, expect, test } from "bun:test";
 
-const url = process.env.VITE_SUPABASE_URL;
-const apiKey = process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
-const session = JSON.parse(process.env.LOVABLE_BROWSER_SUPABASE_SESSION_JSON || "{}");
+const url = process.env["VITE_SUPABASE_URL"];
+const apiKey = process.env["VITE_SUPABASE_PUBLISHABLE_KEY"];
+const session = JSON.parse(process.env["LOVABLE_BROWSER_SUPABASE_SESSION_JSON"] || "{}");
 
 async function request(path: string, authenticated: boolean, method = "GET", body?: object) {
   if (!url || !apiKey || (authenticated && !session.access_token)) throw new Error("Test session unavailable");

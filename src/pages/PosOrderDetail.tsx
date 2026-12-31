@@ -348,17 +348,17 @@ export default function PosOrderDetail() {
   // Recompute the order total after items change and persist
   const recomputeOrderTotal = async (nextItems: OrderItem[], overrides: Record<string, number> = {}) => {
     const sub = nextItems.reduce((s, it) => s + Number(it.subtotal || 0), 0);
-    const tax = Number(overrides.tax_amount ?? order?.tax_amount ?? 0);
-    let svc = Number(overrides.service_charge ?? order?.service_charge ?? 0);
+    const tax = Number(overrides["tax_amount"] ?? order?.tax_amount ?? 0);
+    let svc = Number(overrides["service_charge"] ?? order?.service_charge ?? 0);
     // Service charge persen mengikuti subtotal terbaru saat item berubah.
     const svcPct = (order as any)?.service_charge_type === "percent" ? Number((order as any)?.service_charge_value || 0) : 0;
-    const svcRecomputed = overrides.service_charge === undefined && svc > 0 && svcPct > 0;
+    const svcRecomputed = overrides["service_charge"] === undefined && svc > 0 && svcPct > 0;
     if (svcRecomputed) {
       svc = computeServiceCharge(sub, { enabled: true, apply: true, type: "percent", value: svcPct });
     }
-    const ship = Number(overrides.shipping_amount ?? (order as any)?.shipping_amount ?? 0);
-    const admin = Number(overrides.admin_fee ?? (order as any)?.admin_fee ?? 0);
-    const round = Number(overrides.rounding ?? (order as any)?.rounding ?? 0);
+    const ship = Number(overrides["shipping_amount"] ?? (order as any)?.shipping_amount ?? 0);
+    const admin = Number(overrides["admin_fee"] ?? (order as any)?.admin_fee ?? 0);
+    const round = Number(overrides["rounding"] ?? (order as any)?.rounding ?? 0);
     const total = sub + tax + svc + ship + admin + round;
     await supabase
       .from("booking_orders")
@@ -577,9 +577,9 @@ export default function PosOrderDetail() {
     setEditingSection(null);
     // Optimistically merge so the UI updates immediately
     setOrder((prev: any) => (prev ? { ...prev, ...patch } : prev));
-    if (patch.customer_name !== undefined) setCustomerName(patch.customer_name || "-");
-    if (patch.customer_phone !== undefined) setCustomerPhone(patch.customer_phone || "-");
-    if (patch.customer_email !== undefined) setCustomerEmail(patch.customer_email || "-");
+    if (patch["customer_name"] !== undefined) setCustomerName(patch["customer_name"] || "-");
+    if (patch["customer_phone"] !== undefined) setCustomerPhone(patch["customer_phone"] || "-");
+    if (patch["customer_email"] !== undefined) setCustomerEmail(patch["customer_email"] || "-");
     load({ silent: true });
   };
 
@@ -641,11 +641,11 @@ export default function PosOrderDetail() {
     setSavingCustomer(true);
     const { data: userRes } = await supabase.auth.getUser();
     const uid = userRes?.user?.id;
-    if (p.customer_name && p.customer_phone && uid) {
+    if (p["customer_name"] && p["customer_phone"] && uid) {
       const { error } = await supabase.from("customers").insert({
-        name: p.customer_name,
-        phone: p.customer_phone,
-        email: p.customer_email,
+        name: p["customer_name"],
+        phone: p["customer_phone"],
+        email: p["customer_email"],
         store_id: order.store_id,
         created_by: uid,
       });
@@ -654,7 +654,7 @@ export default function PosOrderDetail() {
       } else {
         toast.success("Pelanggan disimpan ke database");
       }
-    } else if (!p.customer_phone) {
+    } else if (!p["customer_phone"]) {
       toast.info("Nomor telpon kosong — hanya menyimpan ke order");
     }
     setSavingCustomer(false);

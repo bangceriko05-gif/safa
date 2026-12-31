@@ -93,11 +93,11 @@ export function parseCleaningCriteriaSnapshot(raw: unknown): CleaningCriterionSn
   for (const entry of raw) {
     if (!entry || typeof entry !== 'object') continue;
     const record = entry as Record<string, unknown>;
-    const name = typeof record.name === 'string' ? record.name.trim() : '';
-    const points = Number(record.points);
+    const name = typeof record["name"] === 'string' ? record["name"].trim() : '';
+    const points = Number(record["points"]);
     if (!name || !Number.isFinite(points) || points <= 0) continue;
     items.push({
-      id: typeof record.id === 'string' ? record.id : `${name}-${items.length}`,
+      id: typeof record["id"] === 'string' ? record["id"] : `${name}-${items.length}`,
       name,
       points: roundCleaningPoints(points),
     });

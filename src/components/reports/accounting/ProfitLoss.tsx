@@ -263,7 +263,7 @@ export default function ProfitLoss() {
       <div className="border rounded-md bg-background overflow-hidden">
         {/* A. Pendapatan */}
         <SectionHeader id="A" label="A. Pendapatan" total={totalA} />
-        {openSections.A && (
+        {openSections["A"] && (
           <>
             <Row label="Penjualan Kamar" value={data.penjualanKamar} />
             <Row label="Penjualan Produk" value={data.penjualanProduk} />
@@ -278,7 +278,7 @@ export default function ProfitLoss() {
 
         {/* B. HPP */}
         <SectionHeader id="B" label="B. Harga Pokok Penjualan" total={totalB} />
-        {openSections.B && (
+        {openSections["B"] && (
           <>
             <Row label="Total Penjualan (Harga Modal)" value={data.hppPenjualan} />
             <Row label="Total Pengembalian (Harga Modal)" value={data.hppPengembalian} />
@@ -290,7 +290,7 @@ export default function ProfitLoss() {
 
         {/* D. Pengeluaran */}
         <SectionHeader id="D" label="D. Pengeluaran" total={totalD} />
-        {openSections.D && (
+        {openSections["D"] && (
           data.expensesByCategory.length === 0 ? (
             <div className="text-center text-muted-foreground text-sm py-4 border-b">No Data</div>
           ) : (
@@ -302,7 +302,7 @@ export default function ProfitLoss() {
 
         {/* E. Stok */}
         <SectionHeader id="E" label="E. Stok" total={totalE} />
-        {openSections.E && (
+        {openSections["E"] && (
           <>
             <Row label="Stok Keluar" value={data.stokKeluar} />
             <Row label="Opname Stok" value={data.opnameStok} />
@@ -311,7 +311,7 @@ export default function ProfitLoss() {
 
         {/* F. Pembelian */}
         <SectionHeader id="F" label="F. Pembelian" total={totalF} />
-        {openSections.F && (
+        {openSections["F"] && (
           <>
             <Row label="Diskon" value={data.pembelianDiskon} />
             <Row label="Pengiriman" value={data.pembelianPengiriman} />

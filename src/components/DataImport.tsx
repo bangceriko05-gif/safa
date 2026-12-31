@@ -156,8 +156,8 @@ export default function DataImport() {
           for (const row of fileData) {
             try {
               const { error } = await supabase.from("rooms").insert({
-                name: row.name?.trim(),
-                category: row.category?.trim() || "Regular",
+                name: row["name"]?.trim(),
+                category: row["category"]?.trim() || "Regular",
                 store_id: currentStore.id,
                 status: "Aktif",
               });
@@ -165,7 +165,7 @@ export default function DataImport() {
               result.success++;
             } catch (error: any) {
               result.failed++;
-              result.errors.push(`Row ${row.name}: ${error.message}`);
+              result.errors.push(`Row ${row["name"]}: ${error.message}`);
             }
           }
           break;
@@ -174,10 +174,10 @@ export default function DataImport() {
           for (const row of fileData) {
             try {
               const { error } = await supabase.from("customers").insert({
-                name: row.name?.trim(),
-                phone: row.phone?.trim(),
-                email: row.email?.trim() || null,
-                notes: row.notes?.trim() || null,
+                name: row["name"]?.trim(),
+                phone: row["phone"]?.trim(),
+                email: row["email"]?.trim() || null,
+                notes: row["notes"]?.trim() || null,
                 store_id: currentStore.id,
                 created_by: user.id,
               });
@@ -185,7 +185,7 @@ export default function DataImport() {
               result.success++;
             } catch (error: any) {
               result.failed++;
-              result.errors.push(`Row ${row.name}: ${error.message}`);
+              result.errors.push(`Row ${row["name"]}: ${error.message}`);
             }
           }
           break;
@@ -194,8 +194,8 @@ export default function DataImport() {
           for (const row of fileData) {
             try {
               const { error } = await supabase.from("products").insert({
-                name: row.name?.trim(),
-                price: parseFloat(row.price) || 0,
+                name: row["name"]?.trim(),
+                price: parseFloat(row["price"]) || 0,
                 store_id: currentStore.id,
                 created_by: user.id,
               });
@@ -203,7 +203,7 @@ export default function DataImport() {
               result.success++;
             } catch (error: any) {
               result.failed++;
-              result.errors.push(`Row ${row.name}: ${error.message}`);
+              result.errors.push(`Row ${row["name"]}: ${error.message}`);
             }
           }
           break;
@@ -212,8 +212,8 @@ export default function DataImport() {
           for (const row of fileData) {
             try {
               const { error } = await supabase.from("room_categories").insert({
-                name: row.name?.trim(),
-                description: row.description?.trim() || null,
+                name: row["name"]?.trim(),
+                description: row["description"]?.trim() || null,
                 store_id: currentStore.id,
                 is_active: true,
               });
@@ -221,7 +221,7 @@ export default function DataImport() {
               result.success++;
             } catch (error: any) {
               result.failed++;
-              result.errors.push(`Row ${row.name}: ${error.message}`);
+              result.errors.push(`Row ${row["name"]}: ${error.message}`);
             }
           }
           break;
@@ -237,17 +237,17 @@ export default function DataImport() {
 
           for (const row of fileData) {
             try {
-              const roomId = roomMap.get(row.room_name?.toLowerCase().trim());
+              const roomId = roomMap.get(row["room_name"]?.toLowerCase().trim());
               if (!roomId) {
-                throw new Error(`Ruangan "${row.room_name}" tidak ditemukan`);
+                throw new Error(`Ruangan "${row["room_name"]}" tidak ditemukan`);
               }
 
               const { error } = await supabase.from("room_variants").insert({
                 room_id: roomId,
-                variant_name: row.variant_name?.trim(),
-                duration: parseFloat(row.duration) || 1,
-                price: parseFloat(row.price) || 0,
-                description: row.description?.trim() || null,
+                variant_name: row["variant_name"]?.trim(),
+                duration: parseFloat(row["duration"]) || 1,
+                price: parseFloat(row["price"]) || 0,
+                description: row["description"]?.trim() || null,
                 store_id: currentStore.id,
                 is_active: true,
               });
@@ -255,7 +255,7 @@ export default function DataImport() {
               result.success++;
             } catch (error: any) {
               result.failed++;
-              result.errors.push(`Row ${row.variant_name}: ${error.message}`);
+              result.errors.push(`Row ${row["variant_name"]}: ${error.message}`);
             }
           }
           break;

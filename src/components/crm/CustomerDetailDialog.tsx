@@ -161,21 +161,21 @@ export default function CustomerDetailDialog({ customer, txns, storeId, storeNam
   };
 
   const saveEdit = async () => {
-    if (!form.name?.trim()) {
+    if (!form["name"]?.trim()) {
       toast.error("Nama pelanggan wajib diisi");
       return;
     }
     setSavingEdit(true);
     try {
       const payload: any = {
-        name: form.name.trim(),
-        phone: form.phone?.trim() || null,
-        email: form.email?.trim() || null,
-        birth_date: form.birth_date || null,
-        domicile: form.domicile?.trim() || null,
-        identity_type: form.identity_type?.trim() || null,
-        identity_number: form.identity_number?.trim() || null,
-        notes: form.notes?.trim() || null,
+        name: form["name"].trim(),
+        phone: form["phone"]?.trim() || null,
+        email: form["email"]?.trim() || null,
+        birth_date: form["birth_date"] || null,
+        domicile: form["domicile"]?.trim() || null,
+        identity_type: form["identity_type"]?.trim() || null,
+        identity_number: form["identity_number"]?.trim() || null,
+        notes: form["notes"]?.trim() || null,
       };
       if (!storeId) throw new Error("Outlet pelanggan tidak ditemukan");
       const { error } = await supabase.from("customers").update(payload).eq("id", customer.id).eq("store_id", storeId);

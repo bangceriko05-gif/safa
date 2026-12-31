@@ -276,7 +276,7 @@ export default function AddOrderModal({ open, onOpenChange, booking, order, onSa
     try {
       const { data: { user } } = await supabase.auth.getUser();
       const drafts = user ? readPosOrderDrafts(localStorage, currentStore.id, user.id) : [];
-      const resumedServerIds = new Set(drafts.map((draft) => draft.server_order_id).filter(Boolean));
+      const resumedServerIds = new Set(drafts.map((draft) => draft["server_order_id"]).filter(Boolean));
       const serverRows = rows.filter((row) => !resumedServerIds.has(row.id));
       const creatorNames = await fetchCreatorNames([...serverRows.map((row) => row.created_by), user?.id]);
       setTxOrders([

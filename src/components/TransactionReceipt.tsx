@@ -141,7 +141,7 @@ export default function TransactionReceipt() {
       return;
     }
     void printFromReceiptPage({
-      storeId: transaction.store_id,
+      storeId: transaction["store_id"],
       buildBytes: (config) =>
         buildTransactionReceiptEscPos(
           {
@@ -154,16 +154,16 @@ export default function TransactionReceipt() {
               footerText: printSettings?.footer_text,
             },
             isExpense: type === "expense",
-            bid: transaction.bid,
-            createdAt: transaction.created_at,
-            date: transaction.date,
-            customerName: transaction.customer_name,
-            description: transaction.description,
-            category: transaction.category,
-            paymentMethod: transaction.payment_method,
+            bid: transaction["bid"],
+            createdAt: transaction["created_at"],
+            date: transaction["date"],
+            customerName: transaction["customer_name"],
+            description: transaction["description"],
+            category: transaction["category"],
+            paymentMethod: transaction["payment_method"],
             creatorName,
             products: products.map((p) => ({ name: p.product_name, quantity: p.quantity, subtotal: p.subtotal })),
-            totalAmount: transaction.amount || 0,
+            totalAmount: transaction["amount"] || 0,
             paidAmount: (transaction as any).paid_amount || 0,
           },
           config
@@ -201,7 +201,7 @@ export default function TransactionReceipt() {
 
   const isExpense = type === "expense";
   const notaTitle = isExpense ? "NOTA PENGELUARAN" : "NOTA PEMASUKAN";
-  const totalAmount = transaction.amount || 0;
+  const totalAmount = transaction["amount"] || 0;
 
   return (
     <div className="min-h-screen bg-gray-100 p-4 print:p-0 print:bg-white">
@@ -258,11 +258,11 @@ export default function TransactionReceipt() {
         {/* Title & BID */}
         <div className="text-center mb-2">
           <p className="font-bold" style={{ fontSize: isSmall ? "11px" : "13px" }}>{notaTitle}</p>
-          {transaction.bid && (
-            <p className="font-mono" style={{ fontSize: isSmall ? "10px" : "12px" }}>No: {transaction.bid}</p>
+          {transaction["bid"] && (
+            <p className="font-mono" style={{ fontSize: isSmall ? "10px" : "12px" }}>No: {transaction["bid"]}</p>
           )}
           <p className="text-gray-600" style={{ fontSize: isSmall ? "9px" : "10px" }}>
-            {format(new Date(transaction.created_at), "dd/MM/yyyy HH:mm", { locale: idLocale })}
+            {format(new Date(transaction["created_at"]), "dd/MM/yyyy HH:mm", { locale: idLocale })}
           </p>
         </div>
 
@@ -272,30 +272,30 @@ export default function TransactionReceipt() {
         <div className="mb-2" style={{ fontSize: isSmall ? "9px" : "11px" }}>
           <div className="flex justify-between">
             <span>Tanggal:</span>
-            <span>{format(new Date(transaction.date), "dd MMMM yyyy", { locale: idLocale })}</span>
+            <span>{format(new Date(transaction["date"]), "dd MMMM yyyy", { locale: idLocale })}</span>
           </div>
 
           {isExpense ? (
             <>
               <div className="flex justify-between">
                 <span>Deskripsi:</span>
-                <span className="font-semibold text-right">{transaction.description}</span>
+                <span className="font-semibold text-right">{transaction["description"]}</span>
               </div>
               <div className="flex justify-between">
                 <span>Kategori:</span>
-                <span>{transaction.category || "-"}</span>
+                <span>{transaction["category"] || "-"}</span>
               </div>
             </>
           ) : (
             <>
               <div className="flex justify-between">
                 <span>Pelanggan:</span>
-                <span className="font-semibold text-right">{transaction.customer_name || "-"}</span>
+                <span className="font-semibold text-right">{transaction["customer_name"] || "-"}</span>
               </div>
-              {transaction.description && (
+              {transaction["description"] && (
                 <div className="flex justify-between">
                   <span>Deskripsi:</span>
-                  <span className="text-right">{transaction.description}</span>
+                  <span className="text-right">{transaction["description"]}</span>
                 </div>
               )}
             </>
@@ -303,7 +303,7 @@ export default function TransactionReceipt() {
 
           <div className="flex justify-between">
             <span>Metode Bayar:</span>
-            <span>{transaction.payment_method || "-"}</span>
+            <span>{transaction["payment_method"] || "-"}</span>
           </div>
           <div className="flex justify-between">
             <span>Dibuat oleh:</span>

@@ -1,14 +1,14 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 
-const sessionPath = process.env.TEST_SETTINGS_SESSION_FILE;
+const sessionPath = process.env["TEST_SETTINGS_SESSION_FILE"];
 const authenticatedTest = sessionPath ? test : test.skip;
 
 async function request(path: string, body?: object) {
   if (!sessionPath) throw new Error("Test session unavailable");
   const { session } = JSON.parse(readFileSync(sessionPath, "utf8"));
-  const url = process.env.VITE_SUPABASE_URL;
-  const apikey = process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+  const url = process.env["VITE_SUPABASE_URL"];
+  const apikey = process.env["VITE_SUPABASE_PUBLISHABLE_KEY"];
   if (!url || !apikey) throw new Error("Test configuration unavailable");
   return fetch(`${url}/rest/v1/${path}`, {
     method: body ? "POST" : "GET",

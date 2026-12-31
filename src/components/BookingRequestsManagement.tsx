@@ -288,7 +288,7 @@ export default function BookingRequestsManagement() {
             // Update the request in the list
             setRequests((prev) =>
               prev.map((req) =>
-                req.id === payload.new.id ? (payload.new as BookingRequest) : req
+                req.id === payload.new["id"] ? (payload.new as BookingRequest) : req
               )
             );
           }
@@ -304,7 +304,7 @@ export default function BookingRequestsManagement() {
           (payload) => {
             console.log('Booking request deleted:', payload);
             // Remove the request from the list
-            setRequests((prev) => prev.filter((req) => req.id !== payload.old.id));
+            setRequests((prev) => prev.filter((req) => req.id !== payload.old["id"]));
           }
         )
         .subscribe();

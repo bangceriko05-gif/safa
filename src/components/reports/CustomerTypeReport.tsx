@@ -420,9 +420,9 @@ export default function CustomerTypeReport() {
     const q = search.trim().toLowerCase();
     return rows.filter((r) => {
       if (typeFilter !== "all" && r.customerType !== typeFilter) return false;
-      if (colFilters.source && r.source !== colFilters.source) return false;
-      if (colFilters.customerType && r.customerType !== colFilters.customerType) return false;
-      if (colFilters.paymentMethod && (r.paymentMethod || "-") !== colFilters.paymentMethod) return false;
+      if (colFilters["source"] && r.source !== colFilters["source"]) return false;
+      if (colFilters["customerType"] && r.customerType !== colFilters["customerType"]) return false;
+      if (colFilters["paymentMethod"] && (r.paymentMethod || "-") !== colFilters["paymentMethod"]) return false;
       if (!q) return true;
       return (
         r.bid.toLowerCase().includes(q) ||
@@ -865,7 +865,7 @@ export default function CustomerTypeReport() {
                             Sumber
                             <ColumnFilter
                               label="Sumber"
-                              value={colFilters.source}
+                              value={colFilters["source"]}
                               options={colOptions("source")}
                               onChange={(v) => setColFilters((p) => ({ ...p, source: v }))}
                             />
@@ -878,7 +878,7 @@ export default function CustomerTypeReport() {
                             Tipe
                             <ColumnFilter
                               label="Tipe"
-                              value={colFilters.customerType}
+                              value={colFilters["customerType"]}
                               options={colOptions("customerType")}
                               onChange={(v) => setColFilters((p) => ({ ...p, customerType: v }))}
                             />
@@ -892,7 +892,7 @@ export default function CustomerTypeReport() {
                             Metode Bayar
                             <ColumnFilter
                               label="Metode Bayar"
-                              value={colFilters.paymentMethod}
+                              value={colFilters["paymentMethod"]}
                               options={colOptions("paymentMethod")}
                               onChange={(v) => setColFilters((p) => ({ ...p, paymentMethod: v }))}
                             />

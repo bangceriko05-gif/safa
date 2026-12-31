@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 
-const sessionFile = process.env.TEST_HOUSEKEEPING_SESSION_FILE;
+const sessionFile = process.env["TEST_HOUSEKEEPING_SESSION_FILE"];
 const integrationTest = sessionFile ? test : test.skip;
 
 integrationTest('315 historical dirty status cannot be started or completed and remains unchanged', async () => {
   if (!sessionFile) throw new Error('Test session missing');
-  const url = process.env.VITE_SUPABASE_URL;
-  const apikey = process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+  const url = process.env["VITE_SUPABASE_URL"];
+  const apikey = process.env["VITE_SUPABASE_PUBLISHABLE_KEY"];
   if (!url || !apikey) throw new Error('Test configuration missing');
   const { session } = JSON.parse(readFileSync(sessionFile, 'utf8'));
   const headers = { apikey, Authorization: `Bearer ${session.access_token}`, 'Content-Type': 'application/json' };

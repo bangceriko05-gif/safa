@@ -26,7 +26,7 @@ test("resaving a draft updates it without duplication and checkout removes it", 
   const draft = { id: "pos-draft:1", store_id: "oak", created_at: "2026-10-21", total_amount: 50000 };
   savePosOrderDraft(storage, "oak", "user", draft);
   savePosOrderDraft(storage, "oak", "user", { ...draft, total_amount: 100000 });
-  expect(readPosOrderDrafts(storage, "oak", "user").map((entry) => entry.total_amount)).toEqual([100000]);
+  expect(readPosOrderDrafts(storage, "oak", "user").map((entry) => entry["total_amount"])).toEqual([100000]);
   removePosOrderDraft(storage, "oak", "user", draft.id);
   expect(readPosOrderDrafts(storage, "oak", "user")).toEqual([]);
 });
