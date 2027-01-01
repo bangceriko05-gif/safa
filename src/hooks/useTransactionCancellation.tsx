@@ -7,7 +7,7 @@ export function appendCancellationReason(existing: string | null | undefined, re
 
 export function useTransactionCancellation(transactionLabel: string) {
   const [pending, setPending] = useState<{
-    bid?: string;
+    bid?: string | undefined;
     confirm: (reason: string) => Promise<void> | void;
   } | null>(null);
 

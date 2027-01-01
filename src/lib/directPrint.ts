@@ -95,8 +95,8 @@ function openReceiptTab(url: string, afterPrinterError = false) {
 }
 
 export function bookingReceiptUrl(opts: {
-  bookingId?: string | null;
-  orderId?: string | null;
+  bookingId?: string | null | undefined;
+  orderId?: string | null | undefined;
   combined?: boolean;
 }): string {
   const params = new URLSearchParams();
@@ -179,8 +179,8 @@ function bookingStatusLabel(status: string | null | undefined): string {
 }
 
 async function loadBookingEscPosInput(opts: {
-  bookingId?: string | null;
-  orderId?: string | null;
+  bookingId?: string | null | undefined;
+  orderId?: string | null | undefined;
   combined?: boolean;
 }): Promise<BookingReceiptEscPosInput> {
   const { bookingId, orderId, combined } = opts;
@@ -517,9 +517,9 @@ async function loadDepositEscPosInput(depositId: string): Promise<{
 }
 
 export function printBookingReceipt(opts: {
-  storeId?: string | null;
-  bookingId?: string | null;
-  orderId?: string | null;
+  storeId?: string | null | undefined;
+  bookingId?: string | null | undefined;
+  orderId?: string | null | undefined;
   combined?: boolean;
 }): Promise<DirectPrintOutcome> {
   const url = bookingReceiptUrl(opts);
@@ -540,7 +540,7 @@ export function printBookingReceipt(opts: {
 }
 
 export function printTransactionReceipt(opts: {
-  storeId?: string | null;
+  storeId?: string | null | undefined;
   transactionId: string;
   type: "income" | "expense";
 }): Promise<DirectPrintOutcome> {
@@ -562,7 +562,7 @@ export function printTransactionReceipt(opts: {
 }
 
 export function printDepositReceipt(opts: {
-  storeId?: string | null;
+  storeId?: string | null | undefined;
   depositId: string;
 }): Promise<DirectPrintOutcome> {
   const url = depositReceiptUrl(opts.depositId);
@@ -588,7 +588,7 @@ export function printDepositReceipt(opts: {
 }
 
 export function printDraftInvoice(opts: {
-  storeId?: string | null;
+  storeId?: string | null | undefined;
   invoice: DraftInvoiceEscPosInput;
   openFallback: () => void;
 }): Promise<DirectPrintOutcome> {
@@ -611,7 +611,7 @@ export function printDraftInvoice(opts: {
 
 /** Used by the "Print Nota" button inside already-opened receipt pages. */
 export async function printFromReceiptPage(opts: {
-  storeId?: string | null;
+  storeId?: string | null | undefined;
   buildBytes: (config: PrinterConfig) => Uint8Array | Promise<Uint8Array>;
 }): Promise<"direct" | "browser"> {
   const storeId = opts.storeId || undefined;

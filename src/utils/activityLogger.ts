@@ -5,9 +5,9 @@ export type ActionType = 'created' | 'updated' | 'deleted' | 'login' | 'check-in
 interface LogActivityParams {
   actionType: ActionType;
   entityType: string;
-  entityId?: string;
+  entityId?: string | undefined;
   description: string;
-  storeId?: string;
+  storeId?: string | undefined;
 }
 
 const USER_CONTEXT_TTL_MS = 60_000;
@@ -64,9 +64,9 @@ export async function logActivity({
       user_role: userContext.role,
       action_type: actionType,
       entity_type: entityType,
-      entity_id: entityId,
+      ...(entityId !== undefined ? { entity_id: entityId } : {}),
       description,
-      store_id: storeId,
+      ...(storeId !== undefined ? { store_id: storeId } : {}),
     });
     if (error) {
       console.error('Failed to insert activity log:', error);

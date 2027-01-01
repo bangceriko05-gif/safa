@@ -27,7 +27,7 @@ export interface BookingReceiptEscPosInput {
   durationUnit?: string;
   roomName?: string;
   variantName?: string | null;
-  multiRooms?: { label: string; amount: number }[];
+  multiRooms?: { label: string; amount: number }[] | undefined;
   roomSubtotal: number;
   products: { name: string; quantity: number; subtotal: number; freePpn?: boolean }[];
   discountAmount: number;

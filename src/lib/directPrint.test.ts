@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from "bun:test";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   __resetPrinterRuntimeForTests,
   DEFAULT_PRINTER_CONFIG,
@@ -87,7 +87,7 @@ describe("Direct print vs tab fallback decision", () => {
     expect(result).toEqual({ mode: "tab" });
     expect(printed).toBe(false);
     expect(openedTab).toBe(1);
-    expect(afterErr).toBe(false);
+    expect(afterErr).toEqual(false);
   });
 
   it("prints directly without opening a new tab when printer is connected", async () => {
@@ -148,7 +148,7 @@ describe("Direct print vs tab fallback decision", () => {
 
     expect(result.mode).toBe("fallback");
     expect(openedTab).toBe(1);
-    expect(afterErr).toBe(true);
+    expect(afterErr).toEqual(true);
   });
 });
 

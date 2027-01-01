@@ -9,9 +9,9 @@ interface Props {
   label: string;
   options: { value: string; label: string }[];
   selected: string[] | undefined;
-  direction?: "asc" | "desc";
-  numeric?: boolean;
-  date?: boolean;
+  direction?: "asc" | "desc" | undefined;
+  numeric?: boolean | undefined;
+  date?: boolean | undefined;
   onApply: (selected: string[] | undefined, direction: "asc" | "desc" | undefined) => void;
 }
 

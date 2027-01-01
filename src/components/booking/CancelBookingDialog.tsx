@@ -16,9 +16,9 @@ const reasonSchema = z.string().trim().min(1, "Alasan pembatalan wajib diisi").m
 
 interface Props {
   open: boolean;
-  bookingName?: string;
-  transactionLabel?: string;
-  transactionBid?: string;
+  bookingName?: string | undefined;
+  transactionLabel?: string | undefined;
+  transactionBid?: string | undefined;
   onOpenChange: (open: boolean) => void;
   onConfirm: (reason: string) => Promise<void> | void;
 }

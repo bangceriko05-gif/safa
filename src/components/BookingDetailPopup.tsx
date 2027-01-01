@@ -64,7 +64,7 @@ interface BookingDetail {
   room_name: string;
   room_id: string;
   store_id: string | null;
-  variant_name?: string;
+  variant_name?: string | undefined;
   variant_id?: string | null;
   discount_type?: string | null;
   discount_value?: number | null;
@@ -76,9 +76,9 @@ interface BookingDetail {
   dual_payment?: boolean | null;
   price_2?: number | null;
   payment_status?: string | null;
-  variant_price?: number;
-  variant_duration_type?: string | null;
-  variant_duration_value?: number | null;
+  variant_price?: number | undefined;
+  variant_duration_type?: string | null | undefined;
+  variant_duration_value?: number | null | undefined;
 }
 
 interface ActivityLogEntry {
@@ -178,7 +178,7 @@ export default function BookingDetailPopup({
         bookingData.checked_in_by,
         bookingData.checked_out_by,
         bookingData.confirmed_by,
-      ].filter(Boolean);
+      ].filter((id): id is string => typeof id === "string" && id.length > 0);
 
       // Fetch profiles for users
       if (userIds.length > 0) {

@@ -12,7 +12,7 @@ export interface BillingRoom {
   end_time?: string | null;
   room_id: string;
   variant_id?: string | null;
-  variant_price_override?: number | null;
+  variant_price_override?: number | null | undefined;
   booking_duration_type?: string | null;
   booking_duration_value?: number | null;
   duration: number;
