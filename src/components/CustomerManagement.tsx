@@ -850,7 +850,7 @@ export default function CustomerManagement() {
                 {Array.from({ length: totalPages }, (_, i) => i + 1)
                   .filter((p) => p === 1 || p === totalPages || Math.abs(p - currentPage) <= 1)
                   .reduce<(number | "...")[]>((acc, p, idx, arr) => {
-                    if (idx > 0 && p - (arr[idx - 1]) > 1) acc.push("...");
+                    if (idx > 0 && p - (arr[idx - 1])! > 1) acc.push("...");
                     acc.push(p);
                     return acc;
                   }, [])

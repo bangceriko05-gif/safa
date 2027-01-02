@@ -9,15 +9,15 @@ export const defaultWhatsAppMessages = {
 export type WhatsAppMessages = typeof defaultWhatsAppMessages;
 export interface WhatsAppBooking {
   customer_name: string;
-  phone?: string;
-  status?: string;
-  bid?: string;
-  date?: string;
-  check_in_date?: string;
-  check_out_date?: string;
-  start_time?: string;
-  end_time?: string;
-  duration?: number;
+  phone?: string | undefined;
+  status?: string | undefined;
+  bid?: string | undefined;
+  date?: string | undefined;
+  check_in_date?: string | undefined;
+  check_out_date?: string | undefined;
+  start_time?: string | undefined;
+  end_time?: string | undefined;
+  duration?: number | undefined;
 }
 export const whatsappVariables = ["nama", "outlet", "bid", "tanggal_check_in", "jam_check_in", "tanggal_check_out", "jam_check_out"];
 

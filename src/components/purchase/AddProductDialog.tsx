@@ -34,7 +34,7 @@ interface PickItem {
   price: number;
   stock_qty: number;
   has_variants: boolean;
-  material_name?: string | null;
+  material_name?: string | null | undefined;
 }
 
 interface UnitOpt {
@@ -57,9 +57,9 @@ export default function AddProductDialog({
   open: boolean;
   onClose: () => void;
   onAdd: (p: PickedProduct) => void;
-  editing?: PickedProduct | null;
-  existingProductIds?: string[];
-  existingItems?: { product_id: string | null; product_name: string }[];
+  editing?: PickedProduct | null | undefined;
+  existingProductIds?: string[] | undefined;
+  existingItems?: { product_id: string | null; product_name: string }[] | undefined;
 }) {
   const { currentStore } = useStore();
   const [products, setProducts] = useState<PickItem[]>([]);
@@ -257,8 +257,8 @@ export default function AddProductDialog({
     // Default: largest unit with a price > 0, else base
     const priced = opts.filter((o) => !o.isBase && o.price > 0);
     const def = priced.sort((a, b) => b.factor - a.factor)[0] || opts[opts.length - 1];
-    setUnitKey(def.key);
-    setUnitPrice(presetPrice ?? (def.price || Number(p.purchase_price) || 0));
+    setUnitKey(def!.key);
+    setUnitPrice(presetPrice ?? (def!.price || Number(p.purchase_price) || 0));
   };
 
   const currentUnit = unitOpts.find((u) => u.key === unitKey);

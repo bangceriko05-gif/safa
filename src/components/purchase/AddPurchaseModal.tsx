@@ -23,7 +23,7 @@ interface Supplier {
   id: string;
   name: string;
   notes: string | null;
-  no_rek?: string | null;
+  no_rek?: string | null | undefined;
 }
 
 interface AddPurchaseModalProps {

@@ -28,10 +28,10 @@ import { cn } from "@/lib/utils";
 interface TransactionManagementProps {
   userRole: string | null;
   onEditBooking: (booking: any) => void;
-  onAddBooking?: () => void;
-  onAddDeposit?: () => void;
+  onAddBooking?: (() => void) | undefined;
+  onAddDeposit?: (() => void) | undefined;
   depositRefreshTrigger: number;
-  initialSearchQuery?: string;
+  initialSearchQuery?: string | undefined;
 }
 
 const ALL_TABS = [

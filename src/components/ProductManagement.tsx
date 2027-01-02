@@ -87,13 +87,13 @@ interface Product {
   stock_qty: number;
   track_inventory: boolean;
   show_on_website: boolean;
-  is_available_offline?: boolean;
+  is_available_offline?: boolean | undefined;
   category_id: string | null;
   brand_id: string | null;
   collection_id: string | null;
   material_id: string | null;
   images: any;
-  store_id?: string | null;
+  store_id?: string | null | undefined;
 }
 
 interface Variant {
@@ -105,7 +105,7 @@ interface Variant {
 interface RefItem {
   id: string;
   name: string;
-  is_default?: boolean;
+  is_default?: boolean | undefined;
 }
 
 const formatRp = (n: number) =>

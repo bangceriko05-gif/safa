@@ -18,7 +18,7 @@ interface FeatureItem {
 
 interface GalleryItem { title: string; description: string; image_url: string; }
 interface PricingItem { name: string; price: string; period: string; features: string[]; is_popular: boolean; btn_text: string; }
-interface PartnerLogo { name: string; logo_url: string; logo_size?: number; }
+interface PartnerLogo { name: string; logo_url: string; logo_size?: number | undefined; }
 
 interface LandingPageData {
   id: string;
@@ -39,12 +39,12 @@ interface LandingPageData {
 }
 
 interface ElementStyle {
-  fontFamily?: string;
-  fontSize?: string;
-  color?: string;
-  offsetX?: number;
-  offsetY?: number;
-  scaleX?: number;
+  fontFamily?: string | undefined;
+  fontSize?: string | undefined;
+  color?: string | undefined;
+  offsetX?: number | undefined;
+  offsetY?: number | undefined;
+  scaleX?: number | undefined;
 }
 
 type ElementStyles = Record<string, ElementStyle>;
@@ -387,7 +387,7 @@ const EditorContext = createContext<EditorContextType | null>(null);
 
 /* ─── Editable Text Element (stable component) ─── */
 function EditableText({ field, children, className = "", as: Tag = "span" }: {
-  field: string; children: React.ReactNode; className?: string; as?: keyof JSX.IntrinsicElements;
+  field: string; children: React.ReactNode; className?: string | undefined; as?: (keyof JSX.IntrinsicElements) | undefined;
 }) {
   const ctx = useContext(EditorContext)!;
   const El = Tag as any;
@@ -455,7 +455,7 @@ function LandingPreview({
   // Feature item helpers
   const updateFeatureItem = (idx: number, key: "title" | "description", value: string) => {
     const items = [...data.features_items];
-    items[idx] = { ...items[idx], [key]: value };
+    items[idx] = { ...items[idx]!, [key]: value };
     onUpdate("features_items", items);
   };
 
@@ -636,12 +636,12 @@ function LandingPreview({
             {data.gallery_items.map((item, idx) => (
               <div key={idx} className="border rounded-lg p-2 space-y-1.5 relative">
                 <Button variant="ghost" size="icon" className="absolute top-1 right-1 h-5 w-5 text-destructive" onClick={() => { const items = [...data.gallery_items]; items.splice(idx, 1); onUpdate("gallery_items", items); }}><Trash2 className="h-3 w-3" /></Button>
-                <div className="space-y-0.5"><label className="text-[10px] font-medium text-muted-foreground">Judul</label><Input className="h-7 text-xs" value={item.title} onChange={(e) => { const items = [...data.gallery_items]; items[idx] = { ...items[idx], title: e.target.value }; onUpdate("gallery_items", items); }} /></div>
-                <div className="space-y-0.5"><label className="text-[10px] font-medium text-muted-foreground">Deskripsi</label><Input className="h-7 text-xs" value={item.description} onChange={(e) => { const items = [...data.gallery_items]; items[idx] = { ...items[idx], description: e.target.value }; onUpdate("gallery_items", items); }} /></div>
+                <div className="space-y-0.5"><label className="text-[10px] font-medium text-muted-foreground">Judul</label><Input className="h-7 text-xs" value={item.title} onChange={(e) => { const items = [...data.gallery_items]; items[idx] = { ...items[idx]!, title: e.target.value }; onUpdate("gallery_items", items); }} /></div>
+                <div className="space-y-0.5"><label className="text-[10px] font-medium text-muted-foreground">Deskripsi</label><Input className="h-7 text-xs" value={item.description} onChange={(e) => { const items = [...data.gallery_items]; items[idx] = { ...items[idx]!, description: e.target.value }; onUpdate("gallery_items", items); }} /></div>
                 <div className="space-y-0.5">
                   <label className="text-[10px] font-medium text-muted-foreground">URL Gambar</label>
                   <div className="flex gap-1">
-                    <Input className="h-7 text-xs flex-1" value={item.image_url} onChange={(e) => { const items = [...data.gallery_items]; items[idx] = { ...items[idx], image_url: e.target.value }; onUpdate("gallery_items", items); }} placeholder="https://..." />
+                    <Input className="h-7 text-xs flex-1" value={item.image_url} onChange={(e) => { const items = [...data.gallery_items]; items[idx] = { ...items[idx]!, image_url: e.target.value }; onUpdate("gallery_items", items); }} placeholder="https://..." />
                     <label className="flex items-center justify-center px-2 h-7 border rounded cursor-pointer hover:bg-muted text-[10px]">
                       <input type="file" accept="image/*" className="hidden" onChange={async (e) => {
                         const file = e.target.files?.[0]; if (!file) return;
@@ -650,7 +650,7 @@ function LandingPreview({
                         const { data: uploadData, error } = await supabase.storage.from("store-images").upload(path, file, { upsert: true });
                         if (error) { toast.error("Gagal upload"); return; }
                         const { data: urlData } = supabase.storage.from("store-images").getPublicUrl(uploadData.path);
-                        const items = [...data.gallery_items]; items[idx] = { ...items[idx], image_url: urlData.publicUrl }; onUpdate("gallery_items", items);
+                        const items = [...data.gallery_items]; items[idx] = { ...items[idx]!, image_url: urlData.publicUrl }; onUpdate("gallery_items", items);
                       }} />Upload
                     </label>
                   </div>
@@ -676,20 +676,20 @@ function LandingPreview({
               <div key={idx} className="border rounded-lg p-2 space-y-1.5 relative">
                 <Button variant="ghost" size="icon" className="absolute top-1 right-1 h-5 w-5 text-destructive" onClick={() => { const items = [...data.pricing_items]; items.splice(idx, 1); onUpdate("pricing_items", items); }}><Trash2 className="h-3 w-3" /></Button>
                 <div className="grid grid-cols-2 gap-1.5">
-                  <div className="space-y-0.5"><label className="text-[10px] font-medium text-muted-foreground">Nama Paket</label><Input className="h-7 text-xs" value={item.name} onChange={(e) => { const items = [...data.pricing_items]; items[idx] = { ...items[idx], name: e.target.value }; onUpdate("pricing_items", items); }} /></div>
-                  <div className="space-y-0.5"><label className="text-[10px] font-medium text-muted-foreground">Harga</label><Input className="h-7 text-xs" value={item.price} onChange={(e) => { const items = [...data.pricing_items]; items[idx] = { ...items[idx], price: e.target.value }; onUpdate("pricing_items", items); }} /></div>
+                  <div className="space-y-0.5"><label className="text-[10px] font-medium text-muted-foreground">Nama Paket</label><Input className="h-7 text-xs" value={item.name} onChange={(e) => { const items = [...data.pricing_items]; items[idx] = { ...items[idx]!, name: e.target.value }; onUpdate("pricing_items", items); }} /></div>
+                  <div className="space-y-0.5"><label className="text-[10px] font-medium text-muted-foreground">Harga</label><Input className="h-7 text-xs" value={item.price} onChange={(e) => { const items = [...data.pricing_items]; items[idx] = { ...items[idx]!, price: e.target.value }; onUpdate("pricing_items", items); }} /></div>
                 </div>
                 <div className="grid grid-cols-2 gap-1.5">
-                  <div className="space-y-0.5"><label className="text-[10px] font-medium text-muted-foreground">Periode</label><Input className="h-7 text-xs" value={item.period} onChange={(e) => { const items = [...data.pricing_items]; items[idx] = { ...items[idx], period: e.target.value }; onUpdate("pricing_items", items); }} placeholder="bulan" /></div>
-                  <div className="space-y-0.5"><label className="text-[10px] font-medium text-muted-foreground">Teks Tombol</label><Input className="h-7 text-xs" value={item.btn_text} onChange={(e) => { const items = [...data.pricing_items]; items[idx] = { ...items[idx], btn_text: e.target.value }; onUpdate("pricing_items", items); }} /></div>
+                  <div className="space-y-0.5"><label className="text-[10px] font-medium text-muted-foreground">Periode</label><Input className="h-7 text-xs" value={item.period} onChange={(e) => { const items = [...data.pricing_items]; items[idx] = { ...items[idx]!, period: e.target.value }; onUpdate("pricing_items", items); }} placeholder="bulan" /></div>
+                  <div className="space-y-0.5"><label className="text-[10px] font-medium text-muted-foreground">Teks Tombol</label><Input className="h-7 text-xs" value={item.btn_text} onChange={(e) => { const items = [...data.pricing_items]; items[idx] = { ...items[idx]!, btn_text: e.target.value }; onUpdate("pricing_items", items); }} /></div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <input type="checkbox" checked={item.is_popular} onChange={(e) => { const items = [...data.pricing_items]; items[idx] = { ...items[idx], is_popular: e.target.checked }; onUpdate("pricing_items", items); }} />
+                  <input type="checkbox" checked={item.is_popular} onChange={(e) => { const items = [...data.pricing_items]; items[idx] = { ...items[idx]!, is_popular: e.target.checked }; onUpdate("pricing_items", items); }} />
                   <label className="text-[10px] text-muted-foreground">Populer</label>
                 </div>
                 <div className="space-y-0.5">
                   <label className="text-[10px] font-medium text-muted-foreground">Fitur (satu per baris)</label>
-                  <Textarea className="text-xs min-h-[50px]" value={item.features.join("\n")} onChange={(e) => { const items = [...data.pricing_items]; items[idx] = { ...items[idx], features: e.target.value.split("\n").filter(Boolean) }; onUpdate("pricing_items", items); }} rows={3} />
+                  <Textarea className="text-xs min-h-[50px]" value={item.features.join("\n")} onChange={(e) => { const items = [...data.pricing_items]; items[idx] = { ...items[idx]!, features: e.target.value.split("\n").filter(Boolean) }; onUpdate("pricing_items", items); }} rows={3} />
                 </div>
               </div>
             ))}
@@ -709,11 +709,11 @@ function LandingPreview({
             {data.partner_logos.map((item, idx) => (
               <div key={idx} className="border rounded-lg p-2 space-y-1.5 relative">
                 <Button variant="ghost" size="icon" className="absolute top-1 right-1 h-5 w-5 text-destructive" onClick={() => { const items = [...data.partner_logos]; items.splice(idx, 1); onUpdate("partner_logos", items); }}><Trash2 className="h-3 w-3" /></Button>
-                <div className="space-y-0.5"><label className="text-[10px] font-medium text-muted-foreground">Nama Brand</label><Input className="h-7 text-xs" value={item.name} onChange={(e) => { const items = [...data.partner_logos]; items[idx] = { ...items[idx], name: e.target.value }; onUpdate("partner_logos", items); }} /></div>
+                <div className="space-y-0.5"><label className="text-[10px] font-medium text-muted-foreground">Nama Brand</label><Input className="h-7 text-xs" value={item.name} onChange={(e) => { const items = [...data.partner_logos]; items[idx]! = { ...items[idx], name: e.target.value }; onUpdate("partner_logos", items); }} /></div>
                 <div className="space-y-0.5">
                   <label className="text-[10px] font-medium text-muted-foreground">Logo URL</label>
                   <div className="flex gap-1">
-                    <Input className="h-7 text-xs flex-1" value={item.logo_url} onChange={(e) => { const items = [...data.partner_logos]; items[idx] = { ...items[idx], logo_url: e.target.value }; onUpdate("partner_logos", items); }} placeholder="https://..." />
+                    <Input className="h-7 text-xs flex-1" value={item.logo_url} onChange={(e) => { const items = [...data.partner_logos]; items[idx]! = { ...items[idx], logo_url: e.target.value }; onUpdate("partner_logos", items); }} placeholder="https://..." />
                     <label className="flex items-center justify-center px-2 h-7 border rounded cursor-pointer hover:bg-muted text-[10px]">
                       <input type="file" accept="image/*" className="hidden" onChange={async (e) => {
                         const file = e.target.files?.[0]; if (!file) return;
@@ -722,14 +722,14 @@ function LandingPreview({
                         const { data: uploadData, error } = await supabase.storage.from("store-images").upload(path, file, { upsert: true });
                         if (error) { toast.error("Gagal upload"); return; }
                         const { data: urlData } = supabase.storage.from("store-images").getPublicUrl(uploadData.path);
-                        const items = [...data.partner_logos]; items[idx] = { ...items[idx], logo_url: urlData.publicUrl }; onUpdate("partner_logos", items);
+                        const items = [...data.partner_logos]; items[idx]! = { ...items[idx], logo_url: urlData.publicUrl }; onUpdate("partner_logos", items);
                       }} />Upload
                     </label>
                   </div>
                 </div>
                 <div className="space-y-0.5">
                   <label className="text-[10px] font-medium text-muted-foreground">Ukuran Logo ({item.logo_size || 56}px)</label>
-                  <input type="range" min="24" max="120" step="4" value={item.logo_size || 56} className="w-full h-4 accent-primary" onChange={(e) => { const items = [...data.partner_logos]; items[idx] = { ...items[idx], logo_size: Number(e.target.value) }; onUpdate("partner_logos", items); }} />
+                  <input type="range" min="24" max="120" step="4" value={item.logo_size || 56} className="w-full h-4 accent-primary" onChange={(e) => { const items = [...data.partner_logos]; items[idx] = { ...items[idx]!, logo_size: Number(e.target.value) }; onUpdate("partner_logos", items); }} />
                 </div>
                 {item.logo_url && <img src={item.logo_url} alt="" style={{ height: `${item.logo_size || 56}px` }} className="object-contain" />}
               </div>

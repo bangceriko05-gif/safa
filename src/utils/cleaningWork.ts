@@ -5,12 +5,12 @@ export interface CleaningWorkItem extends CleaningCriterionSnapshot {
   state: 'pending' | 'confirmed' | 'rejected';
   cleaner_id: string;
   cleaner_name: string;
-  submitted_at?: string;
-  reviewer_id?: string;
-  reviewer_name?: string;
-  reviewed_at?: string;
+  submitted_at?: string | undefined;
+  reviewer_id?: string | undefined;
+  reviewer_name?: string | undefined;
+  reviewed_at?: string | undefined;
   rejected_count: number;
-  rejection_history?: { at: string; reviewer_name: string }[];
+  rejection_history?: { at: string; reviewer_name: string }[] | undefined;
 }
 export function parseCleaningWork(raw: unknown): CleaningWorkItem[] {
   if (!Array.isArray(raw)) return [];
@@ -55,7 +55,7 @@ export function cleaningVisibleStages(task: HousekeepingStatus & { stage: Cleani
   return [...new Set(result)];
 }
 /** Split a completed room across its actual cleaners; never award another cleaner's criteria or points. */
-export function splitCleaningCredit<T extends { cleaning_work_items?: unknown; updated_by: string | null; updated_by_name?: string | null; cleaning_points: unknown; cleaning_criteria: unknown; cleaning_confirmed_by?: string | null; cleaning_confirmed_name?: string | null; cleaning_rejected_count?: number }>(row: T): (T & { cleaning_confirmed_name?: string | null; cleaning_rejected_count?: number })[] {
+export function splitCleaningCredit<T extends { cleaning_work_items?: unknown; updated_by: string | null; updated_by_name?: string | null | undefined; cleaning_points: unknown; cleaning_criteria: unknown; cleaning_confirmed_by?: string | null | undefined; cleaning_confirmed_name?: string | null | undefined; cleaning_rejected_count?: number | undefined }>(row: T): (T & { cleaning_confirmed_name?: string | null | undefined; cleaning_rejected_count?: number | undefined })[] {
   const work = parseCleaningWork(row.cleaning_work_items);
   if (!work.length) return [row];
   const grouped = new Map<string, CleaningWorkItem[]>();
@@ -63,8 +63,8 @@ export function splitCleaningCredit<T extends { cleaning_work_items?: unknown; u
     const key = item.cleaner_id || `deleted:${item.cleaner_name}`;
     grouped.set(key, [...(grouped.get(key) || []), item]);
   }
-  return [...grouped.values()].map(items => ({ ...row, updated_by: items[0].cleaner_id || null,
-    updated_by_name: items[0].cleaner_name, cleaning_points: sumCleaningPoints(items), cleaning_criteria: items,
+  return [...grouped.values()].map(items => ({ ...row, updated_by: items[0]!.cleaner_id || null,
+    updated_by_name: items[0]!.cleaner_name, cleaning_points: sumCleaningPoints(items), cleaning_criteria: items,
     cleaning_confirmed_by: null, cleaning_confirmed_name: [...new Set(items.map(i => i.reviewer_name).filter(Boolean))].join(', '),
     cleaning_rejected_count: new Set(items.flatMap(i => i.rejection_history || []).map(event => event.at)).size || Math.max(...items.map(i => i.rejected_count)),
   }));

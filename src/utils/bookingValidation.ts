@@ -55,8 +55,8 @@ export const validateBookingInputs = (data: {
   customer_name: string;
   phone: string;
   reference_no: string;
-  reference_no_2?: string;
-  note?: string;
+  reference_no_2?: string | undefined;
+  note?: string | undefined;
 }, isOTA: boolean = false): { success: boolean; errors: string[] } => {
   const schema = isOTA ? bookingInputSchemaOTA : bookingInputSchema;
   const result = schema.safeParse(data);

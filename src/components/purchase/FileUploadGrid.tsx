@@ -60,7 +60,7 @@ export default function FileUploadGrid({
   const remove = async (idx: number) => {
     const f = files[idx];
     try {
-      await supabase.storage.from("purchase-files").remove([f.path]);
+      await supabase.storage.from("purchase-files").remove([f!.path]);
     } catch {}
     onChange(files.filter((_, i) => i !== idx));
   };

@@ -31,8 +31,8 @@ interface Recipe {
   unit_from: string | null;
   unit_to: string | null;
   unit_factor: number;
-  note?: string | null;
-  ingredient?: { name: string; purchase_price: number };
+  note?: string | null | undefined;
+  ingredient?: { name: string; purchase_price: number } | undefined;
 }
 
 interface Variant {
@@ -45,9 +45,9 @@ interface IngredientOpt {
   id: string;
   name: string;
   purchase_price: number;
-  stock_qty?: number;
-  material_name?: string | null;
-  default_unit?: string | null;
+  stock_qty?: number | undefined;
+  material_name?: string | null | undefined;
+  default_unit?: string | null | undefined;
 }
 
 interface Props {
@@ -147,7 +147,7 @@ export default function ProductRecipeTab({ productId, productPrice }: Props) {
         .forEach((c) => {
           const perTo = Number(c.price_per_from) / Number(c.factor);
           // keep the lowest per-unit price if multiple conversions exist
-          if (map[c.product_id] === undefined || perTo < map[c.product_id]) {
+          if (map[c.product_id] === undefined || perTo < map[c.product_id]!) {
             map[c.product_id] = perTo;
           }
         });

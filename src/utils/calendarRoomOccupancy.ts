@@ -3,8 +3,8 @@ import { addDays, format, startOfDay } from "date-fns";
 interface CalendarStay {
   room_id: string;
   date: string;
-  duration?: number | null;
-  status?: string | null;
+  duration?: number | null | undefined;
+  status?: string | null | undefined;
 }
 
 // Count rooms, not bookings; completed stays still occupy their historical nights.

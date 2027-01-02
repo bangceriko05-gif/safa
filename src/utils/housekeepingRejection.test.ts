@@ -18,7 +18,7 @@ test('all requested rework must be manually selected before resubmission', () =>
 });
 
 test('already clean criteria retain their original points after selected rework', () => {
-  expect(sumCleaningPoints([criteria[1], ...cleaningWorkCriteria(criteria, [criteria[0]])])).toBe(1.5);
+  expect(sumCleaningPoints([criteria[1]!, ...cleaningWorkCriteria(criteria, [criteria[0]])])).toBe(1.5);
 });
 
 test('Belum Bersih remains Kotor and returns to the original cleaners process with the inspector recorded', () => {

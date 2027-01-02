@@ -42,8 +42,8 @@ export async function fetchCustomerTypes(storeId: string): Promise<CustomerTypeR
 interface Props {
   open: boolean;
   onOpenChange: (o: boolean) => void;
-  storeId?: string;
-  onChanged?: () => void;
+  storeId?: string | undefined;
+  onChanged?: (() => void) | undefined;
 }
 
 export default function CustomerTypeManager({ open, onOpenChange, storeId, onChanged }: Props) {

@@ -21,25 +21,25 @@ interface BookingData {
   end_time: string;
   duration: number;
   price: number;
-  price_2?: number;
-  dual_payment?: boolean;
-  payment_method?: string;
-  payment_method_2?: string;
-  reference_no?: string;
-  reference_no_2?: string;
-  discount_value?: number;
-  discount_type?: string;
-  discount_applies_to?: string;
-  note?: string;
-  status?: string;
-  payment_status?: string;
+  price_2?: number | undefined;
+  dual_payment?: boolean | undefined;
+  payment_method?: string | undefined;
+  payment_method_2?: string | undefined;
+  reference_no?: string | undefined;
+  reference_no_2?: string | undefined;
+  discount_value?: number | undefined;
+  discount_type?: string | undefined;
+  discount_applies_to?: string | undefined;
+  note?: string | undefined;
+  status?: string | undefined;
+  payment_status?: string | undefined;
   created_at: string;
   room_name: string;
-  variant_name?: string;
-  variant_price?: number;
+  variant_name?: string | undefined;
+  variant_price?: number | undefined;
   store_id: string;
-  duration_unit?: string;
-  checkout_date?: Date;
+  duration_unit?: string | undefined;
+  checkout_date?: Date | undefined;
 }
 
 interface PrintSettings {
@@ -60,8 +60,8 @@ interface BookingProduct {
   quantity: number;
   product_price: number;
   subtotal: number;
-  product_id?: string | null;
-  free_ppn?: boolean;
+  product_id?: string | null | undefined;
+  free_ppn?: boolean | undefined;
 }
 
 /** Tandai item pesanan yang produknya tidak kena PPN, hanya bila PPN pesanan aktif. */
@@ -496,7 +496,7 @@ export default function BookingReceipt() {
     const paid1 = orderOnlyMode ? 0 : (booking.price || 0);
     const paid2 = orderOnlyMode ? 0 : (booking.dual_payment ? (booking.price_2 || 0) : 0);
     const totalBayar = paid1 + paid2 + (orderOnlyMode || combined ? orderExtraPaid : 0);
-    const payments: { label: string; method: string; amount: number; ref?: string | null }[] = [];
+    const payments: { label: string; method: string; amount: number; ref?: string | null | undefined }[] = [];
     if (booking.payment_method) {
       payments.push({ label: "Pembayaran 1:", method: booking.payment_method, amount: paid1, ref: booking.reference_no });
     }

@@ -2,9 +2,9 @@ import { LucideIcon, Lock } from "lucide-react";
 
 interface FeatureInactiveNoticeProps {
   featureName: string;
-  icon?: LucideIcon;
-  price?: string | null;
-  description?: string | null;
+  icon?: LucideIcon | undefined;
+  price?: string | null | undefined;
+  description?: string | null | undefined;
 }
 
 export default function FeatureInactiveNotice({ 

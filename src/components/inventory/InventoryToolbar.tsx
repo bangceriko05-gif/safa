@@ -42,17 +42,17 @@ interface InventoryToolbarProps {
   title: string;
   count: number;
   countLabel: string;
-  dateRange?: DateRange;
+  dateRange?: DateRange | undefined;
   onDateRangeChange: (range: DateRange | undefined) => void;
   pageSize: number;
   onPageSizeChange: (size: number) => void;
   search: string;
   onSearchChange: (s: string) => void;
-  searchPlaceholder?: string;
-  onExport?: () => void;
-  onImport?: () => void;
-  onAdd?: () => void;
-  addLabel?: string;
+  searchPlaceholder?: string | undefined;
+  onExport?: (() => void) | undefined;
+  onImport?: (() => void) | undefined;
+  onAdd?: (() => void) | undefined;
+  addLabel?: string | undefined;
 }
 
 type PresetKey =

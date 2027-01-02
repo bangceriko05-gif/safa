@@ -44,7 +44,7 @@ export default function WebsiteManagement({ section }: { section: "storefront" |
   const [query, setQuery] = useState("");
   const [copied, setCopied] = useState(false);
 
-  const storeSlug = (currentStore as { slug?: string } | null)?.slug;
+  const storeSlug = (currentStore as { slug?: string | undefined } | null)?.slug;
   const shopUrl = useMemo(() => {
     if (!storeSlug) return null;
     return `https://www.anka.management/shop/${storeSlug}`;

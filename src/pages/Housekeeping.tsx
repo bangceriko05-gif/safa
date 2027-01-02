@@ -31,7 +31,7 @@ import { DEFAULT_HOUSEKEEPING_SOUND_PREFERENCES } from '@/utils/housekeepingNoti
 
 const timeLabel = (value: string) => new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(value));
 
-export default function Housekeeping({ viewedProfile, onBack }: { viewedProfile?: ViewedUserProfile; onBack?: () => void } = {}) {
+export default function Housekeeping({ viewedProfile, onBack }: { viewedProfile?: ViewedUserProfile | undefined; onBack?: (() => void) | undefined } = {}) {
   const navigate = useNavigate();
   const { currentStore, userStores, setCurrentStore, isLoading, isStoreInactive } = useStore();
   const queryClient = useQueryClient();
@@ -46,7 +46,7 @@ export default function Housekeeping({ viewedProfile, onBack }: { viewedProfile?
   const [search, setSearch] = useState('');
   const [today, setToday] = useState(jakartaDate());
   const [busy, setBusy] = useState<string | null>(null);
-  const [confirm, setConfirm] = useState<{ id: string; name: string; approve?: boolean; reject?: boolean; readOnly?: boolean } | null>(null);
+  const [confirm, setConfirm] = useState<{ id: string; name: string; approve?: boolean | undefined; reject?: boolean | undefined; readOnly?: boolean | undefined } | null>(null);
   const [selectedCriteriaIds, setSelectedCriteriaIds] = useState<string[]>([]);
   const [takeoverWarning, setTakeoverWarning] = useState(false);
   const [showProfile, setShowProfile] = useState(Boolean(viewedProfile));

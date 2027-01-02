@@ -46,7 +46,7 @@ import { id as idLocale } from "date-fns/locale";
 interface Deposit {
   id: string;
   room_id: string;
-  room_name?: string;
+  room_name?: string | undefined;
   deposit_type: "uang" | "identitas";
   amount: number | null;
   identity_type: string | null;
@@ -55,14 +55,14 @@ interface Deposit {
   photo_url: string | null;
   status: "active" | "returned";
   created_at: string;
-  created_by_name?: string;
-  returned_at?: string;
-  returned_by_name?: string;
+  created_by_name?: string | undefined;
+  returned_at?: string | undefined;
+  returned_by_name?: string | undefined;
 }
 
 interface DepositManagementProps {
-  refreshTrigger?: number;
-  onAddDeposit?: () => void;
+  refreshTrigger?: number | undefined;
+  onAddDeposit?: (() => void) | undefined;
 }
 
 export default function DepositManagement({ refreshTrigger, onAddDeposit }: DepositManagementProps) {

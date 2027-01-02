@@ -19,7 +19,7 @@ interface StoreData {
   location: string | null;
   is_active: boolean;
   image_url: string | null;
-  subscription_end_date?: string | null;
+  subscription_end_date?: string | null | undefined;
 }
 
 export default function SelectStore() {
@@ -117,7 +117,7 @@ export default function SelectStore() {
 
       // Auto-select if only one active store and no inactive
       if (activeStores.length === 1 && inactiveStoresList.length === 0) {
-        handleSelectStore(activeStores[0], isSuperAdmin);
+        handleSelectStore(activeStores[0]!, isSuperAdmin);
       } else if (activeStores.length === 0 && inactiveStoresList.length === 0) {
         toast.error("Anda tidak memiliki akses ke cabang manapun");
         await supabase.auth.signOut();

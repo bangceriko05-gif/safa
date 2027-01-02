@@ -70,21 +70,21 @@ interface BookingModalProps {
   selectedSlot: { roomId: string; time: string } | null;
   editingBooking: any;
   userId: string;
-  fullscreen?: boolean;
+  fullscreen?: boolean | undefined;
 }
 
 interface Room {
   id: string;
   name: string;
   status: string;
-  dynamic_variant_price?: boolean;
+  dynamic_variant_price?: boolean | undefined;
 }
 
 interface Customer {
   id: string;
   name: string;
   phone: string;
-  customer_type?: string | null;
+  customer_type?: string | null | undefined;
 }
 
 interface RoomVariant {
@@ -93,10 +93,10 @@ interface RoomVariant {
   variant_name: string;
   duration: number;
   price: number;
-  visibility_type?: string | null;
-  visible_days?: number[] | null;
-  booking_duration_type?: string | null;
-  booking_duration_value?: number | null;
+  visibility_type?: string | null | undefined;
+  visible_days?: number[] | null | undefined;
+  booking_duration_type?: string | null | undefined;
+  booking_duration_value?: number | null | undefined;
 }
 
 interface Product {
@@ -111,7 +111,7 @@ interface SelectedProduct {
   price: number;
   quantity: number;
   subtotal: number;
-  unit_cost?: number | null;
+  unit_cost?: number | null | undefined;
 }
 
 interface AdditionalRoomBooking {
@@ -343,7 +343,7 @@ export default function BookingModal({
     if (!scheduleCfg) return null;
     const toMin = (t: string) => {
       const [h, m] = t.split(":").map(Number);
-      return h * 60 + (m || 0);
+      return h! * 60 + (m || 0);
     };
     const fromMin = (m: number) => {
       const v = ((m % 1440) + 1440) % 1440;
@@ -581,7 +581,7 @@ export default function BookingModal({
       const formatTime = (time: string) => {
         if (!time) return "";
         const parts = time.split(":");
-        return `${parts[0].padStart(2, "0")}:${parts[1].padStart(2, "0")}`;
+        return `${parts[0]!.padStart(2, "0")}:${parts[1]!.padStart(2, "0")}`;
       };
 
       // The transaction list used to send a partial row without variant/payment
@@ -1017,7 +1017,7 @@ export default function BookingModal({
       // Calculate end time based on start time and duration (for non-PMS mode)
       if (formData.start_time && !isPMSMode) {
         const [startHour, startMinute] = formData.start_time.split(":").map(Number);
-        const totalMinutes = startHour * 60 + startMinute + selectedVariant.duration * 60;
+        const totalMinutes = startHour! * 60 + startMinute! + selectedVariant.duration * 60;
         const endHour = Math.floor(totalMinutes / 60) % 24;
         const endMinute = totalMinutes % 60;
         const endTime = `${String(endHour).padStart(2, "0")}:${String(endMinute).padStart(2, "0")}`;
@@ -1219,7 +1219,7 @@ export default function BookingModal({
     let position = 0;
     let digitCount = 0;
     while (position < formatted.length && digitCount < digitsBeforeCaret) {
-      if (/\d/.test(formatted[position])) digitCount += 1;
+      if (/\d/.test(formatted[position]!)) digitCount += 1;
       position += 1;
     }
     priceCaretRef.current = { input, position };
@@ -1257,9 +1257,9 @@ export default function BookingModal({
     const existingIndex = selectedProducts.findIndex(p => p.product_id === productId);
     if (existingIndex >= 0) {
       const updated = [...selectedProducts];
-      updated[existingIndex].quantity = qty;
-      updated[existingIndex].price = price;
-      updated[existingIndex].subtotal = price * qty;
+      updated[existingIndex]!.quantity = qty;
+      updated[existingIndex]!.price = price;
+      updated[existingIndex]!.subtotal = price * qty;
       setSelectedProducts(updated);
     } else {
       setSelectedProducts([...selectedProducts, {
@@ -1380,8 +1380,8 @@ export default function BookingModal({
 
   const calculateDuration = (start: string, end: string) => {
     if (!start || !end) return 0;
-    let startHour = parseInt(start.split(":")[0]);
-    let endHour = parseInt(end.split(":")[0]);
+    let startHour = parseInt(start.split(":")[0]!);
+    let endHour = parseInt(end.split(":")[0]!);
     const startMinute = parseInt(start.split(":")[1] || "0");
     const endMinute = parseInt(end.split(":")[1] || "0");
     
@@ -1628,10 +1628,10 @@ export default function BookingModal({
           if (checkError) throw checkError;
 
           const hasOverlap = existingBookings?.some((booking) => {
-            let existingStart = parseInt(booking.start_time.split(":")[0]);
-            let existingEnd = parseInt(booking.end_time.split(":")[0]);
-            let newStart = parseInt(formData.start_time.split(":")[0]);
-            let newEnd = parseInt(formData.end_time.split(":")[0]);
+            let existingStart = parseInt(booking.start_time.split(":")[0]!);
+            let existingEnd = parseInt(booking.end_time.split(":")[0]!);
+            let newStart = parseInt(formData.start_time.split(":")[0]!);
+            let newEnd = parseInt(formData.end_time.split(":")[0]!);
 
             // Handle overnight bookings - convert hours after midnight to 24+ format
             // If end time is 00:00-08:00, treat it as next day (24-32)
@@ -1660,10 +1660,10 @@ export default function BookingModal({
 
           if (hasOverlap) {
             const conflictRoom = rooms.find((room) => room.id === existingBookings?.find((booking) => {
-              let existingStart = parseInt(booking.start_time.split(":")[0]);
-              let existingEnd = parseInt(booking.end_time.split(":")[0]);
-              let newStart = parseInt(formData.start_time.split(":")[0]);
-              let newEnd = parseInt(formData.end_time.split(":")[0]);
+              let existingStart = parseInt(booking.start_time.split(":")[0]!);
+              let existingEnd = parseInt(booking.end_time.split(":")[0]!);
+              let newStart = parseInt(formData.start_time.split(":")[0]!);
+              let newEnd = parseInt(formData.end_time.split(":")[0]!);
               if (existingEnd < 9 && existingStart >= 9) existingEnd += 24;
               if (newEnd < 9 && newStart >= 9) newEnd += 24;
               if (newStart < 9) newStart += 24;
@@ -2374,7 +2374,7 @@ export default function BookingModal({
                     });
                   } else if ((e.key === "Enter" || e.key === "Tab") && nameSuggestionIndex >= 0) {
                     e.preventDefault();
-                    selectCustomer(filteredCustomersByName[nameSuggestionIndex]);
+                    selectCustomer(filteredCustomersByName[nameSuggestionIndex]!);
                     setNameSuggestionIndex(-1);
                   } else if (e.key === "Escape") {
                     setShowNameSuggestions(false);
@@ -2431,7 +2431,7 @@ export default function BookingModal({
                     });
                   } else if ((e.key === "Enter" || e.key === "Tab") && phoneSuggestionIndex >= 0) {
                     e.preventDefault();
-                    selectCustomer(filteredCustomersByPhone[phoneSuggestionIndex]);
+                    selectCustomer(filteredCustomersByPhone[phoneSuggestionIndex]!);
                     setPhoneSuggestionIndex(-1);
                   } else if (e.key === "Escape") {
                     setShowPhoneSuggestions(false);
@@ -2526,7 +2526,7 @@ export default function BookingModal({
                 <Label>Semua Kamar (satu BID)</Label>
                 <Button type="button" variant="outline" size="sm" className="gap-1" onClick={() => {
                   const base = groupRooms.find(room => room.id === editingBooking.id) || groupRooms[0];
-                  setGroupRooms(previous => [...previous, { ...base, id: crypto.randomUUID(), room_id: "", variant_id: null, variant_price_override: null, room_variants: null, booking_duration_type: null, booking_duration_value: null, status: "BO", price: 0, price_2: null, dual_payment: false, payment_method: null, payment_method_2: null, reference_no: "-", reference_no_2: null, payment_proof_url: null, payment_proof_url_2: null, discount_value: 0 }]);
+                  setGroupRooms(previous => [...previous, { ...base, id: crypto.randomUUID(), room_id: "", variant_id: null, variant_price_override: null, room_variants: null, booking_duration_type: null, booking_duration_value: null, status: "BO", price: 0, price_2: null, dual_payment: false, payment_method: null, payment_method_2: null, reference_no: "-", reference_no_2: null, payment_proof_url: null, payment_proof_url_2: null, discount_value: 0 }]!);
                 }}><Plus className="h-4 w-4" /> Tambah Kamar</Button>
               </div>
               {activeGroupRooms().map((room, index) => {

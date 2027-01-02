@@ -17,7 +17,7 @@ interface Props {
   /** Kode channel DOKU yang diaktifkan outlet pada Pengaturan DOKU. */
   dokuChannels: string[];
   children: ReactNode;
-  checkout?: ReactNode;
+  checkout?: ReactNode | undefined;
 }
 
 export default function PosPaymentPanel({ total, attendant, methods, selected, onSelect, onBack, onSave, saving, dokuChannels, children, checkout }: Props) {

@@ -14,10 +14,10 @@ interface MatrixSubCategory {
 
 export interface MatrixCategory {
   label: string;
-  subCategories?: MatrixSubCategory[];
-  items?: MatrixItem[];
+  subCategories?: MatrixSubCategory[] | undefined;
+  items?: MatrixItem[] | undefined;
   // standalone permissions that don't fit the matrix (shown as simple checkboxes)
-  standalone?: { label: string; permissionName: string }[];
+  standalone?: { label: string; permissionName: string }[] | undefined;
 }
 
 const legacyMatrix: MatrixCategory[] = [

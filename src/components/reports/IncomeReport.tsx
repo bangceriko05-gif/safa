@@ -33,7 +33,7 @@ interface IncomeRow {
 }
 
 interface IncomeReportProps {
-  processStatusFilter?: "active" | "batal";
+  processStatusFilter?: "active" | "batal" | undefined;
 }
 
 export default function IncomeReport({ processStatusFilter = "active" }: IncomeReportProps) {

@@ -49,7 +49,7 @@ interface Store {
   subscription_end_date: string | null;
   subscription_price: number | null;
   room_limit: number;
-  qr_logo_mode?: string | null;
+  qr_logo_mode?: string | null | undefined;
 }
 
 interface StoreStats {

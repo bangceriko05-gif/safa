@@ -110,8 +110,8 @@ export default function PurchaseReport() {
             total_revenue: 0,
           };
         }
-        productAggregates[t.product_id].total_quantity += t.quantity;
-        productAggregates[t.product_id].total_revenue += t.subtotal;
+        productAggregates[t.product_id]!.total_quantity += t.quantity;
+        productAggregates[t.product_id]!.total_revenue += t.subtotal;
       });
 
       const sortedProducts = Object.values(productAggregates).sort((a, b) => b.total_revenue - a.total_revenue);

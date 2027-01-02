@@ -60,12 +60,12 @@ interface Product {
   name: string;
   price: number;
   stock_qty: number;
-  purchase_price?: number;
-  material_name?: string | null;
+  purchase_price?: number | undefined;
+  material_name?: string | null | undefined;
 }
 
 interface Item {
-  id?: string;
+  id?: string | undefined;
   product_id: string;
   product_name: string;
   quantity: number;
@@ -78,7 +78,7 @@ interface UnitConv {
   from_unit: string;
   to_unit: string;
   factor: number;
-  price_per_from?: number;
+  price_per_from?: number | undefined;
 }
 
 interface PendingUnitChoice {
@@ -93,7 +93,7 @@ interface HistoryEvent {
   userName: string;
   userEmail: string;
   timestamp: string;
-  reason?: string | null;
+  reason?: string | null | undefined;
 }
 
 const formatCurrency = (n: number) =>
@@ -595,11 +595,11 @@ export default function StockOutForm({ stockOutId, onBack }: Props) {
     if (needConfirm.length > 0) {
       setUnitQueue(needConfirm);
       const first = needConfirm[0];
-      const convs = productConvs[first.product.id] || [];
+      const convs = productConvs[first!.product.id] || [];
       // Default ke konversi pertama (satuan terbesar)
       const def = [...convs].sort((a, b) => b.factor - a.factor)[0];
       setUnitChoiceKey(def ? def.id : "base");
-      setUnitChoiceQty(first.qty || 1);
+      setUnitChoiceQty(first!.qty || 1);
       setUnitConfirmOpen(true);
     }
   };
@@ -611,7 +611,7 @@ export default function StockOutForm({ stockOutId, onBack }: Props) {
       return;
     }
     const current = unitQueue[0];
-    const convs = productConvs[current.product.id] || [];
+    const convs = productConvs[current!.product.id] || [];
     const chosen = convs.find((c) => c.id === unitChoiceKey);
     // Semantik baru:
     // - Jika satuan dipilih (mis. "kg"): qty diinput dalam satuan dasar/sesudah konversi (mis. "gram"). factor = 1.
@@ -639,7 +639,7 @@ export default function StockOutForm({ stockOutId, onBack }: Props) {
       ? Number(chosen.price_per_from) || 0
       : Number(firstConv?.price_per_from) || 0;
     const effectivePrice =
-      current.price > 0 ? current.price : convPriceFrom;
+      current!.price > 0 ? current!.price : convPriceFrom;
     const unitPricePerBase =
       priceDivisor > 0 ? effectivePrice / priceDivisor : effectivePrice;
 
@@ -648,10 +648,10 @@ export default function StockOutForm({ stockOutId, onBack }: Props) {
       acc[it.product_id] = (acc[it.product_id] || 0) + it.quantity;
       return acc;
     }, {});
-    const remain = getBaseStock(current.product) - (usedByProduct[current.product.id] || 0);
+    const remain = getBaseStock(current!.product) - (usedByProduct[current!.product.id] || 0);
     if (remain < baseQty) {
       toast.error(
-        `Stok ${current.product.name} tidak cukup (sisa ${remain}${baseUnit ? " " + baseUnit : ""})`,
+        `Stok ${current!.product.name} tidak cukup (sisa ${remain}${baseUnit ? " " + baseUnit : ""})`,
       );
       return;
     }
@@ -664,8 +664,8 @@ export default function StockOutForm({ stockOutId, onBack }: Props) {
     setItems((prev) => [
       ...prev,
       {
-        product_id: current.product.id,
-        product_name: current.product.name + suffix,
+        product_id: current!.product.id,
+        product_name: current!.product.name + suffix,
         quantity: baseQty,
         unit_price: unitPricePerBase,
         subtotal: baseQty * unitPricePerBase,
@@ -679,10 +679,10 @@ export default function StockOutForm({ stockOutId, onBack }: Props) {
       setUnitConfirmOpen(false);
     } else {
       const next = rest[0];
-      const nextConvs = productConvs[next.product.id] || [];
+      const nextConvs = productConvs[next!.product.id] || [];
       const def = [...nextConvs].sort((a, b) => b.factor - a.factor)[0];
       setUnitChoiceKey(def ? def.id : "base");
-      setUnitChoiceQty(next.qty || 1);
+      setUnitChoiceQty(next!.qty || 1);
     }
   };
 
@@ -1125,7 +1125,7 @@ export default function StockOutForm({ stockOutId, onBack }: Props) {
                                   className="h-8 w-8 bg-green-500 hover:bg-green-600 text-white"
                                   onClick={() => {
                                     const next = [...items];
-                                    next[i] = {
+                                    next[i]! = {
                                       ...next[i],
                                       unit_price: editPrice,
                                       quantity: editQty,
@@ -1254,7 +1254,7 @@ export default function StockOutForm({ stockOutId, onBack }: Props) {
           </DialogHeader>
           {unitQueue.length > 0 && (() => {
             const current = unitQueue[0];
-            const convs = productConvs[current.product.id] || [];
+            const convs = productConvs[current!.product.id] || [];
             return (
               <div className="space-y-4">
                 <div className="flex items-center justify-between gap-3">
@@ -1263,12 +1263,12 @@ export default function StockOutForm({ stockOutId, onBack }: Props) {
                       <Package className="h-5 w-5 text-muted-foreground" />
                     </div>
                     <div>
-                      <p className="font-semibold">{current.product.name}</p>
+                      <p className="font-semibold">{current!.product.name}</p>
                       {(() => {
-                        const chosen = (productConvs[current.product.id] || []).find(
+                        const chosen = (productConvs[current!.product.id] || []).find(
                           (c) => c.id === unitChoiceKey,
                         );
-                        const base = getBaseStock(current.product);
+                        const base = getBaseStock(current!.product);
                         if (chosen) {
                           const inUnit = base / chosen.factor;
                           return (

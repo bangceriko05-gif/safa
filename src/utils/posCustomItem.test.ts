@@ -21,5 +21,5 @@ test("custom items retain their individual names and prices when a draft is resu
   const storage = { getItem: (key: string) => values.get(key) ?? null, setItem: (key: string, value: string) => { values.set(key, value); } };
   const items = [createPosCustomItem("Item A", 25000), createPosCustomItem("Item B", 10000)];
   savePosOrderDraft(storage, "outlet", "cashier", { id: "pos-draft:custom", store_id: "outlet", created_at: "2026-11-18", items });
-  expect(readPosOrderDrafts(storage, "outlet", "cashier")[0]["items"]).toEqual(items);
+  expect(readPosOrderDrafts(storage, "outlet", "cashier")[0]!["items"]).toEqual(items);
 });

@@ -39,9 +39,9 @@ interface Txn {
   date: string;
   amount: number;
   source: "booking" | "pos";
-  bid?: string | null;
-  status?: string | null;
-  id?: string;
+  bid?: string | null | undefined;
+  status?: string | null | undefined;
+  id?: string | undefined;
 }
 
 type Segment = "vip" | "loyal" | "baru" | "tidak_aktif";
@@ -95,7 +95,7 @@ export default function CRMDashboard({
   initialCustomerId,
   initialCustomerPhone,
   initialCustomerName,
-}: { initialCustomerId?: string; initialCustomerPhone?: string; initialCustomerName?: string } = {}) {
+}: { initialCustomerId?: string | undefined; initialCustomerPhone?: string | undefined; initialCustomerName?: string | undefined } = {}) {
   const { currentStore } = useStore();
   const [loading, setLoading] = useState(true);
   const [customers, setCustomers] = useState<CustomerRow[]>([]);
@@ -139,7 +139,7 @@ export default function CRMDashboard({
     setEditingTpl(null);
     toast.success("Isi pesan berhasil disimpan");
   };
-  const applyTpl = (key: TemplateKey, c: { name: string; lastVisit?: string | null; totalSpend?: number; birth_date?: string | null }) =>
+  const applyTpl = (key: TemplateKey, c: { name: string; lastVisit?: string | null | undefined; totalSpend?: number | undefined; birth_date?: string | null | undefined }) =>
     (templates[key] || DEFAULT_TEMPLATES[key])
       .replace(/\{nama\}/g, c.name || "")
       .replace(/\{toko\}/g, currentStore?.name || "")

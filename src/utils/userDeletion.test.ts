@@ -37,7 +37,7 @@ describe('Single-outlet deletion authorization', () => {
   });
 });
 
-function fakeClient(options: { scope?: string; authError?: unknown; profileRemains?: boolean; rpcError?: unknown } = {}) {
+function fakeClient(options: { scope?: string | undefined; authError?: unknown; profileRemains?: boolean | undefined; rpcError?: unknown } = {}) {
   const rpcCalls: unknown[][] = [];
   const authCalls: unknown[][] = [];
   const client = {

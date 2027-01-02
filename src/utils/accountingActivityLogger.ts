@@ -5,9 +5,9 @@ export type AccountingActionType = 'created' | 'updated' | 'deleted' | 'converte
 interface LogAccountingActivityParams {
   actionType: AccountingActionType;
   entityType: string;
-  entityId?: string;
+  entityId?: string | undefined;
   description: string;
-  storeId?: string;
+  storeId?: string | undefined;
 }
 
 export async function logAccountingActivity({

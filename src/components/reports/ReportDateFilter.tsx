@@ -15,7 +15,7 @@ export type ReportTimeRange = "today" | "yesterday" | "thisMonth" | "lastMonth" 
 interface ReportDateFilterProps {
   timeRange: ReportTimeRange;
   onTimeRangeChange: (range: ReportTimeRange) => void;
-  customDateRange?: DateRange;
+  customDateRange?: DateRange | undefined;
   onCustomDateRangeChange: (range: DateRange | undefined) => void;
 }
 

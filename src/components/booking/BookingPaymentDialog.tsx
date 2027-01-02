@@ -32,9 +32,9 @@ export default function BookingPaymentDialog({ open, onOpenChange, bookingId, in
   onOpenChange: (open: boolean) => void;
   bookingId: string;
   /** Tagihan yang sudah tampil di detail booking dipakai langsung agar formulir tidak menunggu. */
-  initialBilling?: Billing | null;
+  initialBilling?: Billing | null | undefined;
   onPaid: () => void | Promise<void>;
-  onComplete?: () => void;
+  onComplete?: (() => void) | undefined;
 }) {
   const { currentStore } = useStore();
   const { hasPermission } = usePermissions(open);
@@ -187,9 +187,9 @@ export default function BookingPaymentDialog({ open, onOpenChange, bookingId, in
       await handleHutangOnEdit({
         previousPaymentMethod: (second ? owner.payment_method_2 : owner.payment_method) || null,
         newPaymentMethod: method, amount: second ? payment.price_2 || 0 : payment.price,
-        supplierName: (owner as typeof owner & { customer_name?: string }).customer_name || "Pelanggan",
+        supplierName: (owner as typeof owner & { customer_name?: string | undefined }).customer_name || "Pelanggan",
         description: "Pembayaran booking", storeId: currentStore.id, userId: user.id,
-        bid: (owner as typeof owner & { bid?: string }).bid || null,
+        bid: (owner as typeof owner & { bid?: string | undefined }).bid || null,
       });
       await logActivity({ actionType: "updated", entityType: "Booking", entityId: bookingId, storeId: currentStore.id,
         description: `Pembayaran ${currency(amount)} melalui ${method}; No. Reff: ${reference.trim() || "-"}; bukti: ${proof}; status ${confirmedSettled ? "LUNAS" : "BELUM LUNAS"}` });

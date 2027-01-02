@@ -37,10 +37,10 @@ interface Product {
   name: string;
   price: number;
   images?: any;
-  category_id?: string | null;
-  dynamic_price?: boolean;
-  tax_enabled?: boolean;
-  tax_mode?: string | null;
+  category_id?: string | null | undefined;
+  dynamic_price?: boolean | undefined;
+  tax_enabled?: boolean | undefined;
+  tax_mode?: string | null | undefined;
 }
 
 interface ProductVariant {
@@ -56,11 +56,11 @@ interface OrderItem {
   product_name: string;
   quantity: number;
   unit_price: number;
-  unit_cost?: number | null;
-  discount?: number;
-  discount_mode?: "rp" | "pct";
-  discount_value?: number;
-  notes?: string;
+  unit_cost?: number | null | undefined;
+  discount?: number | undefined;
+  discount_mode?: "rp" | "pct" | undefined;
+  discount_value?: number | undefined;
+  notes?: string | undefined;
 }
 
 interface AddOrderModalProps {
@@ -69,8 +69,8 @@ interface AddOrderModalProps {
   booking: any | null;
   order?: any | null;
   onSaved: () => void;
-  posMode?: boolean;
-  presetRoomId?: string | null;
+  posMode?: boolean | undefined;
+  presetRoomId?: string | null | undefined;
 }
 
 // Nomor BID diminta ke backend begitu item pertama masuk, supaya nomor yang
@@ -851,9 +851,9 @@ export default function AddOrderModal({ open, onOpenChange, booking, order, onSa
       const ix = prev.findIndex((i) => i.product_id === productId);
       // Baris tersimpan tidak digabung dengan penjualan baru: harga/HPP baru
       // harus membentuk snapshot sendiri dan tidak mengubah kuantitas lama.
-      if (ix >= 0 && prev[ix].unit_cost == null && Number(prev[ix].unit_price) === price && !(prev[ix].discount || 0) && !prev[ix].notes) {
+      if (ix >= 0 && prev[ix]!.unit_cost == null && Number(prev[ix]!.unit_price) === price && !(prev[ix]!.discount || 0) && !prev[ix]!.notes) {
         const next = [...prev];
-        next[ix] = { ...next[ix], quantity: next[ix].quantity + qty, ...disc, ...note };
+        next[ix]! = { ...next[ix], quantity: next[ix]!.quantity + qty, ...disc, ...note };
         return next;
       }
       return [...prev, { product_id: productId, product_name: name, quantity: qty, unit_price: price, ...disc, ...note }];
@@ -1528,7 +1528,7 @@ export default function AddOrderModal({ open, onOpenChange, booking, order, onSa
                         <div className="flex justify-between items-center gap-2 font-black pt-2 border-t text-lg text-black">
                           <span>Total</span>
                           <span className="min-w-0 truncate text-sm font-semibold text-muted-foreground">Dibuat oleh: {o.created_by_name || "-"}</span>
-                          {dokuTimers[o.id] && <PosDokuPaymentTimer since={dokuTimers[o.id].since} minutes={dokuTimers[o.id].minutes} />}
+                          {dokuTimers[o.id] && <PosDokuPaymentTimer since={dokuTimers[o.id]!.since} minutes={dokuTimers[o.id]!.minutes} />}
                           <span>{fmt(Number(o.total_amount) || 0)}</span>
                         </div>
                       </button>

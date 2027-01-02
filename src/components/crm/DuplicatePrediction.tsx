@@ -29,7 +29,7 @@ interface Props {
   open: boolean;
   onOpenChange: (o: boolean) => void;
   customers: DupCustomer[];
-  storeId?: string;
+  storeId?: string | undefined;
   onMerged: () => void;
 }
 
@@ -46,11 +46,11 @@ function similarity(a: string, b: string) {
   if (a === b) return 1;
   const la = a.length, lb = b.length;
   const dp = Array.from({ length: la + 1 }, (_, i) => [i, ...Array(lb).fill(0)]);
-  for (let j = 0; j <= lb; j++) dp[0][j] = j;
+  for (let j = 0; j <= lb; j++) dp[0]![j] = j;
   for (let i = 1; i <= la; i++)
     for (let j = 1; j <= lb; j++)
-      dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
-  return 1 - dp[la][lb] / Math.max(la, lb);
+      dp[i]![j] = Math.min(dp[i - 1]![j] + 1, dp[i]![j - 1] + 1, dp[i - 1]![j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return 1 - dp[la]![lb] / Math.max(la, lb);
 }
 
 function isSimilar(a: string, b: string) {
@@ -134,7 +134,7 @@ export default function DuplicatePrediction({ open, onOpenChange, customers, sto
     rest.forEach((c) => {
       const n = normName(c.name);
       if (!n) return;
-      (buckets[n[0]] ||= []).push(c);
+      (buckets[n[0]!] ||= []).push(c);
     });
     Object.values(buckets).forEach((list) => {
       const seen = new Set<string>();
@@ -304,7 +304,7 @@ export default function DuplicatePrediction({ open, onOpenChange, customers, sto
                                   type="button"
                                   className="text-sm font-medium text-primary hover:underline text-left"
                                   onClick={() => {
-                                    const target = m.id === primary.id ? (sorted[1] || primary) : primary;
+                                    const target = m.id === primary!.id ? (sorted[1] || primary) : primary;
                                     setMergeHistory(true);
                                     setDeleteSource(true);
                                     setMerge({ from: m, to: target });
@@ -320,14 +320,14 @@ export default function DuplicatePrediction({ open, onOpenChange, customers, sto
                               <div className="flex items-center gap-4 text-xs text-muted-foreground">
                                 <span className="flex items-center gap-1 tabular-nums"><Repeat className="h-3 w-3" />{st.txns} transaksi</span>
                                 <span className="tabular-nums font-medium text-foreground">{formatIDR(st.spend)}</span>
-                                {m.id === primary.id && (
+                                {m.id === primary!.id && (
                                   <Badge variant="outline" className="bg-emerald-500/10 text-emerald-700 border-emerald-500/30">Utama</Badge>
                                 )}
                                 <Button
                                   size="sm"
-                                  variant={m.id === primary.id ? "outline" : "default"}
+                                  variant={m.id === primary!.id ? "outline" : "default"}
                                   onClick={() => {
-                                    const target = m.id === primary.id ? (sorted[1] || primary) : primary;
+                                    const target = m.id === primary!.id ? (sorted[1] || primary) : primary;
                                     setMergeHistory(true);
                                     setDeleteSource(true);
                                     setMerge({ from: m, to: target });

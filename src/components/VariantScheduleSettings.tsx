@@ -34,7 +34,7 @@ interface RoomVariantExtended {
   visible_days: number[] | null;
   booking_duration_type: string | null;
   booking_duration_value: number | null;
-  room_name?: string;
+  room_name?: string | undefined;
 }
 
 interface UniqueVariant {

@@ -72,11 +72,11 @@ interface Product {
   name: string;
   price: number;
   stock_qty: number;
-  material_name?: string | null;
+  material_name?: string | null | undefined;
 }
 
 interface Item {
-  id?: string;
+  id?: string | undefined;
   product_id: string;
   product_name: string;
   system_stock: number;
@@ -92,7 +92,7 @@ interface HistoryEvent {
   userName: string;
   userEmail: string;
   timestamp: string;
-  reason?: string | null;
+  reason?: string | null | undefined;
 }
 
 const formatCurrency = (n: number) =>
@@ -608,12 +608,12 @@ export default function StockOpnameForm({ stockOpnameId, onBack }: Props) {
   const updateItemActual = (idx: number, actual: number) => {
     const next = [...items];
     const it = next[idx];
-    const diff = actual - it.system_stock;
-    next[idx] = {
+    const diff = actual - it!.system_stock;
+    next[idx]! = {
       ...it,
       actual_stock: actual,
       difference: diff,
-      value_difference: diff * it.unit_price,
+      value_difference: diff * it!.unit_price,
     };
     setItems(next);
   };

@@ -71,7 +71,7 @@ function formatPrice(value: number) {
 }
 
 export default function Shop() {
-  const { storeSlug } = useParams<{ storeSlug?: string }>();
+  const { storeSlug } = useParams<{ storeSlug?: string | undefined }>();
   const [searchParams] = useSearchParams();
   const roomName = searchParams.get("room")?.trim() || null;
   

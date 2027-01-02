@@ -18,8 +18,8 @@ const FEATURE_ICONS = [CalendarDays, DoorOpen, BarChart3, CreditCard, Users, Shi
 interface FeatureItem { title: string; description: string; }
 
 interface ElementStyle {
-  fontFamily?: string; fontSize?: string; color?: string;
-  offsetX?: number; offsetY?: number; scaleX?: number;
+  fontFamily?: string | undefined; fontSize?: string | undefined; color?: string | undefined;
+  offsetX?: number | undefined; offsetY?: number | undefined; scaleX?: number | undefined;
 }
 type ElementStyles = Record<string, ElementStyle>;
 

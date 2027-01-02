@@ -11,8 +11,8 @@ import { canShareBookingPayment, paymentWhatsAppLink } from "@/utils/paymentWhat
 import { functionErrorMessage } from "@/utils/userFacingError";
 
 export default function BookingPaymentWhatsAppIcon({ booking, disabled = false }: {
-  booking: { id: string; store_id?: string | null; booking_group_id?: string | null };
-  disabled?: boolean;
+  booking: { id: string; store_id?: string | null | undefined; booking_group_id?: string | null | undefined };
+  disabled?: boolean | undefined;
 }) {
   const { currentStore } = useStore();
   const [sharing, setSharing] = useState(false);

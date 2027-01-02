@@ -4,8 +4,8 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
 interface PasswordInputProps extends React.ComponentProps<"input"> {
-  revealLabel?: string;
-  hideLabel?: string;
+  revealLabel?: string | undefined;
+  hideLabel?: string | undefined;
 }
 
 const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputProps>(

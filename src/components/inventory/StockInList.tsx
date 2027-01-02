@@ -39,8 +39,8 @@ interface PreviewRow {
   qty: number;
   new_buy_price: number;
   status: "valid" | "error";
-  errorMessage?: string;
-  matchedProductId?: string;
+  errorMessage?: string | undefined;
+  matchedProductId?: string | undefined;
 }
 
 const formatCurrency = (n: number) =>
@@ -122,7 +122,7 @@ export default function StockInList() {
 
   useEffect(() => {
     if (currentStore && stockInCache[currentStore.id]) {
-      setRows(stockInCache[currentStore.id]);
+      setRows(stockInCache[currentStore.id]!);
       setLoading(false);
     }
     fetchData();

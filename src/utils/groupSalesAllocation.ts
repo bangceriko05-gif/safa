@@ -2,7 +2,7 @@ import { salesBookingPayments, salesBookingTotals } from "./salesBookingTotals";
 
 type GroupSalesBooking = Parameters<typeof salesBookingTotals>[0] & {
   id: string;
-  booking_group_id?: string | null;
+  booking_group_id?: string | null | undefined;
   variant_id: string | null;
   payment_method: string;
   payment_method_2: string;
@@ -52,8 +52,8 @@ export function allocateGroupSales<T extends GroupSalesBooking>(bookings: T[], p
     members.forEach((b, index) => {
       allocated.set(b.id, {
         ...b,
-        price: first[index] + slots[index].firstProduct,
-        price_2: second[index] + slots[index].secondProduct,
+        price: first[index]! + slots[index]!.firstProduct,
+        price_2: second[index]! + slots[index]!.secondProduct,
         dual_payment: secondTotal > 0 || b.dual_payment,
         payment_method: firstMethod || b.payment_method,
         payment_method_2: secondMethod || b.payment_method_2,

@@ -96,7 +96,7 @@ export default function StockOpnameList() {
 
   useEffect(() => {
     if (currentStore && opnameCache[currentStore.id]) {
-      setRows(opnameCache[currentStore.id]);
+      setRows(opnameCache[currentStore.id]!);
       setLoading(false);
     }
     fetchData();

@@ -21,14 +21,14 @@ const parseThousand = (s: string) => {
 };
 
 interface Variant {
-  id?: string;
+  id?: string | undefined;
   variant_name: string;
   sku: string;
   price: number;
   purchase_price: number;
   stock: number;
   is_active: boolean;
-  _new?: boolean;
+  _new?: boolean | undefined;
 }
 
 interface Props {
@@ -80,8 +80,8 @@ export default function ProductVariantsTab({ productId }: Props) {
 
   const removeRow = async (idx: number) => {
     const v = variants[idx];
-    if (v.id) {
-      const { error } = await supabase.from("product_variants").delete().eq("id", v.id);
+    if (v!.id) {
+      const { error } = await supabase.from("product_variants").delete().eq("id", v!.id);
       if (error) {
         toast.error(error.message);
         return;

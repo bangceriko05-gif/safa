@@ -422,8 +422,8 @@ export default function Booking() {
       // Calculate time in minutes for overlap detection
       const [sH, sM] = startTime.split(":").map(Number);
       const [eH, eM] = endTime.split(":").map(Number);
-      let requestStartMinutes = sH * 60 + (sM || 0);
-      let requestEndMinutes = eH * 60 + (eM || 0);
+      let requestStartMinutes = sH! * 60 + (sM || 0);
+      let requestEndMinutes = eH! * 60 + (eM || 0);
       
       // Handle overnight
       if (requestEndMinutes <= requestStartMinutes) {
@@ -461,8 +461,8 @@ export default function Booking() {
           for (const booking of roomBookings) {
             const [bStartHour, bStartMin] = booking.start_time.split(":").map(Number);
             const [bEndHour, bEndMin] = booking.end_time.split(":").map(Number);
-            let bookingStartMinutes = bStartHour * 60 + (bStartMin || 0);
-            let bookingEndMinutes = bEndHour * 60 + (bEndMin || 0);
+            let bookingStartMinutes = bStartHour! * 60 + (bStartMin || 0);
+            let bookingEndMinutes = bEndHour! * 60 + (bEndMin || 0);
             
             // Handle overnight bookings
             if (bookingEndMinutes <= bookingStartMinutes) {
@@ -529,7 +529,7 @@ export default function Booking() {
       const [bookingEndHour] = booking.end_time.split(":").map(Number);
       
       // Check for overlap: NOT (new_end <= existing_start OR new_start >= existing_end)
-      const hasOverlap = !(endHour <= bookingStartHour || startHour >= bookingEndHour);
+      const hasOverlap = !(endHour! <= bookingStartHour! || startHour! >= bookingEndHour!);
       if (hasOverlap) return false;
     }
     
@@ -540,8 +540,8 @@ export default function Booking() {
     if (!startTime || !endTime) return 0;
     const [startHour, startMin] = startTime.split(":").map(Number);
     const [endHour, endMin] = endTime.split(":").map(Number);
-    let startMinutes = startHour * 60 + (startMin || 0);
-    let endMinutes = endHour * 60 + (endMin || 0);
+    let startMinutes = startHour! * 60 + (startMin || 0);
+    let endMinutes = endHour! * 60 + (endMin || 0);
     
     // Handle overnight booking (e.g., 23:00 to 01:00)
     if (endMinutes <= startMinutes) {
@@ -808,7 +808,7 @@ export default function Booking() {
     const options: string[] = [];
     if (!startTime) return options;
     
-    const startHour = parseInt(startTime.split(":")[0], 10);
+    const startHour = parseInt(startTime.split(":")[0]!, 10);
     const minHours = getMinHours();
     const minEndHour = startHour + minHours;
     
@@ -840,7 +840,7 @@ export default function Booking() {
   const handleStartTimeChange = (value: string) => {
     setStartTime(value);
     
-    const startHour = parseInt(value.split(":")[0], 10);
+    const startHour = parseInt(value.split(":")[0]!, 10);
     const minHours = getMinHours();
     let minEndHour = startHour + minHours;
     

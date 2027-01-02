@@ -15,10 +15,10 @@ describe('laporan kinerja per kriteria', () => {
       row('budi', '201', [mur], 0.5),
     ]);
     const abi = result.employees[0];
-    expect(abi.user_name).toBe('abi');
-    expect(abi.rooms_cleaned).toBe(2);
-    expect(abi.total_points).toBe(1.5);
-    expect(abi.criteria).toEqual([
+    expect(abi!.user_name).toBe('abi');
+    expect(abi!.rooms_cleaned).toBe(2);
+    expect(abi!.total_points).toBe(1.5);
+    expect(abi!.criteria).toEqual([
       { name: 'Kamar mandi', count: 2, points: 1 },
       { name: 'Make up room', count: 1, points: 0.5 },
     ]);
@@ -36,10 +36,10 @@ describe('laporan kinerja per kriteria', () => {
       row('abi', '103', [], 0),
     ]);
     const abi = result.employees[0];
-    expect(abi.rooms_cleaned).toBe(2);
-    expect(abi.total_points).toBe(1.5);
-    expect(abi.criteria.reduce((sum, item) => sum + item.points, 0)).toBe(1.5);
-    expect(abi.criteria.at(-1)).toEqual({ name: UNCATEGORIZED_CRITERION, count: 1, points: 1 });
+    expect(abi!.rooms_cleaned).toBe(2);
+    expect(abi!.total_points).toBe(1.5);
+    expect(abi!.criteria.reduce((sum, item) => sum + item.points, 0)).toBe(1.5);
+    expect(abi!.criteria.at(-1)).toEqual({ name: UNCATEGORIZED_CRITERION, count: 1, points: 1 });
   });
 
   it('kamar tanpa nilai tidak menambah poin', () => {

@@ -226,7 +226,7 @@ export default function ProfitLoss() {
 
   const toggle = (k: string) => setOpenSections((o) => ({ ...o, [k]: !o[k] }));
 
-  const Row = ({ label, value, indent = true }: { label: string; value: number; indent?: boolean }) => (
+  const Row = ({ label, value, indent = true }: { label: string; value: number; indent?: boolean | undefined }) => (
     <div className={cn("grid grid-cols-[1fr_auto] items-center px-4 py-2 border-b text-sm", indent && "pl-8")}>
       <span className="text-muted-foreground">{label}</span>
       <span className="tabular-nums text-right min-w-[140px]">{fmt(value)}</span>
@@ -235,7 +235,7 @@ export default function ProfitLoss() {
 
   const SectionHeader = ({
     id, label, total, collapsible = true,
-  }: { id: string; label: string; total: number; collapsible?: boolean }) => (
+  }: { id: string; label: string; total: number; collapsible?: boolean | undefined }) => (
     <button
       type="button"
       onClick={() => collapsible && toggle(id)}

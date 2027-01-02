@@ -10,7 +10,7 @@ export interface DokuTransaction {
   environment: string;
   created_at: string;
   paid_at: string | null;
-  transaction_at?: string | null;
+  transaction_at?: string | null | undefined;
 }
 
 export function dokuDashboardTime(row: Pick<DokuTransaction, "transaction_at" | "paid_at" | "created_at">) {

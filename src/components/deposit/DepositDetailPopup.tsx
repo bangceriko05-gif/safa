@@ -54,7 +54,7 @@ interface DepositDetailPopupProps {
   roomId: string | null;
   roomName: string;
   onClose: () => void;
-  onSuccess?: () => void;
+  onSuccess?: (() => void) | undefined;
 }
 
 export default function DepositDetailPopup({

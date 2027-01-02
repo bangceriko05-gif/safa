@@ -15,8 +15,8 @@ export interface DokuCheckoutState {
   invoiceNumber: string | null;
   amount: number | null;
   /** Batas waktu bayar (menit) sesuai pengaturan metode pembayaran outlet. */
-  dueMinutes?: number | null;
-  createdAt?: string | null;
+  dueMinutes?: number | null | undefined;
+  createdAt?: string | null | undefined;
 }
 
 interface Props {
@@ -25,11 +25,11 @@ interface Props {
   saving: boolean;
   onRetry: () => void;
   onRenew: () => void;
-  booking?: boolean;
-  whatsappCustomer?: PaymentWhatsAppCustomer;
+  booking?: boolean | undefined;
+  whatsappCustomer?: PaymentWhatsAppCustomer | undefined;
   /** Tampilkan QR saja: tanpa ringkasan pesanan dan tombol tambahan. */
-  qrOnly?: boolean;
-  onReceived?: (receipt: { invoiceNumber: string; amount: number; fullyPaid: boolean }) => Promise<void>;
+  qrOnly?: boolean | undefined;
+  onReceived?: ((receipt: { invoiceNumber: string; amount: number; fullyPaid: boolean }) => Promise<void>) | undefined;
 }
 
 export default function DokuCheckoutPanel({ checkout, saving, onRetry, onRenew, qrOnly = false, onReceived, whatsappCustomer }: Props) {

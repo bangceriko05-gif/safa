@@ -7,19 +7,19 @@ export interface HousekeepingStatus {
   updated_by: string | null;
   cleaning_started_at: string | null;
   cleaning_started_by: string | null;
-  cleaning_submitted_at?: string | null;
-  cleaning_submitted_by?: string | null;
-  cleaning_confirmed_at?: string | null;
-  cleaning_confirmed_by?: string | null;
-  cleaning_confirmed_name?: string | null;
-  cleaning_ready_requested?: boolean;
+  cleaning_submitted_at?: string | null | undefined;
+  cleaning_submitted_by?: string | null | undefined;
+  cleaning_confirmed_at?: string | null | undefined;
+  cleaning_confirmed_by?: string | null | undefined;
+  cleaning_confirmed_name?: string | null | undefined;
+  cleaning_ready_requested?: boolean | undefined;
   cleaning_criteria?: unknown;
   cleaning_work_items?: unknown;
   cleaning_required_criteria?: unknown;
   cleaning_rework_criteria?: unknown;
-  cleaning_rejected_at?: string | null;
-  cleaning_rejected_by?: string | null;
-  cleaning_rejected_name?: string | null;
+  cleaning_rejected_at?: string | null | undefined;
+  cleaning_rejected_by?: string | null | undefined;
+  cleaning_rejected_name?: string | null | undefined;
 }
 
 export type CleaningStage = 'dirty' | 'process' | 'confirmation' | 'done';

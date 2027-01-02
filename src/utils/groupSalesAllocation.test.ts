@@ -17,8 +17,8 @@ test("four-room BID Rp582.120 reports cost and payment Rp145.530 for every room"
   expect(totals.map(t => t.paid)).toEqual([145530, 145530, 145530, 145530]);
   expect(totals.reduce((sum, t) => sum + t.gross, 0)).toBe(582120);
   expect(totals.reduce((sum, t) => sum + t.paid, 0)).toBe(582120);
-  expect(legacy[0].price).toBe(582120);
-  expect(legacy[1].variant_price_override).toBe(0);
+  expect(legacy[0]!.price).toBe(582120);
+  expect(legacy[1]!.variant_price_override).toBe(0);
 });
 
 test("partial group payments are divided without replacing valid historical room costs", () => {
@@ -47,7 +47,7 @@ test("rounding keeps an indivisible total exact and unrelated groups stay separa
   const result = allocateGroupSales([...bookings, { ...room, id: "other", booking_group_id: "other", price: 90000 }]);
   expect(result.slice(0, 4).map(b => b.price).sort()).toEqual([25000, 25000, 25000, 25000.01]);
   expect(result.slice(0, 4).reduce((sum, b) => sum + b.price, 0)).toBe(100000.01);
-  expect(result[4].price).toBe(90000);
+  expect(result[4]!.price).toBe(90000);
 });
 
 test("a partial OTA payment cannot be used to invent missing historical room rates", () => {

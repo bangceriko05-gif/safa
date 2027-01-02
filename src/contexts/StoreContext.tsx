@@ -10,11 +10,11 @@ interface Store {
   description: string | null;
   location: string | null;
   is_active: boolean;
-  image_url?: string | null;
-  calendar_type?: string | null;
-  subscription_start_date?: string | null;
-  subscription_end_date?: string | null;
-  subscription_price?: number | null;
+  image_url?: string | null | undefined;
+  calendar_type?: string | null | undefined;
+  subscription_start_date?: string | null | undefined;
+  subscription_end_date?: string | null | undefined;
+  subscription_price?: number | null | undefined;
 }
 
 interface StoreContextType {
@@ -205,8 +205,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       if (savedStore) {
         setCurrentStoreState(savedStore);
       } else if (stores.length > 0) {
-        setCurrentStoreState(stores[0]);
-        localStorage.setItem("current_store_id", stores[0].id);
+        setCurrentStoreState(stores[0]!);
+        localStorage.setItem("current_store_id", stores[0]!.id);
       } else {
         setCurrentStoreState(null);
       }

@@ -1,10 +1,10 @@
 interface BookingPaymentCaptionData {
-  payment_status?: string | null;
-  price?: number | null;
-  price_2?: number | null;
-  dual_payment?: boolean | null;
-  payment_method?: string | null;
-  payment_method_2?: string | null;
+  payment_status?: string | null | undefined;
+  price?: number | null | undefined;
+  price_2?: number | null | undefined;
+  dual_payment?: boolean | null | undefined;
+  payment_method?: string | null | undefined;
+  payment_method_2?: string | null | undefined;
 }
 
 /** Display only methods associated with money received, without changing payment status. */

@@ -4,8 +4,8 @@ import { cn } from "@/lib/utils";
 
 interface PaymentTimerProps {
   expiredAt: Date | null;
-  onExpired?: () => void;
-  className?: string;
+  onExpired?: (() => void) | undefined;
+  className?: string | undefined;
 }
 
 export default function PaymentTimer({ expiredAt, onExpired, className }: PaymentTimerProps) {

@@ -34,7 +34,7 @@ const STATUS_CONFIG: Record<ProcessStatus, { label: string; icon: React.ElementT
 
 interface UnifiedTransaction {
   id: string;
-  dbId?: string; // id in accounting_transactions table
+  dbId?: string | undefined; // id in accounting_transactions table
   type: "booking" | "income" | "expense";
   typeLabel: string;
   date: string;
@@ -43,8 +43,8 @@ interface UnifiedTransaction {
   amount: number;
   paymentMethod: string;
   status: ProcessStatus;
-  convertedTo?: string;
-  cancelReason?: string;
+  convertedTo?: string | undefined;
+  cancelReason?: string | undefined;
 }
 
 const fmtCurrency = (n: number) =>

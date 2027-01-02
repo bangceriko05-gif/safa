@@ -79,7 +79,7 @@ export default function DokuSettings() {
 
   const save = async () => {
     if (!currentStore?.id || saving || loadFailed) return;
-    const missing = draft.channels.filter((code) => !Number.isInteger(draft.timeouts[code]) || draft.timeouts[code] < 1 || draft.timeouts[code] > 1440);
+    const missing = draft.channels.filter((code) => !Number.isInteger(draft.timeouts[code]) || draft.timeouts[code]! < 1 || draft.timeouts[code]! > 1440);
     if (missing.length) {
       toast.error("Atur batas waktu pembayaran (maksimal 1 hari / 24 jam / 1440 menit) untuk setiap metode yang diaktifkan.");
       return;
@@ -131,12 +131,12 @@ export default function DokuSettings() {
     timeouts: on ? { ...Object.fromEntries(codes.map((code) => [code, DEFAULT_TIMEOUT_MINUTES])), ...value.timeouts } : value.timeouts,
   }));
   const [units, setUnits] = useState<Record<string, number>>({});
-  const unitOf = (code: string) => units[code] ?? (draft.timeouts[code] % 1440 === 0 ? 1440 : draft.timeouts[code] % 60 === 0 ? 60 : 1);
+  const unitOf = (code: string) => units[code] ?? (draft.timeouts[code]! % 1440 === 0 ? 1440 : draft.timeouts[code]! % 60 === 0 ? 60 : 1);
   const setTimeoutMinutes = (code: string, raw: string, factor = unitOf(code)) => setDraft((value) => ({ ...value,
     timeouts: { ...value.timeouts, [code]: raw === "" ? NaN : Math.round(Number(raw.replace(/\D/g, "")) * factor) },
   }));
   const changeUnit = (code: string, factor: number) => {
-    const shown = Number.isFinite(draft.timeouts[code]) ? String(Math.max(1, Math.round(draft.timeouts[code] / unitOf(code)))) : "";
+    const shown = Number.isFinite(draft.timeouts[code]) ? String(Math.max(1, Math.round(draft.timeouts[code]! / unitOf(code)))) : "";
     setUnits((u) => ({ ...u, [code]: factor }));
     setTimeoutMinutes(code, shown, factor);
   };

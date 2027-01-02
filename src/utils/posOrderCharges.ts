@@ -28,9 +28,9 @@ export function posOrderTotal(netAfterDiscount: number, excludeTax: number, serv
 }
 
 export interface ReceiptOrderRow {
-  total_amount?: number | null;
-  service_charge?: number | null;
-  tax_amount?: number | null;
+  total_amount?: number | null | undefined;
+  service_charge?: number | null | undefined;
+  tax_amount?: number | null | undefined;
 }
 
 /** Rincian biaya tambahan pesanan untuk nota: service, PPN, dan selisih lain (diskon/ongkir/pembulatan). */

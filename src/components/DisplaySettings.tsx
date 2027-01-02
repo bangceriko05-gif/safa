@@ -16,7 +16,7 @@ interface StatusColor {
 }
 
 interface DisplaySettingsProps {
-  userRole?: string | null;
+  userRole?: string | null | undefined;
 }
 
 export default function DisplaySettings({ userRole }: DisplaySettingsProps) {
@@ -147,9 +147,9 @@ export default function DisplaySettings({ userRole }: DisplaySettingsProps) {
       const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
       if (!result) return "262 83% 58%"; // default purple
       
-      let r = parseInt(result[1], 16) / 255;
-      let g = parseInt(result[2], 16) / 255;
-      let b = parseInt(result[3], 16) / 255;
+      let r = parseInt(result[1]!, 16) / 255;
+      let g = parseInt(result[2]!, 16) / 255;
+      let b = parseInt(result[3]!, 16) / 255;
       
       const max = Math.max(r, g, b);
       const min = Math.min(r, g, b);
@@ -206,9 +206,9 @@ export default function DisplaySettings({ userRole }: DisplaySettingsProps) {
       const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
       if (!result) return "262 83% 58%"; // default purple
       
-      let r = parseInt(result[1], 16) / 255;
-      let g = parseInt(result[2], 16) / 255;
-      let b = parseInt(result[3], 16) / 255;
+      let r = parseInt(result[1]!, 16) / 255;
+      let g = parseInt(result[2]!, 16) / 255;
+      let b = parseInt(result[3]!, 16) / 255;
       
       const max = Math.max(r, g, b);
       const min = Math.min(r, g, b);

@@ -42,7 +42,7 @@ interface Purchase {
   date: string;
   notes: string | null;
   amount: number;
-  paid_amount?: number;
+  paid_amount?: number | undefined;
   payment_method: string;
   payment_proof_url: string | null;
   receipt_status: string;
@@ -51,7 +51,7 @@ interface Purchase {
   process_status: string;
   store_id: string;
   created_by: string;
-  is_draft?: boolean;
+  is_draft?: boolean | undefined;
 }
 
 const PROCESS_TABS = [
@@ -68,9 +68,9 @@ const TIME_RANGES = [
 ];
 
 interface PurchaseManagementProps {
-  timeRange?: ReportTimeRange;
-  customDateRange?: DateRange;
-  searchQuery?: string;
+  timeRange?: ReportTimeRange | undefined;
+  customDateRange?: DateRange | undefined;
+  searchQuery?: string | undefined;
 }
 
 export default function PurchaseManagement({ timeRange: externalRange, customDateRange: externalCustom, searchQuery: externalSearch }: PurchaseManagementProps = {}) {

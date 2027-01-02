@@ -55,9 +55,9 @@ const parseFactorFromName = (productName: string): number => {
   const m = productName.match(/\(([^)]+)\)\s*$/);
   if (!m) return 1;
   const inner = m[1];
-  const f = inner.match(/\/\s*([\d.,]+)\s+/);
+  const f = inner!.match(/\/\s*([\d.,]+)\s+/);
   if (!f) return 1;
-  const digits = f[1].replace(/\D/g, "");
+  const digits = f[1]!.replace(/\D/g, "");
   const num = parseInt(digits, 10);
   return Number.isFinite(num) && num > 0 ? num : 1;
 };
@@ -409,7 +409,7 @@ export default function StockMovementList() {
       // Filter to only movements within selected range (use date portion)
       const filtered = result.filter((m) => {
         const dateOnly = m.ts.slice(0, 10);
-        return dateOnly >= fromStr && dateOnly <= toStr;
+        return dateOnly >= fromStr! && dateOnly <= toStr!;
       }).sort((a, b) => (a.ts < b.ts ? 1 : a.ts > b.ts ? -1 : b.bid.localeCompare(a.bid)));
 
       setMovements(filtered);

@@ -32,11 +32,11 @@ interface ExpenseRow {
   payment_method: string;
   payment_proof_url: string | null;
   process_status: string;
-  creator_name?: string;
+  creator_name?: string | undefined;
 }
 
 interface ExpenseReportProps {
-  processStatusFilter?: "active" | "batal";
+  processStatusFilter?: "active" | "batal" | undefined;
 }
 
 const expenseColumns = [

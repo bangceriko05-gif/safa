@@ -40,9 +40,9 @@ export interface DetailTxn {
   date: string;
   amount: number;
   source: "booking" | "pos";
-  bid?: string | null;
-  status?: string | null;
-  id?: string;
+  bid?: string | null | undefined;
+  status?: string | null | undefined;
+  id?: string | undefined;
 }
 
 export interface DetailCustomer {
@@ -63,12 +63,12 @@ export interface DetailCustomer {
 interface Props {
   customer: DetailCustomer | null;
   txns: DetailTxn[];
-  storeId?: string;
-  storeName?: string;
+  storeId?: string | undefined;
+  storeName?: string | undefined;
   onClose: () => void;
-  customerType?: string;
-  onEdit?: () => void;
-  onDelete?: () => void;
+  customerType?: string | undefined;
+  onEdit?: (() => void) | undefined;
+  onDelete?: (() => void) | undefined;
 }
 
 export default function CustomerDetailDialog({ customer, txns, storeId, storeName, onClose, customerType, onEdit, onDelete }: Props) {
@@ -207,7 +207,7 @@ export default function CustomerDetailDialog({ customer, txns, storeId, storeNam
     { icon: MapPin, label: "Alamat / Domisili", value: cust.domicile || "-", key: "domicile" },
     { icon: CalendarDays, label: "Terdaftar Sejak", value: formatDate(cust.createdAt) },
     { icon: MessageCircle, label: "Catatan", value: extra?.notes || "-", key: "notes" },
-  ] as { icon: any; label: string; value: string; key?: string; type?: string }[];
+  ] as { icon: any; label: string; value: string; key?: string | undefined; type?: string | undefined }[];
 
 
   return (

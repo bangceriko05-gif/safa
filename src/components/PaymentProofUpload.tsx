@@ -10,10 +10,10 @@ import { cn } from "@/lib/utils";
 interface PaymentProofUploadProps {
   value: string | null;
   onChange: (url: string | null) => void;
-  required?: boolean;
-  disabled?: boolean;
-  label?: string;
-  compact?: boolean;
+  required?: boolean | undefined;
+  disabled?: boolean | undefined;
+  label?: string | undefined;
+  compact?: boolean | undefined;
 }
 
 export default function PaymentProofUpload({
@@ -114,7 +114,7 @@ export default function PaymentProofUpload({
 
     const files = e.dataTransfer.files;
     if (files.length > 0) {
-      handleUpload(files[0]);
+      handleUpload(files[0]!);
     }
   }, [disabled, uploading]);
 
@@ -134,8 +134,8 @@ export default function PaymentProofUpload({
 
     const items = e.clipboardData.items;
     for (let i = 0; i < items.length; i++) {
-      if (items[i].type.startsWith("image/")) {
-        const file = items[i].getAsFile();
+      if (items[i]!.type.startsWith("image/")) {
+        const file = items[i]!.getAsFile();
         if (file) {
           handleUpload(file);
           break;

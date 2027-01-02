@@ -1,6 +1,6 @@
 /** Nama pembuat transaksi yang ditampilkan di kartu transaksi, mis. "Dibuat oleh: fauzan". */
 export function creatorDisplayName(
-  profile: { name?: string | null; email?: string | null } | null | undefined,
+  profile: { name?: string | null | undefined; email?: string | null | undefined } | null | undefined,
 ): string {
   const name = profile?.name?.trim();
   if (name) return name;

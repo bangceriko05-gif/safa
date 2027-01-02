@@ -37,7 +37,7 @@ interface ExpenseData {
   amount: number;
   category: string;
   payment_method: string;
-  payment_proof_url?: string;
+  payment_proof_url?: string | undefined;
   date: string;
   created_at: string;
   created_by: string;
@@ -64,13 +64,13 @@ interface DetailPopup {
 }
 
 interface IncomeExpenseReportProps {
-  initialTab?: "expenses" | "incomes";
-  showAddButton?: boolean;
-  hideDateFilter?: boolean;
+  initialTab?: "expenses" | "incomes" | undefined;
+  showAddButton?: boolean | undefined;
+  hideDateFilter?: boolean | undefined;
   /** Force a process_status filter (overrides internal tabs). */
-  processStatusFilter?: "proses" | "selesai" | "batal" | "dihapus" | "active";
+  processStatusFilter?: "proses" | "selesai" | "batal" | "dihapus" | "active" | undefined;
   /** Hide the Pemasukan/Pengeluaran sub-view selector. */
-  lockSubView?: boolean;
+  lockSubView?: boolean | undefined;
 }
 
 type SubView = "all" | "expenses" | "incomes";
@@ -266,7 +266,7 @@ export default function IncomeExpenseReport({ initialTab, showAddButton, hideDat
             if (!incomeProductsMap[ip.income_id]) {
               incomeProductsMap[ip.income_id] = [];
             }
-            incomeProductsMap[ip.income_id].push({
+            incomeProductsMap[ip.income_id]!.push({
               product_name: ip.product_name,
               quantity: ip.quantity,
               subtotal: ip.subtotal,

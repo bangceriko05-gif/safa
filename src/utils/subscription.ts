@@ -16,9 +16,9 @@ export interface SubscriptionStore {
   id: string;
   name: string;
   is_active: boolean;
-  subscription_start_date?: string | null;
-  subscription_end_date?: string | null;
-  subscription_price?: number | string | null;
+  subscription_start_date?: string | null | undefined;
+  subscription_end_date?: string | null | undefined;
+  subscription_price?: number | string | null | undefined;
 }
 
 export interface SubscriptionFeatureRow {
@@ -27,7 +27,7 @@ export interface SubscriptionFeatureRow {
   is_enabled: boolean;
   activation_price: string | null;
   monthly_price: number | string | null;
-  subscription_start_date?: string | null;
+  subscription_start_date?: string | null | undefined;
   subscription_end_date: string | null;
 }
 

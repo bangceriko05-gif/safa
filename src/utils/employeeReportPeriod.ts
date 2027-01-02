@@ -18,5 +18,5 @@ export function employeeReportPeriod(year: number, month: number, now = new Date
   const validMonth = months.includes(month) ? month : months[months.length - 1];
   const prefix = `${String(validYear).padStart(4, '0')}-${String(validMonth).padStart(2, '0')}`;
   const lastDay = new Date(Date.UTC(validYear, validMonth, 0)).getUTCDate();
-  return { year: validYear, month: validMonth, startDateStr: `${prefix}-01`, endDateStr: `${prefix}-${lastDay}`, label: `${REPORT_MONTHS[validMonth - 1]} ${validYear}` };
+  return { year: validYear, month: validMonth, startDateStr: `${prefix}-01`, endDateStr: `${prefix}-${lastDay}`, label: `${REPORT_MONTHS[validMonth! - 1]} ${validYear}` };
 }

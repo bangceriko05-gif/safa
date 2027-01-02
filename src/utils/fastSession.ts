@@ -1,6 +1,6 @@
 // Synchronously read the persisted Supabase session from localStorage so the
 // dashboard can paint immediately instead of waiting for an async getSession().
-export function readCachedUser(): { id: string; email?: string } | null {
+export function readCachedUser(): { id: string; email?: string | undefined } | null {
   try {
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i);

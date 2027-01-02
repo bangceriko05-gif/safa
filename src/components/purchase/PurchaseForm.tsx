@@ -26,7 +26,7 @@ interface Supplier {
   phone: string | null;
   address: string | null;
   notes: string | null;
-  no_rek?: string | null;
+  no_rek?: string | null | undefined;
 }
 
 interface Item extends PickedProduct {}
@@ -38,7 +38,7 @@ export default function PurchaseForm({
 }: {
   onCancel: () => void;
   onSuccess: () => void;
-  existingPurchaseId?: string | null;
+  existingPurchaseId?: string | null | undefined;
 }) {
   const { currentStore } = useStore();
   const { methods: paymentMethods } = usePaymentMethods();

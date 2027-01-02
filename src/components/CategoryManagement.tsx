@@ -59,7 +59,7 @@ interface RoomCategory {
 interface CategoryManagementProps {
   isOpen: boolean;
   onClose: () => void;
-  onCategoryChanged?: () => void;
+  onCategoryChanged?: (() => void) | undefined;
 }
 
 export default function CategoryManagement({ isOpen, onClose, onCategoryChanged }: CategoryManagementProps) {

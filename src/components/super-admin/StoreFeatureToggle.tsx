@@ -23,7 +23,7 @@ interface FeatureConfig {
   label: string;
   description: string;
   icon: React.ElementType;
-  children?: Record<string, { label: string; icon: React.ElementType }>;
+  children?: Record<string, { label: string; icon: React.ElementType }> | undefined;
 }
 
 const FEATURE_TREE: Record<string, FeatureConfig> = {
@@ -173,12 +173,12 @@ export default function StoreFeatureToggle({ storeId, storeName }: StoreFeatureT
       // Find label
       let label = feature.feature_key;
       if (FEATURE_TREE[feature.feature_key]) {
-        label = FEATURE_TREE[feature.feature_key].label;
+        label = FEATURE_TREE[feature.feature_key]!.label;
       } else {
         // It's a sub-feature
         for (const [, parentConfig] of Object.entries(FEATURE_TREE)) {
           if (parentConfig.children?.[feature.feature_key]) {
-            label = parentConfig.children[feature.feature_key].label;
+            label = parentConfig.children[feature.feature_key]!.label;
             break;
           }
         }

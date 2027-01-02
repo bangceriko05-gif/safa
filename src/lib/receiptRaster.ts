@@ -31,10 +31,10 @@ export function encodeReceiptRaster(
     for (let y = 0; y < rows; y++) {
       for (let x = 0; x < width; x++) {
         const offset = ((top + y) * width + x) * 4;
-        const alpha = data[offset + 3] / 255;
-        const luminance = (0.299 * data[offset] + 0.587 * data[offset + 1] + 0.114 * data[offset + 2]) * alpha + 255 * (1 - alpha);
+        const alpha = data[offset + 3]! / 255;
+        const luminance = (0.299 * data[offset]! + 0.587 * data[offset + 1]! + 0.114 * data[offset + 2]!) * alpha + 255 * (1 - alpha);
         // Preserve pale dashed rules and colored status text, without gray backgrounds.
-        if (luminance < 210) stripe[y * bytesPerRow + (x >> 3)] |= 0x80 >> (x & 7);
+        if (luminance < 210) stripe[y * bytesPerRow + (x >> 3)]! |= 0x80 >> (x & 7);
       }
     }
     b.raw([0x1d, 0x76, 0x30, 0, bytesPerRow & 0xff, bytesPerRow >> 8, rows, 0, ...stripe]);

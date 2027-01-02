@@ -45,7 +45,7 @@ export default function OccupancyChart({ startDate, endDate }: OccupancyChartPro
   const [data, setData] = useState<DailyOccupancy[]>([]);
   const [totalRooms, setTotalRooms] = useState(0);
   const [selectedDate, setSelectedDate] = useState<DailyOccupancy | null>(null);
-  const [dateBookings, setDateBookings] = useState<(BookingDetail & { roomName?: string })[]>([]);
+  const [dateBookings, setDateBookings] = useState<(BookingDetail & { roomName?: string | undefined })[]>([]);
   const [loadingDetail, setLoadingDetail] = useState(false);
   const [roomNames, setRoomNames] = useState<Map<string, string>>(new Map());
 
@@ -280,7 +280,7 @@ export default function OccupancyChart({ startDate, endDate }: OccupancyChartPro
               <Tooltip
                 content={({ active, payload }) => {
                   if (!active || !payload?.length) return null;
-                  const item = payload[0].payload as DailyOccupancy;
+                  const item = payload[0]!.payload as DailyOccupancy;
                   return (
                     <div className="rounded-lg border bg-background px-3 py-2 shadow-md text-xs">
                       <div className="font-medium mb-1">{format(new Date(item.date), "d MMMM yyyy", { locale: localeId })}</div>

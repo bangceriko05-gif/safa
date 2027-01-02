@@ -20,7 +20,7 @@ import { Upload, Printer, Building2, Phone, User, FileText } from "lucide-react"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
 interface PrintSettings {
-  id?: string;
+  id?: string | undefined;
   store_id: string;
   paper_size: string;
   logo_url: string | null;

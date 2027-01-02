@@ -14,7 +14,7 @@ import { formatCleaningPoints, sumCleaningPoints } from '@/utils/cleaningPoints'
 import { toast } from 'sonner';
 
 type Person = { id: string; name: string | null };
-type Criterion = { id: string; name: string; points: number; cleaner_id?: string; cleaner_name?: string };
+type Criterion = { id: string; name: string; points: number; cleaner_id?: string | undefined; cleaner_name?: string | undefined };
 function PetugasTextInput({ people, value, name, disabled, onSelect }: { people: Person[]; value: string; name: string; disabled: boolean; onSelect: (id: string) => void }) {
   const [text, setText] = useState(value);
   const [open, setOpen] = useState(false);

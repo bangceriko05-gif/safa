@@ -27,7 +27,7 @@ describe("laporan Settlement DOKU", () => {
     ];
     expect(successfulDokuTransactions(rows, "").map(item => item.id)).toEqual(["success"]);
     expect(buildDokuSettlementBatches(rows)).toHaveLength(1);
-    expect(buildDokuSettlementBatches(rows)[0].totalAmount).toBe(200_000);
+    expect(buildDokuSettlementBatches(rows)[0]!.totalAmount).toBe(200_000);
   });
 
   test("batch memakai tanggal uang masuk WIB dan menjumlahkan transaksi pada hari yang sama", () => {

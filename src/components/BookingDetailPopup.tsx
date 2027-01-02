@@ -37,8 +37,8 @@ interface BookingDetailPopupProps {
   onClose: () => void;
   bookingId: string | null;
   statusColors: Record<string, string>;
-  onStatusChange?: () => void;
-  onEdit?: () => void;
+  onStatusChange?: (() => void) | undefined;
+  onEdit?: (() => void) | undefined;
 }
 
 interface BookingDetail {
@@ -65,17 +65,17 @@ interface BookingDetail {
   room_id: string;
   store_id: string | null;
   variant_name?: string | undefined;
-  variant_id?: string | null;
-  discount_type?: string | null;
-  discount_value?: number | null;
-  discount_applies_to?: string | null;
-  payment_method?: string | null;
-  payment_method_2?: string | null;
-  reference_no?: string | null;
-  reference_no_2?: string | null;
-  dual_payment?: boolean | null;
-  price_2?: number | null;
-  payment_status?: string | null;
+  variant_id?: string | null | undefined;
+  discount_type?: string | null | undefined;
+  discount_value?: number | null | undefined;
+  discount_applies_to?: string | null | undefined;
+  payment_method?: string | null | undefined;
+  payment_method_2?: string | null | undefined;
+  reference_no?: string | null | undefined;
+  reference_no_2?: string | null | undefined;
+  dual_payment?: boolean | null | undefined;
+  price_2?: number | null | undefined;
+  payment_status?: string | null | undefined;
   variant_price?: number | undefined;
   variant_duration_type?: string | null | undefined;
   variant_duration_value?: number | null | undefined;
@@ -95,7 +95,7 @@ interface TrackingEntry {
   timestamp: string;
   description: string;
   icon: React.ReactNode;
-  isPayment?: boolean;
+  isPayment?: boolean | undefined;
 }
 
 export default function BookingDetailPopup({

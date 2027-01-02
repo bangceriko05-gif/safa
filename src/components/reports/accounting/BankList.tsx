@@ -194,24 +194,24 @@ export default function BankList() {
 
       (bookingsRes.data || []).forEach((b: any) => {
         const pm = (b.payment_method || "").trim();
-        if (pm) { ensure(pm); balances[pm].income += Number(b.price) || 0; }
+        if (pm) { ensure(pm); balances[pm]!.income += Number(b.price) || 0; }
         if (b.dual_payment && b.payment_method_2) {
           const pm2 = b.payment_method_2.trim();
-          ensure(pm2); balances[pm2].income += Number(b.price_2) || 0;
+          ensure(pm2); balances[pm2]!.income += Number(b.price_2) || 0;
         }
       });
       (incomesRes.data || []).forEach((i: any) => {
         const pm = (i.payment_method || "").trim();
-        if (pm) { ensure(pm); balances[pm].income += Number(i.amount) || 0; }
+        if (pm) { ensure(pm); balances[pm]!.income += Number(i.amount) || 0; }
       });
       (expensesRes.data || []).forEach((e: any) => {
         const pm = (e.payment_method || "").trim();
-        if (pm) { ensure(pm); balances[pm].expense += Number(e.amount) || 0; }
+        if (pm) { ensure(pm); balances[pm]!.expense += Number(e.amount) || 0; }
       });
       // Investor transfers reduce balance
       (transfersRes.data || []).forEach((t: any) => {
         const pm = (t.source_account || "").trim();
-        if (pm) { ensure(pm); balances[pm].expense += Number(t.amount) || 0; }
+        if (pm) { ensure(pm); balances[pm]!.expense += Number(t.amount) || 0; }
       });
 
       setPmBalances(balances);

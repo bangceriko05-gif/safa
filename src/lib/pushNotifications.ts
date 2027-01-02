@@ -19,7 +19,7 @@ if (typeof window !== 'undefined') {
 
 export const onInstallAvailabilityChange = (listener: () => void) => { installListeners.add(listener); return () => { installListeners.delete(listener); }; };
 export const canPromptInstall = () => installPrompt !== null;
-export const isInstalledApp = () => window.matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
+export const isInstalledApp = () => window.matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean | undefined }).standalone === true;
 export const isIosDevice = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 
 /** Points the browser at the Anka Care app details while the profile page is open. */

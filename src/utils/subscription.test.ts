@@ -36,11 +36,11 @@ describe("langganan PMS dan fitur bulanan", () => {
     ]);
     expect(items[1]).toMatchObject({ startDate: "2026-11-01", endDate: "2026-11-25", monthlyPrice: 50000 });
     expect(items[2]).toMatchObject({ startDate: "2026-11-10", endDate: "2026-12-10", monthlyPrice: 75000 });
-    expect(items[0].startDate).toBe("2026-11-21");
+    expect(items[0]!.startDate).toBe("2026-11-21");
   });
 
   test("tanggal mulai fitur yang belum diatur mengikuti PMS", () => {
-    expect(buildSubscriptionItems(store, [pos])[1].startDate).toBe("2026-11-21");
+    expect(buildSubscriptionItems(store, [pos])[1]!.startDate).toBe("2026-11-21");
   });
 
   test("perpanjangan 1, 2, 3 bulan memakai akhir fitur sendiri", () => {
@@ -55,9 +55,9 @@ describe("langganan PMS dan fitur bulanan", () => {
   });
   test("PMS memakai biaya Rp150.000 dari pengaturan outlet", () => {
     const [pms] = buildSubscriptionItems(store, [], new Date("2026-11-22T08:00:00"));
-    expect(pms.monthlyPrice).toBe(150000);
-    expect(pms.endDate).toBe("2026-12-21");
-    expect(pms.isActive).toBe(true);
+    expect(pms!.monthlyPrice).toBe(150000);
+    expect(pms!.endDate).toBe("2026-12-21");
+    expect(pms!.isActive).toBe(true);
   });
 
   test("POS berbayar Rp50.000 mempunyai masa aktif sendiri", () => {
@@ -72,7 +72,7 @@ describe("langganan PMS dan fitur bulanan", () => {
 
   test("fitur tanpa tanggal khusus mengikuti masa aktif PMS", () => {
     const items = buildSubscriptionItems(store, [{ ...pos, subscription_end_date: null }]);
-    expect(items[1].endDate).toBe("2026-12-21");
+    expect(items[1]!.endDate).toBe("2026-12-21");
   });
 
   test("tagihan terdekat memilih POS tiga hari sebelum jatuh tempo", () => {

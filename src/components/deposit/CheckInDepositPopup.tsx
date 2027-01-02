@@ -23,7 +23,7 @@ interface CheckInDepositPopupProps {
   bookingData: {
     id: string;
     room_id: string;
-    room_name?: string;
+    room_name?: string | undefined;
     customer_name: string;
     store_id: string;
   };

@@ -21,8 +21,8 @@ export interface RoomStatusActor {
 /** Who a Ready row belongs to: the cleaner's current name, else the name saved with the row (kept after the account is deleted), else whoever changed the status. */
 export function resolveRoomStatusActor(row: {
   updated_by: string | null;
-  updated_by_name?: string | null;
-  changed_by_name?: string | null;
+  updated_by_name?: string | null | undefined;
+  changed_by_name?: string | null | undefined;
 }, profileName?: string | null): RoomStatusActor {
   const saved = row.updated_by_name?.trim();
   if (row.updated_by) return { key: row.updated_by, name: profileName?.trim() || saved || 'Tanpa nama', isCleaner: true };
@@ -33,9 +33,9 @@ export function resolveRoomStatusActor(row: {
 
 /** Inspection outcome of one cleaning: who confirmed it clean and how often "Belum Bersih" sent it back. A cleaning confirmed without being sent back counts 0 rejections. */
 export function cleaningReviewInfo(row: {
-  cleaning_confirmed_name?: string | null;
-  cleaning_rejected_count?: number | null;
-  changed_by_name?: string | null;
+  cleaning_confirmed_name?: string | null | undefined;
+  cleaning_rejected_count?: number | null | undefined;
+  changed_by_name?: string | null | undefined;
 }, profileName?: string | null): { confirmedBy: string; rejectedCount: number } {
   const count = Number(row.cleaning_rejected_count ?? 0);
   return {

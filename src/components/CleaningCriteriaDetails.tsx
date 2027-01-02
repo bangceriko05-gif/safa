@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Check } from 'lucide-react';
 import { formatCleaningPoints, type CleaningCriterionSnapshot } from '@/utils/cleaningPoints';
 
-export default function CleaningCriteriaDetails({ items, cleaner, renderActions, renderPetugas }: { items: readonly (CleaningCriterionSnapshot & { cleaner_name?: string; reviewer_name?: string; rejected_count?: number })[]; cleaner: string | null; renderActions?: (id: string) => ReactNode; renderPetugas?: (id: string) => ReactNode }) {
+export default function CleaningCriteriaDetails({ items, cleaner, renderActions, renderPetugas }: { items: readonly (CleaningCriterionSnapshot & { cleaner_name?: string | undefined; reviewer_name?: string | undefined; rejected_count?: number | undefined })[]; cleaner: string | null; renderActions?: ((id: string) => ReactNode) | undefined; renderPetugas?: ((id: string) => ReactNode) | undefined }) {
   return <div className="space-y-2">
     {items.map(item => <div key={item.id} className="border border-border rounded-lg p-3 text-sm">
       <div className="flex items-start gap-2"><Check className="h-4 w-4 shrink-0 mt-0.5 text-success" /><p className="font-medium break-words">{item.name}</p></div>

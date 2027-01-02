@@ -9,11 +9,11 @@ import { cn } from "@/lib/utils";
 import { compressImage } from "@/lib/imageCompress";
 
 interface Props {
-  storeId?: string;
-  customerId?: string | null;
+  storeId?: string | undefined;
+  customerId?: string | null | undefined;
   name: string;
   phone: string;
-  onUploaded?: (path: string) => void;
+  onUploaded?: ((path: string) => void) | undefined;
 }
 
 export default function IdentityUploadCard({ storeId, customerId, name, phone, onUploaded }: Props) {
@@ -173,8 +173,8 @@ export default function IdentityUploadCard({ storeId, customerId, name, phone, o
           onPaste={(e) => {
             const items = e.clipboardData.items;
             for (let i = 0; i < items.length; i++) {
-              if (items[i].type.startsWith("image/")) {
-                const f = items[i].getAsFile();
+              if (items[i]!.type.startsWith("image/")) {
+                const f = items[i]!.getAsFile();
                 if (f) persist(f);
                 break;
               }

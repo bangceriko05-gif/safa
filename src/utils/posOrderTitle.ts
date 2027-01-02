@@ -7,9 +7,9 @@
  */
 export function posOrderTitleBid(input: {
   itemCount: number;
-  orderBid?: string | null;
-  bookingBid?: string | null;
-  pendingBid?: string | null;
+  orderBid?: string | null | undefined;
+  bookingBid?: string | null | undefined;
+  pendingBid?: string | null | undefined;
 }): string | null {
   const candidates = [
     input.orderBid,
@@ -28,7 +28,7 @@ export function posOrderTitleBid(input: {
  * unique constraint supaya pesanan tetap tersimpan dengan nomor baru.
  */
 export function isDuplicateBidError(error: unknown): boolean {
-  const err = error as { code?: string; message?: string } | null | undefined;
+  const err = error as { code?: string | undefined; message?: string | undefined } | null | undefined;
   if (!err) return false;
   if (err.code === "23505") return true;
   return String(err.message || "").toLowerCase().includes("duplicate key");

@@ -8,9 +8,9 @@ import ReportColumnFilter from "./ReportColumnFilter";
 export interface ReportFilterColumn {
   key: string;
   label: string;
-  numeric?: boolean;
-  date?: boolean;
-  currency?: boolean;
+  numeric?: boolean | undefined;
+  date?: boolean | undefined;
+  currency?: boolean | undefined;
 }
 
 export default function useReportColumnFilters<T>(rows: T[], columns: ReportFilterColumn[], getValue: (row: T, key: string) => ColumnValue, scope: string) {

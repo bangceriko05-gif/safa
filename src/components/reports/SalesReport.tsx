@@ -38,15 +38,15 @@ import useReportColumnFilters, { ReportFilterColumn } from "./useReportColumnFil
 
 interface BookingData {
   id: string;
-  booking_group_id?: string | null;
+  booking_group_id?: string | null | undefined;
   bid: string;
   customer_name: string;
   phone: string;
   duration: number;
   price: number;
   price_2: number;
-  dual_payment?: boolean;
-  variant_price_override?: number | null;
+  dual_payment?: boolean | undefined;
+  variant_price_override?: number | null | undefined;
   payment_method: string;
   payment_method_2: string;
   date: string;
@@ -64,14 +64,14 @@ interface BookingData {
   discount_type: string | null;
   discount_value: number | null;
   discount_applies_to: string | null;
-  checked_in_by_name?: string;
-  checked_out_by_name?: string;
-  booking_duration_type?: string;
-  booking_duration_value?: number;
-  payment_proof_url?: string | null;
-  payment_proof_url_2?: string | null;
-  room_id?: string;
-  note?: string | null;
+  checked_in_by_name?: string | undefined;
+  checked_out_by_name?: string | undefined;
+  booking_duration_type?: string | undefined;
+  booking_duration_value?: number | undefined;
+  payment_proof_url?: string | null | undefined;
+  payment_proof_url_2?: string | null | undefined;
+  room_id?: string | undefined;
+  note?: string | null | undefined;
 }
 
 interface BookingProductData {
@@ -80,7 +80,7 @@ interface BookingProductData {
   quantity: number;
   subtotal: number;
   booking_id: string;
-  purchase_price?: number;
+  purchase_price?: number | undefined;
 }
 
 interface PosItemData {
@@ -163,7 +163,7 @@ export default function SalesReport() {
   const [editingBooking, setEditingBooking] = useState<any>(null);
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [currentUserId, setCurrentUserId] = useState<string>("");
-  const [proofPreview, setProofPreview] = useState<{ url: string; url2?: string | null } | null>(null);
+  const [proofPreview, setProofPreview] = useState<{ url: string; url2?: string | null | undefined } | null>(null);
   const [stats, setStats] = useState({
     totalBookings: 0,
     totalRevenue: 0,
@@ -576,8 +576,8 @@ export default function SalesReport() {
     if (!acc[product.product_name]) {
       acc[product.product_name] = { quantity: 0, subtotal: 0 };
     }
-    acc[product.product_name].quantity += product.quantity;
-    acc[product.product_name].subtotal += product.subtotal;
+    acc[product.product_name]!.quantity += product.quantity;
+    acc[product.product_name]!.subtotal += product.subtotal;
     return acc;
   }, {} as { [key: string]: { quantity: number; subtotal: number } });
 
@@ -586,9 +586,9 @@ export default function SalesReport() {
     if (!acc[booking.room_name]) {
       acc[booking.room_name] = { count: 0, hours: 0, revenue: 0 };
     }
-    acc[booking.room_name].count += 1;
-    acc[booking.room_name].hours += booking.duration;
-    acc[booking.room_name].revenue += booking.price + booking.price_2;
+    acc[booking.room_name]!.count += 1;
+    acc[booking.room_name]!.hours += booking.duration;
+    acc[booking.room_name]!.revenue += booking.price + booking.price_2;
     return acc;
   }, {} as { [key: string]: { count: number; hours: number; revenue: number } });
 
@@ -599,7 +599,7 @@ export default function SalesReport() {
     if (!acc[p.booking_id]) {
       acc[p.booking_id] = [];
     }
-    acc[p.booking_id].push({
+    acc[p.booking_id]!.push({
       product_name: p.product_name,
       quantity: p.quantity,
       subtotal: p.subtotal,
@@ -809,8 +809,8 @@ export default function SalesReport() {
   type ItemRow = {
     key: string;
     source: "booking" | "pos";
-    bookingId?: string;
-    orderId?: string;
+    bookingId?: string | undefined;
+    orderId?: string | undefined;
     bid: string;
     date: string;
     customerName: string;
@@ -831,14 +831,14 @@ export default function SalesReport() {
       return {
         key: `bp-${p.id}`,
         source: "booking" as const,
-        bookingId: b.id,
-        bid: b.bid,
-        date: b.date,
-        customerName: b.customer_name,
+        bookingId: b!.id,
+        bid: b!.bid,
+        date: b!.date,
+        customerName: b!.customer_name,
         itemLabel: `${p.product_name} (x${p.quantity})`,
-        paymentMethod: b.payment_method || "",
-        proofUrl: b.payment_proof_url || null,
-        proofUrl2: b.payment_proof_url_2 || null,
+        paymentMethod: b!.payment_method || "",
+        proofUrl: b!.payment_proof_url || null,
+        proofUrl2: b!.payment_proof_url_2 || null,
         hpp,
         total: p.subtotal,
         profit: p.subtotal - hpp,

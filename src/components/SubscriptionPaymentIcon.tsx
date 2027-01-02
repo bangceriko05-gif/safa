@@ -1,7 +1,7 @@
 import { Calendar, Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-export default function SubscriptionPaymentIcon({ className }: { className?: string }) {
+export default function SubscriptionPaymentIcon({ className }: { className?: string | undefined }) {
   return (
     <span className={cn("relative inline-flex text-foreground", className)} aria-hidden="true">
       <Calendar className="h-full w-full" strokeWidth={1.9} />

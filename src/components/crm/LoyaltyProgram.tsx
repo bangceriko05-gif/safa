@@ -35,7 +35,7 @@ const TIERS: Record<TierKey, { label: string; className: string }> = {
 };
 
 interface Settings {
-  id?: string;
+  id?: string | undefined;
   is_enabled: boolean;
   earn_per_amount: number;
   points_per_earn: number;

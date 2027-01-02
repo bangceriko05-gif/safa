@@ -1,7 +1,7 @@
 import { ShieldX } from "lucide-react";
 
 interface NoAccessMessageProps {
-  featureName?: string;
+  featureName?: string | undefined;
 }
 
 export default function NoAccessMessage({ featureName }: NoAccessMessageProps) {

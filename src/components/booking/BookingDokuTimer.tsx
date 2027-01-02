@@ -21,7 +21,7 @@ export function useBookingDokuTimers(bookingIds: string[]) {
   return timers;
 }
 
-export default function BookingDokuTimer({ timer }: { timer?: { since: string; minutes: number } }) {
+export default function BookingDokuTimer({ timer }: { timer?: { since: string; minutes: number } | undefined }) {
   const since = timer?.since;
   const ttl = (timer?.minutes || 60) * 60 * 1000;
   const [left, setLeft] = useState(0);

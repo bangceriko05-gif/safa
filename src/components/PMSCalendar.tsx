@@ -56,40 +56,40 @@ interface PMSCalendarProps {
   onAddBooking: (roomId: string, date: string) => void;
   onEditBooking: (booking: any) => void;
   onDateChange: (date: Date) => void;
-  depositMode?: boolean;
-  onDepositModeChange?: (mode: boolean) => void;
-  onDepositRoomSelect?: (roomId: string) => void;
+  depositMode?: boolean | undefined;
+  onDepositModeChange?: ((mode: boolean) => void) | undefined;
+  onDepositRoomSelect?: ((roomId: string) => void) | undefined;
 }
 
 interface Room {
   id: string;
   name: string;
   status: string;
-  created_at?: string;
+  created_at?: string | undefined;
 }
 
 interface Booking {
   id: string;
   customer_name: string;
-  phone?: string;
-  reference_no?: string;
+  phone?: string | undefined;
+  reference_no?: string | undefined;
   room_id: string;
   date: string;
   start_time: string;
   end_time: string;
   duration: number;
   price: number;
-  note?: string;
-  created_by?: string;
-  status?: string;
-  bid?: string;
-  check_in_date?: string;
-  check_out_date?: string;
+  note?: string | undefined;
+  created_by?: string | undefined;
+  status?: string | undefined;
+  bid?: string | undefined;
+  check_in_date?: string | undefined;
+  check_out_date?: string | undefined;
 }
 
 interface BookingWithAdmin extends Booking {
-  admin_name?: string;
-  nights?: number;
+  admin_name?: string | undefined;
+  nights?: number | undefined;
 }
 
 export default function PMSCalendar({
@@ -124,7 +124,7 @@ export default function PMSCalendar({
   });
   // Date-specific room status (from room_daily_status table)
   const [roomDailyStatus, setRoomDailyStatus] = useState<Record<string, string>>({});
-  const [roomDailyStatusData, setRoomDailyStatusData] = useState<Record<string, { status: string; pending?: boolean; cleaningLabel?: string; updated_by_name?: string }>>({});
+  const [roomDailyStatusData, setRoomDailyStatusData] = useState<Record<string, { status: string; pending?: boolean | undefined; cleaningLabel?: string | undefined; updated_by_name?: string | undefined }>>({});
   const [updatingStatus, setUpdatingStatus] = useState<string | null>(null);
   // Room deposits - map roomId -> true if has active deposit
   const [roomDeposits, setRoomDeposits] = useState<Set<string>>(new Set());
@@ -362,8 +362,8 @@ export default function PMSCalendar({
     try {
       if (!currentStore) return;
 
-      const startDate = format(visibleDates[0], "yyyy-MM-dd");
-      const endDate = format(visibleDates[visibleDates.length - 1], "yyyy-MM-dd");
+      const startDate = format(visibleDates[0]!, "yyyy-MM-dd");
+      const endDate = format(visibleDates[visibleDates.length - 1]!, "yyyy-MM-dd");
 
       const { data, error } = await supabase
         .from("room_daily_status")
@@ -390,7 +390,7 @@ export default function PMSCalendar({
 
       // Create a map: "roomId-date" -> status
       const statusMap: Record<string, string> = {};
-      const dataMap: Record<string, { status: string; pending?: boolean; cleaningLabel?: string; updated_by_name?: string }> = {};
+      const dataMap: Record<string, { status: string; pending?: boolean | undefined; cleaningLabel?: string | undefined; updated_by_name?: string | undefined }> = {};
       data?.forEach((item) => {
         const key = `${item.room_id}-${item.date}`;
         statusMap[key] = item.status;
@@ -409,7 +409,7 @@ export default function PMSCalendar({
   };
 
   // Helper to get room status data for a specific date
-  const getRoomStatusDataForDate = (roomId: string, date: Date): { status: string; pending?: boolean; cleaningLabel?: string; updated_by_name?: string } | null => {
+  const getRoomStatusDataForDate = (roomId: string, date: Date): { status: string; pending?: boolean | undefined; cleaningLabel?: string | undefined; updated_by_name?: string | undefined } | null => {
     const dateStr = format(date, "yyyy-MM-dd");
     return roomDailyStatusData[`${roomId}-${dateStr}`] || null;
   };
@@ -427,8 +427,8 @@ export default function PMSCalendar({
       if (!currentStore) return;
 
       // Fetch bookings for the visible date range
-      const startDate = format(visibleDates[0], "yyyy-MM-dd");
-      const endDate = format(visibleDates[visibleDates.length - 1], "yyyy-MM-dd");
+      const startDate = format(visibleDates[0]!, "yyyy-MM-dd");
+      const endDate = format(visibleDates[visibleDates.length - 1]!, "yyyy-MM-dd");
 
       // Include completed stays for historical occupancy, but not calendar cards.
       const { data: bookingsData, error } = await supabase
@@ -472,8 +472,8 @@ export default function PMSCalendar({
       }
 
       // Filter to only include bookings that actually overlap with visible dates
-      const visibleStartDate = startOfDay(visibleDates[0]);
-      const visibleEndDate = startOfDay(visibleDates[visibleDates.length - 1]);
+      const visibleStartDate = startOfDay(visibleDates[0]!);
+      const visibleEndDate = startOfDay(visibleDates[visibleDates.length - 1]!);
       
       const overlappingBookings = bookingsData.filter(booking => {
         const bookingStart = startOfDay(new Date(booking.date));
@@ -1268,7 +1268,7 @@ export default function PMSCalendar({
                             const visibleStartIndex = bookingStart ? dateIndex : 0;
                             let colspan = 0;
                             for (let i = visibleStartIndex; i < visibleDates.length; i++) {
-                              const checkDate = startOfDay(visibleDates[i]);
+                              const checkDate = startOfDay(visibleDates[i]!);
                               if (checkDate <= bookingEndDate) {
                                 colspan++;
                               } else {

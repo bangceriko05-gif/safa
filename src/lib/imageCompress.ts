@@ -6,7 +6,7 @@
  */
 export async function compressImage(
   file: File,
-  opts: { maxDim?: number; quality?: number } = {}
+  opts: { maxDim?: number | undefined; quality?: number | undefined } = {}
 ): Promise<File> {
   const maxDim = opts.maxDim ?? 1024;
   const quality = opts.quality ?? 0.55;

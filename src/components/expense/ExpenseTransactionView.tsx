@@ -44,9 +44,9 @@ interface Expense {
   date: string;
   created_by: string;
   store_id: string;
-  receipt_url?: string | null;
-  reference_no?: string | null;
-  supplier_id?: string | null;
+  receipt_url?: string | null | undefined;
+  reference_no?: string | null | undefined;
+  supplier_id?: string | null | undefined;
 }
 
 const PROCESS_TABS = [
@@ -58,7 +58,7 @@ const PROCESS_TABS = [
 
 interface ExpenseTransactionViewProps {
   timeRange: ReportTimeRange;
-  customDateRange?: DateRange;
+  customDateRange?: DateRange | undefined;
   searchQuery: string;
 }
 
@@ -78,7 +78,7 @@ export default function ExpenseTransactionView({ timeRange, customDateRange, sea
   const [paymentFilter, setPaymentFilter] = useState("all");
   const [verificationFilter, setVerificationFilter] = useState("all");
   const [expenseCategories, setExpenseCategories] = useState<{ id: string; name: string }[]>([]);
-  const [suppliers, setSuppliers] = useState<{ id: string; name: string; phone?: string | null; address?: string | null; no_rek?: string | null }[]>([]);
+  const [suppliers, setSuppliers] = useState<{ id: string; name: string; phone?: string | null | undefined; address?: string | null | undefined; no_rek?: string | null | undefined }[]>([]);
   const [noteDialogExpenseId, setNoteDialogExpenseId] = useState<string | null>(null);
   const [noteDialogData, setNoteDialogData] = useState<Expense | null>(null);
 
@@ -154,8 +154,8 @@ export default function ExpenseTransactionView({ timeRange, customDateRange, sea
   const handleEditPaste = useCallback((e: React.ClipboardEvent, type: "proof" | "receipt") => {
     const items = e.clipboardData.items;
     for (let i = 0; i < items.length; i++) {
-      if (items[i].type.startsWith("image/")) {
-        const file = items[i].getAsFile();
+      if (items[i]!.type.startsWith("image/")) {
+        const file = items[i]!.getAsFile();
         if (file) handleEditFileSelect(file, type);
         break;
       }
@@ -316,8 +316,8 @@ export default function ExpenseTransactionView({ timeRange, customDateRange, sea
   const handlePaste = useCallback((e: React.ClipboardEvent, type: "proof" | "receipt") => {
     const items = e.clipboardData.items;
     for (let i = 0; i < items.length; i++) {
-      if (items[i].type.startsWith("image/")) {
-        const file = items[i].getAsFile();
+      if (items[i]!.type.startsWith("image/")) {
+        const file = items[i]!.getAsFile();
         if (file) handleFileSelect(file, type);
         break;
       }

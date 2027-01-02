@@ -39,7 +39,7 @@ const parseThousand = (s: string) => {
 };
 
 export interface EditorProduct {
-  id?: string;
+  id?: string | undefined;
   name: string;
   sku: string;
   barcode: string;
@@ -60,13 +60,13 @@ export interface EditorProduct {
   show_on_website: boolean;
   is_featured: boolean;
   images: string[];
-  description?: string;
-  dynamic_price?: boolean;
+  description?: string | undefined;
+  dynamic_price?: boolean | undefined;
 }
 
 interface Props {
   productId: string | null;
-  copyMode?: boolean;
+  copyMode?: boolean | undefined;
   onClose: () => void;
   onSaved: () => void;
 }
@@ -938,7 +938,7 @@ export default function ProductEditorModal({ productId, copyMode = false, onClos
           {managerTable && (
             <ProductCategoryManager
               table={managerTable}
-              searchPlaceholder={`Cari ${managerLabels[managerTable].replace("Kelola ", "").toLowerCase()}...`}
+              searchPlaceholder={`Cari ${managerLabels[managerTable]!.replace("Kelola ", "").toLowerCase()}...`}
               onChanged={loadOptions}
             />
           )}

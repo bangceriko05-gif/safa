@@ -55,21 +55,21 @@ interface BookingData {
   status: string | null;
   room_id: string;
   room_name: string;
-  date?: string;
+  date?: string | undefined;
 }
 
 interface RoomData {
   id: string;
   name: string;
   status: string;
-  category_id?: string | null;
-  category_name?: string | null;
+  category_id?: string | null | undefined;
+  category_name?: string | null | undefined;
 }
 
 interface RoomDailyStatusData {
   room_id: string;
-  cleaning_submitted_at?: string | null;
-  cleaning_confirmed_at?: string | null;
+  cleaning_submitted_at?: string | null | undefined;
+  cleaning_confirmed_at?: string | null | undefined;
   status: string;
 }
 

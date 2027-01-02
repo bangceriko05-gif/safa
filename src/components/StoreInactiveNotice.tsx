@@ -5,7 +5,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 interface StoreInactiveNoticeProps {
-  storeName?: string;
+  storeName?: string | undefined;
   onLogout: () => void;
 }
 

@@ -118,7 +118,7 @@ export default function BankAccountDetailModal({ open, onClose, accountName, sto
     const startIdx = (currentPage - 1) * PAGE_SIZE;
     let bal = openingBalance;
     for (let i = 0; i < startIdx && i < filtered.length; i++) {
-      bal += filtered[i].debit - filtered[i].credit;
+      bal += filtered[i]!.debit - filtered[i]!.credit;
     }
     return paginated.map(r => {
       bal += r.debit - r.credit;

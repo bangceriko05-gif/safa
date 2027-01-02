@@ -2,37 +2,37 @@ import { supabase } from "@/integrations/supabase/client";
 
 export interface BillingRoom {
   id: string;
-  phone?: string;
-  customer_name?: string;
-  bid?: string | null;
+  phone?: string | undefined;
+  customer_name?: string | undefined;
+  bid?: string | null | undefined;
   store_id: string | null;
-  booking_group_id?: string | null;
-  date?: string | null;
-  start_time?: string | null;
-  end_time?: string | null;
+  booking_group_id?: string | null | undefined;
+  date?: string | null | undefined;
+  start_time?: string | null | undefined;
+  end_time?: string | null | undefined;
   room_id: string;
-  variant_id?: string | null;
+  variant_id?: string | null | undefined;
   variant_price_override?: number | null | undefined;
-  booking_duration_type?: string | null;
-  booking_duration_value?: number | null;
+  booking_duration_type?: string | null | undefined;
+  booking_duration_value?: number | null | undefined;
   duration: number;
   price: number;
-  price_2?: number | null;
-  dual_payment?: boolean | null;
-  payment_method?: string | null;
-  payment_method_2?: string | null;
-  reference_no?: string | null;
-  reference_no_2?: string | null;
-  payment_proof_url?: string | null;
-  payment_proof_url_2?: string | null;
-  discount_type?: string | null;
-  discount_value?: number | null;
-  discount_applies_to?: string | null;
-  ota_source?: string | null;
-  ota_booking_id?: string | null;
-  status?: string | null;
-  rooms?: { name: string } | null;
-  room_variants?: { price: number; variant_name: string; booking_duration_type: string | null; booking_duration_value: number | null } | null;
+  price_2?: number | null | undefined;
+  dual_payment?: boolean | null | undefined;
+  payment_method?: string | null | undefined;
+  payment_method_2?: string | null | undefined;
+  reference_no?: string | null | undefined;
+  reference_no_2?: string | null | undefined;
+  payment_proof_url?: string | null | undefined;
+  payment_proof_url_2?: string | null | undefined;
+  discount_type?: string | null | undefined;
+  discount_value?: number | null | undefined;
+  discount_applies_to?: string | null | undefined;
+  ota_source?: string | null | undefined;
+  ota_booking_id?: string | null | undefined;
+  status?: string | null | undefined;
+  rooms?: { name: string } | null | undefined;
+  room_variants?: { price: number; variant_name: string; booking_duration_type: string | null; booking_duration_value: number | null } | null | undefined;
 }
 
 export function billingOwner(rooms: BillingRoom[]) {
@@ -63,7 +63,7 @@ export function groupBillingTotals(rooms: BillingRoom[], productTotal = 0) {
   return { owner, roomTotal, productTotal, discount, total, paid1, paid2, paid: paid1 + paid2, remaining: total - paid1 - paid2 };
 }
 
-export async function fetchGroupBilling(booking: { id: string; store_id?: string | null; booking_group_id?: string | null }) {
+export async function fetchGroupBilling(booking: { id: string; store_id?: string | null | undefined; booking_group_id?: string | null | undefined }) {
   let query = supabase.from("bookings").select("*, rooms(name)");
   query = booking.booking_group_id ? query.eq("booking_group_id", booking.booking_group_id) : query.eq("id", booking.id);
   if (booking.store_id) query = query.eq("store_id", booking.store_id);

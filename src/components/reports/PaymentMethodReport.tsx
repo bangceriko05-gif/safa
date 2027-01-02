@@ -32,8 +32,8 @@ interface PaymentDetail {
   amount: number;
   date: string;
   payment_method: string;
-  description?: string;
-  bid?: string;
+  description?: string | undefined;
+  bid?: string | undefined;
 }
 
 export default function PaymentMethodReport() {
@@ -104,8 +104,8 @@ export default function PaymentMethodReport() {
         const m1 = b.payment_method || "Belum Diisi";
         const p1 = Number(b.price) || 0;
         ensureMethod(m1);
-        methodMap[m1].bookingCount += 1;
-        methodMap[m1].bookingRevenue += p1;
+        methodMap[m1]!.bookingCount += 1;
+        methodMap[m1]!.bookingRevenue += p1;
 
         allDetails.push({
           id: b.id,
@@ -121,8 +121,8 @@ export default function PaymentMethodReport() {
           const m2 = b.payment_method_2;
           const p2 = Number(b.price_2) || 0;
           ensureMethod(m2);
-          methodMap[m2].bookingCount += 1;
-          methodMap[m2].bookingRevenue += p2;
+          methodMap[m2]!.bookingCount += 1;
+          methodMap[m2]!.bookingRevenue += p2;
 
           allDetails.push({
             id: b.id + '_2',
@@ -140,8 +140,8 @@ export default function PaymentMethodReport() {
         const m = i.payment_method || "Belum Diisi";
         const amt = Number(i.amount) || 0;
         ensureMethod(m);
-        methodMap[m].incomeCount += 1;
-        methodMap[m].incomeRevenue += amt;
+        methodMap[m]!.incomeCount += 1;
+        methodMap[m]!.incomeRevenue += amt;
 
         allDetails.push({
           id: i.id,

@@ -17,9 +17,9 @@ import { profileLoginCallback, profileStoreSelectionPath } from "@/utils/profile
 import { canAccessOutlet } from "@/utils/subscription";
 
 interface ValidationErrors {
-  name?: string;
-  email?: string;
-  password?: string;
+  name?: string | undefined;
+  email?: string | undefined;
+  password?: string | undefined;
 }
 
 export default function Auth() {

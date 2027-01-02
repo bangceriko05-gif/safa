@@ -49,54 +49,54 @@ interface ScheduleTableProps {
   userRole: string | null;
   onAddBooking: (roomId: string, time: string) => void;
   onEditBooking: (booking: any) => void;
-  displaySize?: string;
+  displaySize?: string | undefined;
 }
 
 interface Room {
   id: string;
   name: string;
   status: string;
-  created_at?: string;
+  created_at?: string | undefined;
 }
 
 interface Booking {
   id: string;
   customer_name: string;
-  phone?: string;
-  reference_no?: string;
+  phone?: string | undefined;
+  reference_no?: string | undefined;
   room_id: string;
   start_time: string;
   end_time: string;
   duration: number;
   price: number;
-  price_2?: number;
-  dual_payment?: boolean;
-  payment_method?: string;
-  payment_method_2?: string;
-  note?: string;
-  created_by?: string;
-  status?: string;
-  discount_value?: number;
-  discount_type?: string;
-  discount_applies_to?: string;
-  checked_in_by?: string;
-  checked_in_at?: string;
-  checked_out_by?: string;
-  checked_out_at?: string;
-  confirmed_by?: string;
-  confirmed_at?: string;
-  bid?: string;
-  variant_price_override?: number | null;
+  price_2?: number | undefined;
+  dual_payment?: boolean | undefined;
+  payment_method?: string | undefined;
+  payment_method_2?: string | undefined;
+  note?: string | undefined;
+  created_by?: string | undefined;
+  status?: string | undefined;
+  discount_value?: number | undefined;
+  discount_type?: string | undefined;
+  discount_applies_to?: string | undefined;
+  checked_in_by?: string | undefined;
+  checked_in_at?: string | undefined;
+  checked_out_by?: string | undefined;
+  checked_out_at?: string | undefined;
+  confirmed_by?: string | undefined;
+  confirmed_at?: string | undefined;
+  bid?: string | undefined;
+  variant_price_override?: number | null | undefined;
 }
 
 interface BookingWithAdmin extends Booking {
-  admin_name?: string;
-  products_total?: number;
-  checked_in_by_name?: string;
-  checked_out_by_name?: string;
-  confirmed_by_name?: string;
-  room_subtotal?: number;
-  variant_price?: number;
+  admin_name?: string | undefined;
+  products_total?: number | undefined;
+  checked_in_by_name?: string | undefined;
+  checked_out_by_name?: string | undefined;
+  confirmed_by_name?: string | undefined;
+  room_subtotal?: number | undefined;
+  variant_price?: number | undefined;
 }
 
 export default function ScheduleTable({
@@ -127,7 +127,7 @@ export default function ScheduleTable({
     return localStorage.getItem("booking-text-color") || "#1F2937";
   });
   const [roomDailyStatus, setRoomDailyStatus] = useState<Record<string, string>>({});
-  const [roomDailyStatusData, setRoomDailyStatusData] = useState<Record<string, { status: string; pending?: boolean; cleaningLabel?: string; updated_by_name?: string }>>({});
+  const [roomDailyStatusData, setRoomDailyStatusData] = useState<Record<string, { status: string; pending?: boolean | undefined; cleaningLabel?: string | undefined; updated_by_name?: string | undefined }>>({});
   const [updatingPopupStatus, setUpdatingPopupStatus] = useState<string | null>(null);
   const [confirmReadyRoom, setConfirmReadyRoom] = useState<{ roomId: string; roomName: string } | null>(null);
   const [cancelBooking, setCancelBooking] = useState<{ bookingId: string; bookingData: BookingWithAdmin } | null>(null);
@@ -159,7 +159,7 @@ export default function ScheduleTable({
 
   const toMinutes = (t: string) => {
     const [h, m] = t.split(":").map((v) => parseInt(v) || 0);
-    return h * 60 + m;
+    return h! * 60 + m!;
   };
   const fromMinutes = (m: number) => {
     const total = ((m % 1440) + 1440) % 1440;
@@ -436,7 +436,7 @@ export default function ScheduleTable({
       if (error) throw error;
 
       const map: Record<string, string> = {};
-      const dataMap: Record<string, { status: string; pending?: boolean; cleaningLabel?: string; updated_by_name?: string }> = {};
+      const dataMap: Record<string, { status: string; pending?: boolean | undefined; cleaningLabel?: string | undefined; updated_by_name?: string | undefined }> = {};
       
       // Get user names for updated_by
       const userIds = data?.map(r => r.updated_by).filter(Boolean) || [];
@@ -1175,13 +1175,13 @@ export default function ScheduleTable({
                         ) : isReadyAfterUse && roomDailyStatusData[room.id]?.updated_by_name ? (
                           <span 
                             className={`${size.fontSize} text-teal-600 dark:text-teal-400 font-medium`} 
-                            title={`Sudah dibersihkan oleh: ${roomDailyStatusData[room.id].updated_by_name}`}
+                            title={`Sudah dibersihkan oleh: ${roomDailyStatusData[room.id]!.updated_by_name}`}
                           >
                             ✓ Bersih
                           </span>
                         ) : roomDailyStatusData[room.id]?.status === "Aktif" && roomDailyStatusData[room.id]?.updated_by_name ? (
-                          <span className={`${size.fontSize} text-muted-foreground`} title={`Direadykan oleh: ${roomDailyStatusData[room.id].updated_by_name}`}>
-                            (Ready - {roomDailyStatusData[room.id].updated_by_name})
+                          <span className={`${size.fontSize} text-muted-foreground`} title={`Direadykan oleh: ${roomDailyStatusData[room.id]!.updated_by_name}`}>
+                            (Ready - {roomDailyStatusData[room.id]!.updated_by_name})
                           </span>
                         ) : isBlocked ? (
                           <span className={`${size.fontSize} text-muted-foreground`}>

@@ -19,29 +19,29 @@ interface Props {
 }
 
 interface Header {
-  date?: string;
-  status?: string;
-  notes?: string | null;
-  total_amount?: number | null;
-  total_difference?: number | null;
-  total_value_difference?: number | null;
-  supplier_name?: string | null;
-  recipient?: string | null;
-  reason?: string | null;
-  customer_name?: string | null;
-  phone?: string | null;
-  room_name?: string | null;
-  price?: number | null;
+  date?: string | undefined;
+  status?: string | undefined;
+  notes?: string | null | undefined;
+  total_amount?: number | null | undefined;
+  total_difference?: number | null | undefined;
+  total_value_difference?: number | null | undefined;
+  supplier_name?: string | null | undefined;
+  recipient?: string | null | undefined;
+  reason?: string | null | undefined;
+  customer_name?: string | null | undefined;
+  phone?: string | null | undefined;
+  room_name?: string | null | undefined;
+  price?: number | null | undefined;
 }
 
 interface Item {
   product_name: string;
   quantity: number;
-  unit_price?: number;
-  subtotal?: number;
-  difference?: number;
-  system_qty?: number;
-  actual_qty?: number;
+  unit_price?: number | undefined;
+  subtotal?: number | undefined;
+  difference?: number | undefined;
+  system_qty?: number | undefined;
+  actual_qty?: number | undefined;
 }
 
 const fmtMoney = (n: number) =>

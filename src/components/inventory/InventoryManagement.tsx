@@ -80,7 +80,7 @@ function PlaceholderWithToolbar({
   description: string;
   icon: React.ElementType;
   searchPlaceholder: string;
-  addLabel?: string;
+  addLabel?: string | undefined;
 }) {
   const [search, setSearch] = useState("");
   const [pageSize, setPageSize] = useState(10);

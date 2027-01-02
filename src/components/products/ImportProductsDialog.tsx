@@ -249,13 +249,13 @@ export default function ImportProductsDialog({ open, onOpenChange, onImported }:
 
       // same Nama Produk but different SKU Produk
       nameCount.forEach((idxs, n) => {
-        const skus = new Set(idxs.map((i) => String(rows[i]["SKU Produk"] || "").trim().toLowerCase()));
+        const skus = new Set(idxs.map((i) => String(rows[i]!["SKU Produk"] || "").trim().toLowerCase()));
         if (skus.size > 1) idxs.forEach((i) => add(i, `Nama Produk "${n}" memiliki SKU berbeda di file`));
       });
 
       // same SKU Produk but different Nama Produk
       skuCount.forEach((idxs, s) => {
-        const names = new Set(idxs.map((i) => String(rows[i]["Nama Produk"] || "").trim().toLowerCase()));
+        const names = new Set(idxs.map((i) => String(rows[i]!["Nama Produk"] || "").trim().toLowerCase()));
         if (names.size > 1) idxs.forEach((i) => add(i, `SKU Produk "${s}" memiliki Nama berbeda di file`));
       });
 
@@ -343,13 +343,13 @@ export default function ImportProductsDialog({ open, onOpenChange, onImported }:
     try {
       const buf = await f.arrayBuffer();
       const wb = XLSX.read(buf, { type: "array" });
-      const ws = wb.Sheets[wb.SheetNames[0]];
+      const ws = wb.Sheets[wb.SheetNames[0]!];
       const json = XLSX.utils.sheet_to_json<Row>(ws, { defval: "" });
       if (json.length === 0) {
         toast.error("File kosong");
         return;
       }
-      const hdrs = Object.keys(json[0]);
+      const hdrs = Object.keys(json[0]!);
       setHeaders(hdrs);
       setRows(json);
       toast.success(`${json.length} baris dimuat`);
@@ -505,8 +505,8 @@ export default function ImportProductsDialog({ open, onOpenChange, onImported }:
         }
         if (cancelRef.current) break;
         const first = gRows[0];
-        const name = String(first["Nama Produk"] || "").trim();
-        const sku = String(first["SKU Produk"] || "").trim() || null;
+        const name = String(first!["Nama Produk"] || "").trim();
+        const sku = String(first!["SKU Produk"] || "").trim() || null;
         processed++;
         setProgress({
           current: processed,
@@ -514,21 +514,21 @@ export default function ImportProductsDialog({ open, onOpenChange, onImported }:
           label: `${mode === "create" ? "Menambahkan" : "Memperbarui"} ${processed}/${totalGroups}: ${name}`,
         });
 
-        const categoryId = await ensureRef("product_categories", catMap, String(first["Kategori"] || ""));
-        const collectionId = await ensureRef("product_collections", colMap, String(first["Koleksi"] || ""));
-        const brandId = await ensureRef("product_brands", brMap, String(first["Brand"] || ""));
-        const materialId = await ensureRef("product_materials", matMap, String(first["Jenis Bahan"] || ""));
-        const storageId = await ensureRef("product_storages", stoMap, String(first["Penyimpanan"] || ""));
+        const categoryId = await ensureRef("product_categories", catMap, String(first!["Kategori"] || ""));
+        const collectionId = await ensureRef("product_collections", colMap, String(first!["Koleksi"] || ""));
+        const brandId = await ensureRef("product_brands", brMap, String(first!["Brand"] || ""));
+        const materialId = await ensureRef("product_materials", matMap, String(first!["Jenis Bahan"] || ""));
+        const storageId = await ensureRef("product_storages", stoMap, String(first!["Penyimpanan"] || ""));
 
-        const price = Number(first["Harga Jual"]) || 0;
-        const purchase = Number(first["Harga Modal"]) || 0;
-        const stock = Number(first["Stok"]) || 0;
-        const hasCol = (k: string) => Object.prototype.hasOwnProperty.call(first, k) && first[k] !== "" && first[k] !== null && first[k] !== undefined;
-        const track = hasCol("Lacak Inventori") ? truthy(first["Lacak Inventori"]) : true;
-        const website = hasCol("Aktifkan di Website") ? truthy(first["Aktifkan di Website"]) : false;
-        const dynamicPrice = hasCol("Harga Dinamis") ? truthy(first["Harga Dinamis"]) : false;
-        const taxEnabled = hasCol("PPN Aktif") ? truthy(first["PPN Aktif"]) : false;
-        const isActive = hasCol("Produk Aktif") ? truthy(first["Produk Aktif"]) : true;
+        const price = Number(first!["Harga Jual"]) || 0;
+        const purchase = Number(first!["Harga Modal"]) || 0;
+        const stock = Number(first!["Stok"]) || 0;
+        const hasCol = (k: string) => Object.prototype.hasOwnProperty.call(first, k) && first![k] !== "" && first![k] !== null && first![k] !== undefined;
+        const track = hasCol("Lacak Inventori") ? truthy(first!["Lacak Inventori"]) : true;
+        const website = hasCol("Aktifkan di Website") ? truthy(first!["Aktifkan di Website"]) : false;
+        const dynamicPrice = hasCol("Harga Dinamis") ? truthy(first!["Harga Dinamis"]) : false;
+        const taxEnabled = hasCol("PPN Aktif") ? truthy(first!["PPN Aktif"]) : false;
+        const isActive = hasCol("Produk Aktif") ? truthy(first!["Produk Aktif"]) : true;
 
         try {
           const payload: any = {
@@ -666,9 +666,9 @@ export default function ImportProductsDialog({ open, onOpenChange, onImported }:
           // Tiers from first row only (product-level)
           for (let n = 1; n <= 20; n++) {
             if (cancelRef.current) break;
-            const label = String(first[`Tipe Pelanggan ${n}`] || "").trim();
-            const qty = Number(first[`Qty Order ${n}`]) || 0;
-            const tprice = Number(first[`Harga Jual ${n}`]) || 0;
+            const label = String(first![`Tipe Pelanggan ${n}`] || "").trim();
+            const qty = Number(first![`Qty Order ${n}`]) || 0;
+            const tprice = Number(first![`Harga Jual ${n}`]) || 0;
             if (!label && !qty && !tprice) continue;
             if (qty <= 0 && tprice <= 0) continue;
             const { data: insertedTier, error: tErr } = await supabase

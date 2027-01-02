@@ -37,7 +37,7 @@ export default function BookingOrdersSection({ booking, canEdit }: Props) {
       const grouped: Record<string, any[]> = {};
       (its || []).forEach((it: any) => {
         if (!grouped[it.booking_order_id]) grouped[it.booking_order_id] = [];
-        grouped[it.booking_order_id].push(it);
+        grouped[it.booking_order_id]!.push(it);
       });
       setItems(grouped);
     } else {

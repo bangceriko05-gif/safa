@@ -26,11 +26,11 @@ interface CleaningProfileViewProps {
   profile: { name: string; email: string; roleLabel: string };
   storeId: string;
   storeName: string;
-  isActive?: boolean;
+  isActive?: boolean | undefined;
   title: string;
-  embedded?: boolean;
+  embedded?: boolean | undefined;
   onBack: () => void;
-  headerAction?: ReactNode;
+  headerAction?: ReactNode | undefined;
 }
 
 const RANGE_OPTIONS: readonly { value: CleaningHistoryRange; label: string }[] = [

@@ -14,7 +14,7 @@ const USER_CONTEXT_TTL_MS = 60_000;
 const userContextCache = new Map<string, { at: number; data: { isSuperAdmin: boolean; name: string; role: string } }>();
 const userContextInflight = new Map<string, Promise<{ isSuperAdmin: boolean; name: string; role: string }>>();
 
-async function getCachedUserContext(user: { id: string; email?: string | null }) {
+async function getCachedUserContext(user: { id: string; email?: string | null | undefined }) {
   const now = Date.now();
   const cached = userContextCache.get(user.id);
   if (cached && now - cached.at < USER_CONTEXT_TTL_MS) return cached.data;

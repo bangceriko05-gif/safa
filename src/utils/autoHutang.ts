@@ -7,7 +7,7 @@ interface AutoHutangParams {
   description: string;
   storeId: string;
   userId: string;
-  bid?: string | null;
+  bid?: string | null | undefined;
 }
 
 /**

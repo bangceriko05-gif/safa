@@ -33,7 +33,7 @@ interface PurchaseRow {
   payment_method: string | null;
   process_status: string;
   notes: string | null;
-  payment_proof_url?: string | null;
+  payment_proof_url?: string | null | undefined;
 }
 
 interface PurchaseItemRow {

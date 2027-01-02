@@ -13,18 +13,18 @@ export type PrinterConnection = "bluetooth" | "usb" | "serial" | "lan";
 export interface PrinterConfig {
   connection: PrinterConnection;
   paper: number; // mm: 52 | 58 | 80
-  deviceName?: string;
+  deviceName?: string | undefined;
   /** Explicit connection state; false when user disconnected, true once paired/configured */
-  connected?: boolean;
+  connected?: boolean | undefined;
   /** Saved USB/Serial hardware identifiers for matching previously granted devices */
-  vendorId?: number;
-  productId?: number;
+  vendorId?: number | undefined;
+  productId?: number | undefined;
   // lan
-  host?: string;
-  port?: number;
-  bridgeUrl?: string;
+  host?: string | undefined;
+  port?: number | undefined;
+  bridgeUrl?: string | undefined;
   // serial
-  baudRate?: number;
+  baudRate?: number | undefined;
   // behaviour
   autoCut: boolean;
   openDrawer: boolean;
@@ -474,8 +474,8 @@ async function writeLan(data: Uint8Array, config: PrinterConfig) {
 
 export interface PairPrinterResult {
   deviceName: string;
-  vendorId?: number;
-  productId?: number;
+  vendorId?: number | undefined;
+  productId?: number | undefined;
 }
 
 /** Resolve effective printer config for an outlet, falling back to an active live session device if needed. */
@@ -646,7 +646,7 @@ export async function disconnectPrinter(storeId?: string) {
 export async function printRaw(
   data: Uint8Array,
   config: PrinterConfig,
-  options?: { allowPrompt?: boolean }
+  options?: { allowPrompt?: boolean | undefined }
 ): Promise<void> {
   const allowPrompt = options?.allowPrompt ?? false;
   const copies = Math.max(1, config.copies || 1);

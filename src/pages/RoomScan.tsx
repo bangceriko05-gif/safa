@@ -22,7 +22,7 @@ interface OrderRow {
   payment_status: string;
   process_status: string;
   customer_name: string | null;
-  booking_order_items?: OrderItem[];
+  booking_order_items?: OrderItem[] | undefined;
 }
 
 const fmt = (n: number) =>

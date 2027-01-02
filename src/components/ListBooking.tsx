@@ -58,10 +58,10 @@ import CancelBookingDialog from "@/components/booking/CancelBookingDialog";
 interface ListBookingProps {
   userRole: string | null;
   onEditBooking: (booking: any) => void;
-  onAddBooking?: () => void;
-  timeRange?: "today" | "yesterday" | "thisMonth" | "lastMonth" | "allTime" | "custom";
-  customDateRange?: DateRange;
-  searchQuery?: string;
+  onAddBooking?: (() => void) | undefined;
+  timeRange?: "today" | "yesterday" | "thisMonth" | "lastMonth" | "allTime" | "custom" | undefined;
+  customDateRange?: DateRange | undefined;
+  searchQuery?: string | undefined;
 }
 
 interface BookingWithRoom {
@@ -90,11 +90,11 @@ interface BookingOrderRow {
   date: string;
   total_amount: number;
   payment_status: string;
-  process_status?: string;
+  process_status?: string | undefined;
   payment_method: string | null;
   note: string | null;
   created_at: string;
-  items?: { product_name: string; quantity: number; unit_price: number; subtotal: number }[];
+  items?: { product_name: string; quantity: number; unit_price: number; subtotal: number }[] | undefined;
 }
 
 export default function ListBooking({ userRole, onEditBooking, onAddBooking, timeRange: externalTimeRange, customDateRange: externalCustomDateRange, searchQuery: externalSearchQuery }: ListBookingProps) {
@@ -132,7 +132,7 @@ export default function ListBooking({ userRole, onEditBooking, onAddBooking, tim
   const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
   const [orderItemsById, setOrderItemsById] = useState<Record<string, BookingOrderRow["items"]>>({});
   const [editingPosOrder, setEditingPosOrder] = useState<any | null>(null);
-  const [cancelBooking, setCancelBooking] = useState<{ bookingId: string; currentStatus: string | null; customerName?: string } | null>(null);
+  const [cancelBooking, setCancelBooking] = useState<{ bookingId: string; currentStatus: string | null; customerName?: string | undefined } | null>(null);
 
   const navigate = useNavigate();
   const openPosOrder = (orderId: string) => {
@@ -155,7 +155,7 @@ export default function ListBooking({ userRole, onEditBooking, onAddBooking, tim
         const grouped: Record<string, any[]> = {};
         (data || []).forEach((it: any) => {
           if (!grouped[it.booking_order_id]) grouped[it.booking_order_id] = [];
-          grouped[it.booking_order_id].push(it);
+          grouped[it.booking_order_id]!.push(it);
         });
         setOrderItemsById((prev) => ({ ...prev, ...grouped }));
       }
@@ -338,7 +338,7 @@ export default function ListBooking({ userRole, onEditBooking, onAddBooking, tim
         };
         if (o.booking_id) {
           if (!grouped[o.booking_id]) grouped[o.booking_id] = [];
-          grouped[o.booking_id].push(row);
+          grouped[o.booking_id]!.push(row);
         } else {
           pos.push(row);
         }
@@ -637,7 +637,7 @@ export default function ListBooking({ userRole, onEditBooking, onAddBooking, tim
           const grouped: Record<string, any[]> = {};
           (data || []).forEach((it: any) => {
             if (!grouped[it.booking_order_id]) grouped[it.booking_order_id] = [];
-            grouped[it.booking_order_id].push(it);
+            grouped[it.booking_order_id]!.push(it);
           });
           setOrderItemsById((prev) => ({ ...prev, ...grouped }));
         });

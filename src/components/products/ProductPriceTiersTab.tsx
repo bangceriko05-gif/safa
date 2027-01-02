@@ -14,7 +14,7 @@ import { toast } from "sonner";
 import { Plus, Trash2 } from "lucide-react";
 
 interface Tier {
-  id?: string;
+  id?: string | undefined;
   min_quantity: number;
   price: number;
   label: string;
@@ -53,8 +53,8 @@ export default function ProductPriceTiersTab({ productId }: Props) {
 
   const remove = async (i: number) => {
     const t = tiers[i];
-    if (t.id) {
-      await supabase.from("product_price_tiers").delete().eq("id", t.id);
+    if (t!.id) {
+      await supabase.from("product_price_tiers").delete().eq("id", t!.id);
     }
     setTiers((prev) => prev.filter((_, idx) => idx !== i));
   };

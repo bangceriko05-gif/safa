@@ -54,7 +54,7 @@ export interface BookingExportData {
   payment_method_2: string;
   status: string;
   source: string;
-  products?: { product_name: string; quantity: number; subtotal: number }[];
+  products?: { product_name: string; quantity: number; subtotal: number }[] | undefined;
 }
 
 export interface ExpenseExportData {
@@ -623,10 +623,10 @@ export interface EmployeePerformanceExportData {
     user_name: string;
     rooms_cleaned: number;
     rooms_list: string[];
-    total_points?: number;
-    criteria?: { name: string; count: number; points: number }[];
+    total_points?: number | undefined;
+    criteria?: { name: string; count: number; points: number }[] | undefined;
   }[];
-  criteria?: { name: string; count: number; points: number }[];
+  criteria?: { name: string; count: number; points: number }[] | undefined;
   logs: {
     bid: string;
     customer_name: string;
@@ -636,11 +636,11 @@ export interface EmployeePerformanceExportData {
     cleaned_by: string;
     cleaned_at: string;
     turnaround_minutes: number | null;
-    points?: number;
-    criteria?: { name: string; points: number }[];
+    points?: number | undefined;
+    criteria?: { name: string; points: number }[] | undefined;
   }[];
   summary: {
-    total_points?: number;
+    total_points?: number | undefined;
     total_rooms_cleaned: number;
     total_employees: number;
     avg_turnaround_minutes: number;

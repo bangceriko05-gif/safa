@@ -139,11 +139,11 @@ interface Expense {
   amount: number;
   category: string;
   date: string;
-  bid?: string;
+  bid?: string | undefined;
   created_by: string;
-  creator_name?: string;
-  payment_method?: string;
-  payment_proof_url?: string;
+  creator_name?: string | undefined;
+  payment_method?: string | undefined;
+  payment_proof_url?: string | undefined;
 }
 
 interface Product {
@@ -165,13 +165,13 @@ interface AdditionalIncome {
   description: string;
   amount: number;
   date: string;
-  bid?: string;
+  bid?: string | undefined;
   created_by: string;
-  creator_name?: string;
-  customer_name?: string;
-  payment_method?: string;
-  reference_no?: string;
-  products?: SelectedProduct[];
+  creator_name?: string | undefined;
+  customer_name?: string | undefined;
+  payment_method?: string | undefined;
+  reference_no?: string | undefined;
+  products?: SelectedProduct[] | undefined;
 }
 
 interface BookingPaymentDetail {
@@ -1018,15 +1018,15 @@ export default function Reports() {
       product_id: product.id,
       product_name: product.name,
       product_price: product.price,
-      subtotal: product.price * newProducts[index].quantity,
+      subtotal: product.price * newProducts[index]!.quantity,
     };
     setSelectedProducts(newProducts);
   };
 
   const handleProductQuantityChange = (index: number, quantity: number) => {
     const newProducts = [...selectedProducts];
-    newProducts[index].quantity = quantity;
-    newProducts[index].subtotal = newProducts[index].product_price * quantity;
+    newProducts[index]!.quantity = quantity;
+    newProducts[index]!.subtotal = newProducts[index]!.product_price * quantity;
     setSelectedProducts(newProducts);
   };
 

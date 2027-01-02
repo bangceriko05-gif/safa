@@ -445,7 +445,7 @@ export default function JournalEntries() {
     let balanceBefore = 0;
     const startIdx = (currentPage - 1) * pageSize;
     for (let i = 0; i < startIdx && i < filteredRows.length; i++) {
-      balanceBefore += filteredRows[i].amountIn - filteredRows[i].amountOut;
+      balanceBefore += filteredRows[i]!.amountIn - filteredRows[i]!.amountOut;
     }
     let balance = balanceBefore;
     return paginatedRows.map((r) => {

@@ -7,8 +7,8 @@ export interface CleaningHistoryRow {
   date: string;
   updated_at: string;
   cleaning_started_at: string | null;
-  cleaning_points?: number;
-  cleaning_criteria?: CleaningCriterionSnapshot[];
+  cleaning_points?: number | undefined;
+  cleaning_criteria?: CleaningCriterionSnapshot[] | undefined;
 }
 
 export type CleaningHistoryRange = 'today' | '7d' | '30d' | 'month' | 'all';

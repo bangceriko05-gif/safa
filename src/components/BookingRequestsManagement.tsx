@@ -438,8 +438,8 @@ export default function BookingRequestsManagement() {
 
       const reqStart = parseTime(request.start_time);
       const reqEnd = parseTime(request.end_time);
-      const reqStartMinutes = reqStart.hour * 60 + reqStart.minute;
-      const reqEndMinutes = reqEnd.hour * 60 + reqEnd.minute;
+      const reqStartMinutes = reqStart.hour! * 60 + reqStart.minute;
+      const reqEndMinutes = reqEnd.hour! * 60 + reqEnd.minute;
 
       // Filter available rooms
       const available = categoryRooms.filter(room => {
@@ -448,8 +448,8 @@ export default function BookingRequestsManagement() {
         for (const booking of roomBookings) {
           const bookStart = parseTime(booking.start_time);
           const bookEnd = parseTime(booking.end_time);
-          const bookStartMinutes = bookStart.hour * 60 + bookStart.minute;
-          const bookEndMinutes = bookEnd.hour * 60 + bookEnd.minute;
+          const bookStartMinutes = bookStart.hour! * 60 + bookStart.minute;
+          const bookEndMinutes = bookEnd.hour! * 60 + bookEnd.minute;
           
           // Check for overlap: true if ranges overlap
           // Two ranges [A,B] and [C,D] overlap if A < D AND C < B

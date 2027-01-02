@@ -1,11 +1,11 @@
 import { MapPin, CalendarIcon, Clock } from "lucide-react";
 
 interface BookingSummaryProps {
-  branch?: string;
-  date?: string;
-  startTime?: string;
-  endTime?: string;
-  variant?: "compact" | "full";
+  branch?: string | undefined;
+  date?: string | undefined;
+  startTime?: string | undefined;
+  endTime?: string | undefined;
+  variant?: "compact" | "full" | undefined;
 }
 
 export default function BookingSummary({

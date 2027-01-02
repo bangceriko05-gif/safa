@@ -97,7 +97,7 @@ function openReceiptTab(url: string, afterPrinterError = false) {
 export function bookingReceiptUrl(opts: {
   bookingId?: string | null | undefined;
   orderId?: string | null | undefined;
-  combined?: boolean;
+  combined?: boolean | undefined;
 }): string {
   const params = new URLSearchParams();
   if (opts.bookingId) params.set("id", opts.bookingId);
@@ -144,7 +144,7 @@ async function fetchHeaderMeta(storeId?: string | null, fallbackName = "ANKA PMS
 }
 
 async function markFreePpnItems(
-  items: { product_id?: string | null; name: string; quantity: number; subtotal: number; freePpn?: boolean }[],
+  items: { product_id?: string | null | undefined; name: string; quantity: number; subtotal: number; freePpn?: boolean | undefined }[],
   taxActive: boolean
 ) {
   const ids = Array.from(new Set(items.map((i) => i.product_id).filter(Boolean))) as string[];
@@ -181,7 +181,7 @@ function bookingStatusLabel(status: string | null | undefined): string {
 async function loadBookingEscPosInput(opts: {
   bookingId?: string | null | undefined;
   orderId?: string | null | undefined;
-  combined?: boolean;
+  combined?: boolean | undefined;
 }): Promise<BookingReceiptEscPosInput> {
   const { bookingId, orderId, combined } = opts;
 
@@ -520,7 +520,7 @@ export function printBookingReceipt(opts: {
   storeId?: string | null | undefined;
   bookingId?: string | null | undefined;
   orderId?: string | null | undefined;
-  combined?: boolean;
+  combined?: boolean | undefined;
 }): Promise<DirectPrintOutcome> {
   const url = bookingReceiptUrl(opts);
   const storeId = opts.storeId || undefined;

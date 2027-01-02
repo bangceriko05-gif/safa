@@ -5,59 +5,59 @@ import type { PrinterConfig } from "@/lib/thermalPrinter";
 
 export interface ReceiptHeaderMeta {
   businessName: string;
-  businessAddress?: string | null;
-  businessPhone?: string | null;
-  managerName?: string | null;
-  showManagerSignature?: boolean;
-  footerText?: string | null;
+  businessAddress?: string | null | undefined;
+  businessPhone?: string | null | undefined;
+  managerName?: string | null | undefined;
+  showManagerSignature?: boolean | undefined;
+  footerText?: string | null | undefined;
 }
 
 export interface BookingReceiptEscPosInput {
   header: ReceiptHeaderMeta;
   title: "NOTA BOOKING" | "NOTA ORDER" | "NOTA GABUNGAN";
-  bid?: string | null;
+  bid?: string | null | undefined;
   createdAt: string;
-  customerName?: string | null;
-  phone?: string | null;
-  statusLabel?: string | null;
+  customerName?: string | null | undefined;
+  phone?: string | null | undefined;
+  statusLabel?: string | null | undefined;
   orderOnlyMode: boolean;
-  checkInDate?: string | null;
-  checkOutDate?: Date | null;
-  duration?: number;
-  durationUnit?: string;
-  roomName?: string;
-  variantName?: string | null;
+  checkInDate?: string | null | undefined;
+  checkOutDate?: Date | null | undefined;
+  duration?: number | undefined;
+  durationUnit?: string | undefined;
+  roomName?: string | undefined;
+  variantName?: string | null | undefined;
   multiRooms?: { label: string; amount: number }[] | undefined;
   roomSubtotal: number;
-  products: { name: string; quantity: number; subtotal: number; freePpn?: boolean }[];
+  products: { name: string; quantity: number; subtotal: number; freePpn?: boolean | undefined }[];
   discountAmount: number;
-  discountLabel?: string;
-  deposit?: { label: string; amount: number } | null;
-  serviceCharge?: { label: string; amount: number } | null;
-  tax?: { label: string; amount: number } | null;
-  orderOther?: { label: string; amount: number } | null;
+  discountLabel?: string | undefined;
+  deposit?: { label: string; amount: number } | null | undefined;
+  serviceCharge?: { label: string; amount: number } | null | undefined;
+  tax?: { label: string; amount: number } | null | undefined;
+  orderOther?: { label: string; amount: number } | null | undefined;
   grandTotal: number;
   isLunas: boolean;
-  payments: { label: string; method: string; amount: number; ref?: string | null }[];
+  payments: { label: string; method: string; amount: number; ref?: string | null | undefined }[];
   totalPaid: number;
   remaining: number;
-  note?: string | null;
+  note?: string | null | undefined;
 }
 
 export interface TransactionReceiptEscPosInput {
   header: ReceiptHeaderMeta;
   isExpense: boolean;
-  bid?: string | null;
+  bid?: string | null | undefined;
   createdAt: string;
   date: string;
-  customerName?: string | null;
-  description?: string | null;
-  category?: string | null;
-  paymentMethod?: string | null;
-  creatorName?: string | null;
-  products?: { name: string; quantity: number; subtotal: number }[];
+  customerName?: string | null | undefined;
+  description?: string | null | undefined;
+  category?: string | null | undefined;
+  paymentMethod?: string | null | undefined;
+  creatorName?: string | null | undefined;
+  products?: { name: string; quantity: number; subtotal: number }[] | undefined;
   totalAmount: number;
-  paidAmount?: number;
+  paidAmount?: number | undefined;
 }
 
 export interface DepositReceiptEscPosInput {
@@ -66,10 +66,10 @@ export interface DepositReceiptEscPosInput {
   createdAt: string;
   roomName: string;
   isUang: boolean;
-  amount?: number | null;
-  identityType?: string | null;
-  identityOwnerName?: string | null;
-  notes?: string | null;
+  amount?: number | null | undefined;
+  identityType?: string | null | undefined;
+  identityOwnerName?: string | null | undefined;
+  notes?: string | null | undefined;
   statusLabel: string;
   creatorName: string;
 }
@@ -77,9 +77,9 @@ export interface DepositReceiptEscPosInput {
 export interface DraftInvoiceEscPosInput {
   storeName: string;
   dateLabel: string;
-  customerName?: string | null;
+  customerName?: string | null | undefined;
   products: { name: string; quantity: number; subtotal: number }[];
-  discount?: { label: string; amount: number } | null;
+  discount?: { label: string; amount: number } | null | undefined;
   total: number;
 }
 

@@ -1,11 +1,11 @@
 interface SalesBooking {
   price: number;
   price_2: number;
-  dual_payment?: boolean;
+  dual_payment?: boolean | undefined;
   duration: number;
-  variant_price_override?: number | null;
-  booking_duration_type?: string;
-  booking_duration_value?: number;
+  variant_price_override?: number | null | undefined;
+  booking_duration_type?: string | undefined;
+  booking_duration_value?: number | undefined;
   discount_type: string | null;
   discount_value: number | null;
   discount_applies_to: string | null;

@@ -33,7 +33,7 @@ interface User {
   email: string;
   created_at: string;
   role: "admin" | "leader" | "user" | "owner" | "akuntan";
-  stores?: string[];
+  stores?: string[] | undefined;
 }
 
 interface Store {

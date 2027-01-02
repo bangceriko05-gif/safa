@@ -9,7 +9,7 @@ import { useNavigate } from "@/lib/router-compat";
 import IdentityUploadCard from "@/components/booking/IdentityUploadCard";
 
 interface Props {
-  storeId?: string;
+  storeId?: string | undefined;
   name: string;
   phone: string;
 }

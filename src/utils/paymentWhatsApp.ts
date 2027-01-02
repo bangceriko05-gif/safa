@@ -3,14 +3,14 @@ import { id as idLocale } from "date-fns/locale";
 import { isVerifiedDokuCheckoutUrl } from "./dokuChannels";
 
 export interface PaymentWhatsAppCustomer {
-  phone?: string;
-  name?: string;
-  bid?: string;
-  storeName?: string | null;
-  checkIn?: Date | string | null;
-  checkOut?: Date | string | null;
+  phone?: string | undefined;
+  name?: string | undefined;
+  bid?: string | undefined;
+  storeName?: string | null | undefined;
+  checkIn?: Date | string | null | undefined;
+  checkOut?: Date | string | null | undefined;
   /** Menginap per jam: tanggal disertai jam check-in/check-out. */
-  withTime?: boolean;
+  withTime?: boolean | undefined;
 }
 
 /** Nama & nomor yang ditampilkan di samping ikon WhatsApp agar kasir tahu tujuannya. */

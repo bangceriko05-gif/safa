@@ -10,11 +10,11 @@ import { useStore } from "@/contexts/StoreContext";
 interface Item {
   id: string;
   name: string;
-  is_default?: boolean;
-  qty?: number;
-  sort_order?: number;
-  pos_visible?: boolean;
-  show_on_website?: boolean;
+  is_default?: boolean | undefined;
+  qty?: number | undefined;
+  sort_order?: number | undefined;
+  pos_visible?: boolean | undefined;
+  show_on_website?: boolean | undefined;
 }
 
 interface Props {
@@ -25,7 +25,7 @@ interface Props {
     | "product_materials"
     | "product_storages";
   searchPlaceholder: string;
-  onChanged?: () => void;
+  onChanged?: (() => void) | undefined;
 }
 
 export default function ProductCategoryManager({ table, searchPlaceholder, onChanged }: Props) {
@@ -164,7 +164,7 @@ export default function ProductCategoryManager({ table, searchPlaceholder, onCha
     const target = idx + dir;
     if (idx < 0 || target < 0 || target >= items.length) return;
     const list = [...items];
-    [list[idx], list[target]] = [list[target], list[idx]];
+    [list[idx]!, list[target]!] = [list[target], list[idx]];
     persistOrder(list);
   };
 

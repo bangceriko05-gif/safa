@@ -59,7 +59,7 @@ type PaymentDetails = {
 
 // Detail pembayaran disimpan sementara dan bisa dimuat lebih dulu (saat kursor di atas kartu)
 // supaya muncul bersamaan dengan popup; data terbaru tetap dimuat ulang di belakang layar.
-const paymentDetailsCache = new Map<string, { value?: PaymentDetails; promise?: Promise<PaymentDetails>; at: number }>();
+const paymentDetailsCache = new Map<string, { value?: PaymentDetails | undefined; promise?: Promise<PaymentDetails> | undefined; at: number }>();
 
 export function loadBookingPaymentDetails(booking: any, force = false): Promise<PaymentDetails> {
   const entry = paymentDetailsCache.get(booking.id);
@@ -121,7 +121,7 @@ export default function BookingPopoverContent({
   const [loadingIdentity, setLoadingIdentity] = useState(false);
   const [paymentOpen, setPaymentOpen] = useState(false);
 
-  const openReceipt = (opts?: { orderId?: string; combined?: boolean }) => {
+  const openReceipt = (opts?: { orderId?: string | undefined; combined?: boolean | undefined }) => {
     void printBookingReceipt({
       storeId: booking.store_id,
       bookingId: booking.id,

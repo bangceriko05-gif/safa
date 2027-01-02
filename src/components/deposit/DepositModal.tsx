@@ -22,13 +22,13 @@ import { Banknote, CreditCard, Upload, X, } from "lucide-react";
 interface Room {
   id: string;
   name: string;
-  hasDeposit?: boolean;
+  hasDeposit?: boolean | undefined;
 }
 
 interface DepositModalProps {
   open: boolean;
   onClose: () => void;
-  onSuccess?: () => void;
+  onSuccess?: (() => void) | undefined;
 }
 
 type Step = "select-rooms" | "form";

@@ -71,7 +71,7 @@ export default function StoreDuplication() {
   const [duplicationResult, setDuplicationResult] = useState<{
     success: boolean;
     message: string;
-    details?: string[];
+    details?: string[] | undefined;
   } | null>(null);
   
   const [options, setOptions] = useState<DuplicationOptions>({

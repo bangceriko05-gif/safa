@@ -24,6 +24,6 @@ export function removePosOrderDraft(storage: Pick<Storage, "getItem" | "setItem"
   storage.setItem(keyFor(storeId, userId), JSON.stringify(readPosOrderDrafts(storage, storeId, userId).filter((draft) => draft.id !== id)));
 }
 
-export function isLocalPosDraft(order: { id?: string } | null | undefined): boolean {
+export function isLocalPosDraft(order: { id?: string | undefined } | null | undefined): boolean {
   return order?.id?.startsWith("pos-draft:") ?? false;
 }

@@ -209,9 +209,9 @@ export default function EmployeePerformanceReport() {
 
       // Aggregate by user, with the points earned per cleaning criterion
       const summary = summarizeCleaningPerformance(creditedStatuses.map((s, i) => ({
-        user_id: mappedLogs[i].updated_by,
-        user_name: mappedLogs[i].user_name,
-        room_name: mappedLogs[i].room_name,
+        user_id: mappedLogs[i]!.updated_by,
+        user_name: mappedLogs[i]!.user_name,
+        room_name: mappedLogs[i]!.room_name,
         cleaning_points: s.cleaning_points,
         cleaning_criteria: s.cleaning_criteria,
       })));

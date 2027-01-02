@@ -48,12 +48,12 @@ interface Room {
   status: string;
   category: string;
   category_id: string | null;
-  dynamic_variant_price?: boolean;
+  dynamic_variant_price?: boolean | undefined;
   created_at: string;
   room_categories?: {
     id: string;
     name: string;
-  } | null;
+  } | null | undefined;
 }
 
 interface RoomVariant {
@@ -73,7 +73,7 @@ interface RoomCategory {
 }
 
 interface RoomManagementProps {
-  section?: "products" | "inventory" | "rooms" | null;
+  section?: "products" | "inventory" | "rooms" | null | undefined;
 }
 
 export default function RoomManagement({ section }: RoomManagementProps = {}) {
@@ -738,7 +738,7 @@ export default function RoomManagement({ section }: RoomManagementProps = {}) {
                 
                 {expandedRooms.has(room.id) && (
                   <div className="border-t p-4 bg-muted/30">
-                    {!roomVariants[room.id] || roomVariants[room.id].length === 0 ? (
+                    {!roomVariants[room.id] || roomVariants[room.id]!.length === 0 ? (
                       <div className="text-center text-muted-foreground py-4">
                         Belum ada varian. Klik tombol "Varian" untuk menambahkan.
                       </div>
@@ -754,7 +754,7 @@ export default function RoomManagement({ section }: RoomManagementProps = {}) {
                           </TableRow>
                         </TableHeader>
                         <TableBody>
-                          {roomVariants[room.id].map((variant) => (
+                          {roomVariants[room.id]!.map((variant) => (
                             <TableRow key={variant.id}>
                               <TableCell className="font-medium">
                                 {variant.variant_name}

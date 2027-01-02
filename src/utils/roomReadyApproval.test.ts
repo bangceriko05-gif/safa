@@ -46,7 +46,7 @@ test('User per-criterion approval still needs reviewer credentials', () => {
 
  test('warning identifies only the criterion transferred to a different cleaner', () => {
   const criteria = [{ id: 'mur', cleaner_id: 'old' }, { id: 'vc', cleaner_id: 'other' }];
-  expect(changedCleanerAssignments(criteria, { mur: 'new', vc: 'other' }, '')).toEqual([criteria[0]]);
+  expect(changedCleanerAssignments(criteria, { mur: 'new', vc: 'other' }, '')).toEqual([criteria[0]!]);
 });
 test('keeping the original cleaner produces no transfer warning', () => expect(changedCleanerAssignments([{ id: 'mur', cleaner_id: 'old' }], { mur: 'old' }, '')).toEqual([]));
 test('legacy submitted cleaner is the previous cleaner in a transfer', () => expect(changedCleanerAssignments([{ id: 'mur' }], { mur: 'new' }, 'old')).toEqual([{ id: 'mur' }]));

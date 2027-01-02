@@ -32,6 +32,6 @@ export function validateRoomReadyAssignments(values: unknown, action: 'submit' |
 }
 
 /** Only changed assignments need the prior-cleaner warning; selecting the same person is not a transfer. */
-export function changedCleanerAssignments<T extends { id: string; cleaner_id?: string }>(criteria: readonly T[], selected: Record<string, string>, fallbackCleanerId: string) {
+export function changedCleanerAssignments<T extends { id: string; cleaner_id?: string | undefined }>(criteria: readonly T[], selected: Record<string, string>, fallbackCleanerId: string) {
   return criteria.filter(item => selected[item.id] && selected[item.id] !== (item.cleaner_id || fallbackCleanerId));
 }

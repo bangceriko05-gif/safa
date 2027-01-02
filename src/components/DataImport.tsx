@@ -195,7 +195,7 @@ export default function DataImport() {
             try {
               const { error } = await supabase.from("products").insert({
                 name: row["name"]?.trim(),
-                price: parseFloat(row["price"]) || 0,
+                price: parseFloat(row["price"]!) || 0,
                 store_id: currentStore.id,
                 created_by: user.id,
               });
@@ -245,8 +245,8 @@ export default function DataImport() {
               const { error } = await supabase.from("room_variants").insert({
                 room_id: roomId,
                 variant_name: row["variant_name"]?.trim(),
-                duration: parseFloat(row["duration"]) || 1,
-                price: parseFloat(row["price"]) || 0,
+                duration: parseFloat(row["duration"]!) || 1,
+                price: parseFloat(row["price"]!) || 0,
                 description: row["description"]?.trim() || null,
                 store_id: currentStore.id,
                 is_active: true,
@@ -345,7 +345,7 @@ export default function DataImport() {
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      {Object.keys(previewData[0]).map((key) => (
+                      {Object.keys(previewData[0]!).map((key) => (
                         <TableHead key={key}>{key}</TableHead>
                       ))}
                     </TableRow>

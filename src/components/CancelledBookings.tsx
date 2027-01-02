@@ -41,9 +41,9 @@ import BulkDeleteBatalBar from "./shared/BulkDeleteBatalBar";
 interface CancelledBookingsProps {
   userRole: string | null;
   onEditBooking: (booking: any) => void;
-  timeRange?: "today" | "yesterday" | "thisMonth" | "lastMonth" | "allTime" | "custom";
-  customDateRange?: DateRange;
-  searchQuery?: string;
+  timeRange?: "today" | "yesterday" | "thisMonth" | "lastMonth" | "allTime" | "custom" | undefined;
+  customDateRange?: DateRange | undefined;
+  searchQuery?: string | undefined;
 }
 
 interface BookingWithRoom {

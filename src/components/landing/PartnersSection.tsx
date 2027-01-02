@@ -1,7 +1,7 @@
 export interface PartnerLogo {
   name: string;
   logo_url: string;
-  logo_size?: number;
+  logo_size?: number | undefined;
 }
 
 interface PartnersSectionProps {

@@ -61,7 +61,7 @@ const PROCESS_TABS = [
 
 interface IncomeTransactionViewProps {
   timeRange: ReportTimeRange;
-  customDateRange?: DateRange;
+  customDateRange?: DateRange | undefined;
   searchQuery: string;
 }
 

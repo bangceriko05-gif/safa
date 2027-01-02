@@ -14,15 +14,15 @@ import { bookingDokuCheckoutRequest } from "@/utils/bookingDokuCheckoutRequest";
 
 interface Props {
   storeId: string;
-  whatsappCustomer?: PaymentWhatsAppCustomer;
+  whatsappCustomer?: PaymentWhatsAppCustomer | undefined;
   bookingId: string | null;
   onPrepare: () => Promise<void>;
   preparing: boolean;
-  amount?: number;
+  amount?: number | undefined;
   /** Buka kembali tagihan aktif tanpa mengganti nominal atau invoice. */
-  resumeActive?: boolean;
-  onReceived?: (receipt: BookingDokuReceipt) => void;
-  onComplete?: () => void | Promise<void>;
+  resumeActive?: boolean | undefined;
+  onReceived?: ((receipt: BookingDokuReceipt) => void) | undefined;
+  onComplete?: (() => void | Promise<void>) | undefined;
 }
 
 /** QRIS DOKU booking tampil langsung di formulir (menggantikan Bukti Bayar), bukan popup. */

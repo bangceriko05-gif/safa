@@ -59,8 +59,8 @@ interface Product {
   id: string;
   name: string;
   price: number;
-  purchase_price?: number;
-  stock_qty?: number;
+  purchase_price?: number | undefined;
+  stock_qty?: number | undefined;
 }
 
 interface VariantOpt {
@@ -71,7 +71,7 @@ interface VariantOpt {
   price: number;
   purchase_price: number;
   stock: number;
-  material_name?: string | null;
+  material_name?: string | null | undefined;
 }
 
 interface Supplier {
@@ -80,7 +80,7 @@ interface Supplier {
 }
 
 interface Item {
-  id?: string;
+  id?: string | undefined;
   product_id: string;
   product_name: string;
   quantity: number;
@@ -94,7 +94,7 @@ interface HistoryEvent {
   userName: string;
   userEmail: string;
   timestamp: string;
-  reason?: string | null;
+  reason?: string | null | undefined;
 }
 
 const formatCurrency = (n: number) =>
@@ -979,7 +979,7 @@ export default function StockInForm({ stockInId, onBack }: Props) {
                     if (!name) return 1;
                     const m = name.match(/\/\s*([0-9]+(?:[.,][0-9]+)?)\s+[A-Za-z]/);
                     if (!m) return 1;
-                    const f = parseFloat(m[1].replace(",", "."));
+                    const f = parseFloat(m[1]!.replace(",", "."));
                     return f > 0 ? f : 1;
                   };
                   const factor = extractFactor(product?.name || it.product_name);
@@ -1053,7 +1053,7 @@ export default function StockInForm({ stockInId, onBack }: Props) {
                                   title="Simpan perubahan"
                                   onClick={() => {
                                     const next = [...items];
-                                    next[i] = {
+                                    next[i]! = {
                                       ...next[i],
                                       unit_price: editPrice,
                                       quantity: editQty,

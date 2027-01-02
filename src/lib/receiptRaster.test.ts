@@ -27,8 +27,8 @@ describe("Receipt bitmap transport", () => {
       let totalRows = 0;
       const rows = [];
       while (bytes[offset] === 0x1d && bytes[offset + 1] === 0x76) {
-        const rowBytes = bytes[offset + 4] + bytes[offset + 5] * 256;
-        const stripeRows = bytes[offset + 6] + bytes[offset + 7] * 256;
+        const rowBytes = bytes[offset + 4]! + bytes[offset + 5]! * 256;
+        const stripeRows = bytes[offset + 6]! + bytes[offset + 7]! * 256;
         expect(rowBytes).toBe(width / 8);
         for (let y = 0; y < stripeRows; y++) {
           expect(bytes[offset + 8 + y * rowBytes]).toBe(0x80);

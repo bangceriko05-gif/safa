@@ -654,8 +654,8 @@ function SectionHeader({
   className,
 }: {
   label: string;
-  color?: "sky" | "green";
-  className?: string;
+  color?: "sky" | "green" | undefined;
+  className?: string | undefined;
 }) {
   const bg = color === "green" ? "bg-emerald-500" : "bg-sky-500";
   return (
@@ -705,11 +705,11 @@ function Row({
 }: {
   label: string;
   amount: number;
-  bold?: boolean;
-  indent?: boolean;
-  negative?: boolean;
-  className?: string;
-  onClick?: () => void;
+  bold?: boolean | undefined;
+  indent?: boolean | undefined;
+  negative?: boolean | undefined;
+  className?: string | undefined;
+  onClick?: (() => void) | undefined;
 }) {
   const isNeg = amount < 0;
   return (

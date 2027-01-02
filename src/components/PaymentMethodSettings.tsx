@@ -17,7 +17,7 @@ interface PaymentMethod {
   is_active: boolean;
   sort_order: number;
   is_default: boolean;
-  show_on_website?: boolean;
+  show_on_website?: boolean | undefined;
 }
 
 const WEBSITE_INACTIVE_MESSAGE =

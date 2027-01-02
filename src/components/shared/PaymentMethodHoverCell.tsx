@@ -6,8 +6,8 @@ import { toast } from "sonner";
 
 interface Props {
   method: string | null | undefined;
-  supplierName?: string | null;
-  supplierNoRek?: string | null;
+  supplierName?: string | null | undefined;
+  supplierNoRek?: string | null | undefined;
 }
 
 const TRIGGER_KEYWORDS = ["cash", "transfer", "qris"];

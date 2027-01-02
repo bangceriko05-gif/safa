@@ -227,7 +227,7 @@ export default function PosOrderDetail() {
     load({ silent: true });
   };
 
-  const load = async (opts: { silent?: boolean } = {}) => {
+  const load = async (opts: { silent?: boolean | undefined } = {}) => {
     if (!id) return;
     if (!opts.silent) setLoading(true);
     const { data: o } = await supabase
@@ -1807,11 +1807,11 @@ function SectionCard({
   title, extra, children, onEdit, onTitleClick, className,
 }: {
   title: string;
-  extra?: React.ReactNode;
+  extra?: React.ReactNode | undefined;
   children: React.ReactNode;
-  onEdit?: () => void;
-  onTitleClick?: () => void;
-  className?: string;
+  onEdit?: (() => void) | undefined;
+  onTitleClick?: (() => void) | undefined;
+  className?: string | undefined;
 }) {
   return (
     <div className={`bg-card rounded-lg border ${className || ""}`}>
@@ -1847,7 +1847,7 @@ function SectionCard({
   );
 }
 
-function InfoRow({ label, value, last }: { label: string; value: string; last?: boolean }) {
+function InfoRow({ label, value, last }: { label: string; value: string; last?: boolean | undefined }) {
   return (
     <div className={`flex items-center justify-between px-4 py-3 ${last ? "" : "border-b"}`}>
       <span className="text-foreground text-sm">{label}</span>
@@ -1856,7 +1856,7 @@ function InfoRow({ label, value, last }: { label: string; value: string; last?: 
   );
 }
 
-function SummaryRow({ label, value, action, bold, onAction, extraAction, onExtraAction }: { label: string; value: string; action?: string; bold?: boolean; onAction?: () => void; extraAction?: string; onExtraAction?: () => void }) {
+function SummaryRow({ label, value, action, bold, onAction, extraAction, onExtraAction }: { label: string; value: string; action?: string | undefined; bold?: boolean | undefined; onAction?: (() => void) | undefined; extraAction?: string | undefined; onExtraAction?: (() => void) | undefined }) {
   return (
     <tr className="border-t">
       <td colSpan={4} className={`px-4 py-2 text-right text-foreground ${bold ? "font-semibold" : ""}`}>{label}</td>

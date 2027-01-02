@@ -36,7 +36,7 @@ test('one cleaner cleaning multiple criteria is counted once per room, and pendi
  const credits = splitCleaningCredit({ updated_by: 'bayu', cleaning_points: 1, cleaning_criteria: criteria, cleaning_work_items: [
   { ...a, state: 'confirmed' }, { ...criteria[1], state: 'confirmed', cleaner_id: 'bayu', cleaner_name: 'Bayu' },
  ] });
- expect(credits).toHaveLength(1); expect(credits[0].cleaning_points).toBe(1);
+ expect(credits).toHaveLength(1); expect(credits[0]!.cleaning_points).toBe(1);
  expect(splitCleaningCredit({ updated_by: 'bayu', cleaning_points: 0, cleaning_criteria: [], cleaning_work_items: [a] })).toEqual([]);
 });
 test('legacy pending submission also keeps unchecked criteria available', () => {
@@ -51,8 +51,8 @@ test('saved required criteria stay stable after current settings change', () => 
 test('historical dashboard partial approval remains available for unchecked criteria on its original date', () => {
  const old = { ...task, date: '2026-12-12', cleaning_ready_requested: true, cleaning_submitted_at: null, cleaning_work_items: [{ ...a, state: 'confirmed' }] };
  const rows = housekeepingRooms([old], '2026-12-19');
- expect(rows).toHaveLength(1); expect(rows[0].date).toBe('2026-12-12');
- expect(remainingCleaningCriteria(rows[0], criteria).map(c => c.id)).toEqual(['b']);
+ expect(rows).toHaveLength(1); expect(rows[0]!.date).toBe('2026-12-12');
+ expect(remainingCleaningCriteria(rows[0]!, criteria).map(c => c.id)).toEqual(['b']);
 });
 
 test('rejected criteria display Koreksi and return only the rejected work to dirty', () => {

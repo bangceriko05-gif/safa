@@ -46,11 +46,11 @@ export default function PaymentDialog({
   onClose: () => void;
   remaining: number;
   paymentMethods: PaymentMethod[];
-  initialMethod?: string;
-  initialReff?: string;
-  initialAmount?: number;
-  initialDate?: Date;
-  initialIsDP?: boolean;
+  initialMethod?: string | undefined;
+  initialReff?: string | undefined;
+  initialAmount?: number | undefined;
+  initialDate?: Date | undefined;
+  initialIsDP?: boolean | undefined;
   onApply: (result: PaymentDialogResult) => void;
 }) {
   const [date, setDate] = useState<Date>(initialDate || new Date());

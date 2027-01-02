@@ -17,10 +17,10 @@ export default function DiscountDialog({
   open: boolean;
   onClose: () => void;
   baseAmount: number;
-  initialMode?: "rp" | "pct";
-  initialValue?: number;
+  initialMode?: "rp" | "pct" | undefined;
+  initialValue?: number | undefined;
   onApply: (absolute: number, mode: "rp" | "pct", value: number) => void;
-  title?: string;
+  title?: string | undefined;
 }) {
   const [mode, setMode] = useState<"rp" | "pct">(initialMode);
   const [value, setValue] = useState<number>(initialValue);

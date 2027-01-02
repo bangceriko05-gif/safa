@@ -3,15 +3,15 @@ import { Input } from "@/components/ui/input";
 import { fetchCustomersCached, type CachedCustomer } from "@/utils/customerCache";
 
 interface Props {
-  storeId?: string | null;
+  storeId?: string | null | undefined;
   value: string;
   onChange: (name: string) => void;
-  onSelect?: (customer: CachedCustomer) => void;
-  placeholder?: string;
-  className?: string;
-  disabled?: boolean;
-  id?: string;
-  maxItems?: number;
+  onSelect?: ((customer: CachedCustomer) => void) | undefined;
+  placeholder?: string | undefined;
+  className?: string | undefined;
+  disabled?: boolean | undefined;
+  id?: string | undefined;
+  maxItems?: number | undefined;
 }
 
 /**

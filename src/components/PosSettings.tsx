@@ -13,7 +13,7 @@ import { ShoppingCart, } from "lucide-react";
 import AnkaLoader from "./AnkaLoader";
 
 interface PosSettingsRow {
-  id?: string;
+  id?: string | undefined;
   store_id: string;
   require_payment_proof: boolean;
   require_customer: boolean;
